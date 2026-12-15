@@ -1368,10 +1368,21 @@ p {
 
 .progress__dot {
   flex: 1;
+  min-width: 0;
   height: 0.6rem;
   border: 1.5px solid var(--ink);
   border-radius: 2px;
   background: var(--washi-light);
+}
+
+/* Viele Fragen (ab 30): schmalere Lücken und Ränder, damit die Leiste auch auf kleinen Handys passt */
+.progress--dense {
+  gap: 2px;
+}
+
+.progress--dense .progress__dot {
+  border-width: 1px;
+  border-radius: 1px;
 }
 
 .progress__dot.is-correct {

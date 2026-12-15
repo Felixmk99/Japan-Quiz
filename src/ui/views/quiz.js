@@ -10,6 +10,8 @@ import { html, raw } from '../html.js';
 import { kanjiNumber, layout, playerCrest, points } from './common.js';
 
 const LETTERS = 'ABCDEFGHIJ';
+/** Ab so vielen Fragen wird die Fortschrittsleiste enger. */
+const DENSE_PROGRESS = 30;
 
 const HELP = {
   single: 'Eine Antwort ist richtig.',
@@ -26,7 +28,7 @@ const pick = (list, seed) => list[hashString(seed) % list.length];
 
 function progressDots(quiz, record) {
   return html`
-    <ol class="progress" aria-label="Fortschritt: Frage ${Math.min(record.index + 1, quiz.questions.length)} von ${quiz.questions.length}">
+    <ol class="progress ${quiz.questions.length >= DENSE_PROGRESS ? 'progress--dense' : ''}" aria-label="Fortschritt: Frage ${Math.min(record.index + 1, quiz.questions.length)} von ${quiz.questions.length}">
       ${quiz.questions.map((question, index) => {
         const mark = markFor(record.answers[question.id]);
         const state = mark ? `is-${mark}` : index === record.index ? 'is-current' : '';
