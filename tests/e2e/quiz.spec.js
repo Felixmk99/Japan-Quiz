@@ -411,15 +411,17 @@ test('Spielstände lassen sich zurücksetzen', async ({ page }) => {
 
 test('Tastatur: Antwort mit Zifferntaste wählen, mit Enter einloggen und weiter', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Nur am Computer relevant');
-  const index = quiz.questions.findIndex((question) => question.type === 'single');
-  test.skip(index !== 0, 'Erste Frage ist keine single-Frage');
-  await startQuiz(page, mama);
+  const index = await advanceTo(page, (question) => question.type === 'single');
   await page.keyboard.press('1');
   await expect(page.locator('input[name="choice"]:checked')).toHaveCount(1);
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('feedback')).toBeVisible();
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId('question')).toHaveText(quiz.questions[1].question);
+  if (index + 1 < quiz.questions.length) {
+    await expect(page.getByTestId('question')).toHaveText(quiz.questions[index + 1].question);
+  } else {
+    await expect(page).toHaveURL(new RegExp(`#/ergebnis/${mama.id}$`));
+  }
 });
 
 test('auf dem Handy gibt es keine seitliche Scrollleiste', async ({ page }) => {

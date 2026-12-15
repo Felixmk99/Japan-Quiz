@@ -1,6 +1,6 @@
 // Hilfsfunktionen für die E2E-Tests. Sie lesen den echten Fragenkatalog,
 // damit die Tests auch nach dem Austausch der Beispielfragen funktionieren.
-import { expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import quiz from '../../src/content/quiz.js';
 import { maxScore, questionPoints } from '../../src/core/game.js';
 import { encodeResult, quizFingerprint } from '../../src/core/share.js';
@@ -55,6 +55,8 @@ export async function startQuiz(page, player, base = '') {
 
 /** Spielt das komplette Quiz; correct(index) entscheidet, ob richtig geantwortet wird. */
 export async function playQuiz(page, player, correct, base = '') {
+  // Mit 25–50 echten Fragen dauert ein Durchgang länger: Zeitlimit des Tests mitwachsen lassen.
+  test.info().setTimeout(test.info().timeout + quiz.questions.length * 2_000);
   await startQuiz(page, player, base);
   for (const [index, question] of quiz.questions.entries()) {
     await answer(page, question, correct(index));
