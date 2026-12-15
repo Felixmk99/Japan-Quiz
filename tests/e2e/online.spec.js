@@ -2,7 +2,9 @@
 // Datenbank läuft jeder Test gegen eine Attrappe (siehe fixtures.js), in die man
 // auch „Ergebnisse von anderen Handys“ direkt hineinlegen kann.
 import { expect, test } from './fixtures.js';
-import { answer, mama, ownCode, papa, playQuiz, quiz, resultCode, startQuiz } from './helpers.js';
+import {
+  answer, mama, ownCode, papa, playQuiz, quiz, resultCode, reveal, startQuiz,
+} from './helpers.js';
 
 test.skip(({ isMobile }) => isMobile, 'Der Abgleich ist unabhängig vom Gerät – einmal am Computer reicht.');
 
@@ -27,12 +29,14 @@ test('zwei Handys mit Internet: Die Siegerehrung kommt von selbst', async ({ pag
   await expect(papaPhone.locator('.toast')).toContainText(`Das Ergebnis von ${mama.name} ist angekommen`);
   await playQuiz(papaPhone, papa, () => false);
   await papaPhone.getByTestId('to-duel').click();
+  await reveal(papaPhone);
   await expect(papaPhone.getByTestId('winner')).toHaveText(`${mama.name} gewinnt das Duell!`);
   await phone2.close();
 
   // Handy 1 schaut regelmäßig nach – und springt von selbst zur Siegerehrung.
   await expect(page.locator('.toast')).toContainText(`${papa.name} ist fertig. Zeit für die Siegerehrung!`, { timeout: 15_000 });
   await expect(page).toHaveURL(/#\/duell$/);
+  await reveal(page);
   await expect(page.getByTestId('winner')).toHaveText(`${mama.name} gewinnt das Duell!`);
 
   // Zurücksetzen löscht auch online, sonst käme das alte Ergebnis zurück.
@@ -59,6 +63,7 @@ test('ohne Internet beendet: wird nachgeladen – aber nie über ein neueres Erg
   firebase.data.duell[papa.id] = resultCode(papa, { correct: () => false });
   await syncNow(page);
   await expect(page).toHaveURL(/#\/duell$/);
+  await reveal(page);
   await expect(page.getByTestId('winner')).toHaveText(`${mama.name} gewinnt das Duell!`);
   // Mamas eigenes Ergebnis bleibt hier, das fremde bleibt online – kein gegenseitiges Überschreiben.
   expect(firebase.data.duell[mama.id]).toBe(foreign);

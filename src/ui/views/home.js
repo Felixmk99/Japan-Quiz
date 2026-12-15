@@ -3,14 +3,19 @@ import { countdown, shortDate } from '../../core/countdown.js';
 import { decideDuel } from '../../core/ranking.js';
 import { jokerIcon, namahage, torii, waveHero } from '../art.js';
 import { html } from '../html.js';
-import { layout, playerCrest, playerStatus, points } from './common.js';
+import {
+  awaitingReveal, layout, playerCrest, playerStatus, points,
+} from './common.js';
 
 const TORII_COUNT = 12;
 
-function scrollCard(quiz, player, record) {
-  const status = playerStatus(quiz, record);
+/** secret: Beide sind fertig, die Siegerehrung ist aber noch nicht enthüllt, also keine Punkte verraten. */
+function scrollCard(quiz, player, record, secret) {
+  const status = secret
+    ? { key: 'done', text: 'Fertig · Die Siegerehrung wartet', cta: 'Zur Siegerehrung' }
+    : playerStatus(quiz, record);
   return html`
-    <a class="scroll" href="#/spieler/${player.id}" data-status="${status.key}" data-testid="player-${player.id}">
+    <a class="scroll" href="${secret ? '#/duell' : `#/spieler/${player.id}`}" data-status="${status.key}" data-testid="player-${player.id}">
       <span class="scroll__rod" aria-hidden="true"></span>
       <span class="scroll__body">
         <span class="scroll__crest">${playerCrest(player)}</span>
@@ -22,10 +27,12 @@ function scrollCard(quiz, player, record) {
     </a>`;
 }
 
-function duelTeaser(summaries) {
+function duelTeaser(summaries, secret) {
   const duel = decideDuel(summaries);
   let text;
-  if (duel.finished) {
+  if (secret) {
+    text = 'Ihr seid beide fertig! Wer hat gewonnen? Auf zur Siegerehrung mit Trommelwirbel.';
+  } else if (duel.finished) {
     text = duel.tie
       ? 'Unentschieden! Schaut euch an, wer welche Frage wusste.'
       : `${duel.winner.name} hat gewonnen. Die Trophäe wartet!`;
@@ -225,6 +232,7 @@ export function homeView(ctx) {
     summary: playerStatus(quiz, state.players[player.id]).summary ?? null,
   }));
   const bothDone = summaries.every((entry) => entry.summary);
+  const secret = awaitingReveal(quiz, state);
   return layout(html`
     <section class="hero" aria-labelledby="title">
       <div class="print">${waveHero()}</div>
@@ -239,12 +247,12 @@ export function homeView(ctx) {
     <section class="players" aria-labelledby="players-title">
       <h2 id="players-title" class="section-title"><span class="section-title__kanji" aria-hidden="true">誰</span>Wer spielt?</h2>
       <div class="scrolls">
-        ${quiz.players.map((player) => scrollCard(quiz, player, state.players[player.id]))}
+        ${quiz.players.map((player) => scrollCard(quiz, player, state.players[player.id], secret))}
       </div>
     </section>
 
     <section class="home-duel" aria-label="Duell">
-      ${duelTeaser(summaries)}
+      ${duelTeaser(summaries, secret)}
     </section>
 
     ${countdownBand(ctx, bothDone)}

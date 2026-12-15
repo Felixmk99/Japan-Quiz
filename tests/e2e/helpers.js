@@ -83,3 +83,9 @@ export function resultCode(player, { correct = () => true, fingerprint = quizFin
 export async function ownCode(page) {
   return (await page.getByTestId('share-url').inputValue()).split('#/import/')[1];
 }
+
+/** Siegerehrung enthüllen: auf den Knopf tippen und den Trommelwirbel abwarten. */
+export async function reveal(page) {
+  await page.getByTestId('reveal').click();
+  await expect(page.getByTestId('winner')).toBeVisible({ timeout: 10_000 });
+}

@@ -7,13 +7,16 @@ import {
   currentQuestion, finalSummary, nextQuestion, startQuiz, submitAnswer, useJoker,
 } from './core/game.js';
 import { decodeResult, encodeResult, quizFingerprint, shareUrl } from './core/share.js';
+import { decideDuel, revealKey } from './core/ranking.js';
 import { createState, importResult, resetPlayer, updatePlayer } from './core/state.js';
+import { DRUM_ROLL_MS, drumRoll } from './ui/taiko.js';
+import { certificateView } from './ui/views/certificate.js';
 import { duelView } from './ui/views/duel.js';
 import { homeView } from './ui/views/home.js';
 import { manageView } from './ui/views/manage.js';
 import { introView, resultView } from './ui/views/player.js';
 import { quizView } from './ui/views/quiz.js';
-import { playerById } from './ui/views/common.js';
+import { awaitingReveal, duelEntries, playerById } from './ui/views/common.js';
 
 const IMPORT_MESSAGES = {
   imported: (name) => `Das Ergebnis von ${name} ist angekommen!`,
@@ -25,6 +28,7 @@ const IMPORT_MESSAGES = {
 
 const DAY = 86400000;
 const SYNC_EVERY_MS = 6000;
+const COUNT_UP_MS = 1400;
 
 /**
  * testMode: eigene Probe-Spielstände, Lösungen einblendbar (Adresse mit ?test).
@@ -38,6 +42,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
   let toastTimer = null;
   let lastRouteKey = null;
   let showSolutions = false;
+  let revealTimer = null;
 
   // Häppchen und Reisesatz wechseln jeden Tag von selbst.
   const day = Math.floor(now().getTime() / DAY);
@@ -47,6 +52,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     return {
       selection: null, text: '', canSubmit: false, pendingJoker: null, justAnswered: null,
       confirmReset: null, pledge: false, toast: null, focus: null,
+      drumming: false, justRevealed: false,
     };
   }
 
@@ -216,6 +222,11 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     if (route.name === '') return { view: homeView(ctx), title: quiz.title };
     if (route.name === 'duell') return { view: duelView(ctx), title: `Das große Duell – ${quiz.title}` };
     if (route.name === 'verwalten') return { view: manageView(ctx), title: `Spielstände – ${quiz.title}` };
+    if (route.name === 'urkunde') {
+      // Erst nach der Siegerehrung, sonst wäre der Sieger vorab verraten.
+      if (!decideDuel(duelEntries(quiz, state)).finished || awaitingReveal(quiz, state)) return redirect('#/duell');
+      return { view: certificateView(ctx), title: `Urkunde – ${quiz.title}` };
+    }
     if (route.name === 'import') return handleImport(route.param);
 
     const player = playerById(quiz, route.param);
@@ -258,7 +269,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     const routeKey = `${route.name}/${route.param}/${state.players[route.param]?.index ?? ''}`;
     const isNewScreen = routeKey !== lastRouteKey;
     if (isNewScreen && lastRouteKey !== null) {
-      ui = { ...freshUi(), toast: ui.toast, focus: ui.focus };
+      ui = { ...freshUi(), toast: ui.toast, focus: ui.focus, drumming: ui.drumming };
     }
     lastRouteKey = routeKey;
     syncCanSubmit();
@@ -284,6 +295,51 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     if (!element) return;
     element.focus({ preventScroll: selector === 'h1' });
     if (selector !== 'h1') element.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  // ─── Siegerehrung ─────────────────────────────────────────────────────
+
+  /** Trommelwirbel, dann Punkte hochzählen, Sieger und Preise zeigen. */
+  function startReveal() {
+    if (ui.drumming || !awaitingReveal(quiz, state)) return;
+    if (win.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      finishReveal(false);
+      return;
+    }
+    ui.drumming = true;
+    ui.toast = null; // der Hinweis oben würde sonst die Punkte verdecken
+    ui.focus = '#reveal-title';
+    drumRoll(win, DRUM_ROLL_MS);
+    revealTimer = win.setTimeout(() => finishReveal(true), DRUM_ROLL_MS);
+    render();
+  }
+
+  function finishReveal(animate) {
+    revealTimer = null;
+    ui.drumming = false;
+    const key = revealKey(duelEntries(quiz, state));
+    if (key) commit({ ...state, revealed: key });
+    const onDuel = parseRoute().name === 'duell';
+    ui.justRevealed = animate && onDuel;
+    render();
+    ui.justRevealed = false;
+    if (!onDuel) return;
+    root.querySelector('#ceremony-title')?.focus({ preventScroll: true });
+    // Erst die Punkte zeigen (sie zählen hoch), darunter folgt der Sieger.
+    root.querySelector('.duel__board')?.scrollIntoView?.({ block: 'start', behavior: animate ? 'smooth' : 'auto' });
+    if (animate) countUp();
+  }
+
+  function countUp() {
+    const targets = [...root.querySelectorAll('[data-count]')];
+    const start = win.performance.now();
+    const step = (time) => {
+      const progress = Math.min(1, Math.max(0, (time - start) / COUNT_UP_MS));
+      const eased = 1 - (1 - progress) ** 3;
+      for (const element of targets) element.textContent = String(Math.round(Number(element.dataset.count) * eased));
+      if (progress < 1) win.requestAnimationFrame(step);
+    };
+    win.requestAnimationFrame(step);
   }
 
   // ─── Antworten ────────────────────────────────────────────────────────
@@ -478,6 +534,8 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
       ui.focus = '[data-testid="toggle-solutions"]';
       render();
     },
+    reveal: startReveal,
+    print: () => win.print(),
     'select-all': (target) => target.select(),
     reset: (target) => {
       ui.confirmReset = target.dataset.target;
@@ -581,6 +639,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     sync: syncNow,
     destroy: () => {
       win.clearInterval(timer);
+      if (revealTimer) win.clearTimeout(revealTimer);
       if (syncTimer) win.clearInterval(syncTimer);
     },
   };

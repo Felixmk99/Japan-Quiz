@@ -1,4 +1,5 @@
 import { finalSummary, maxScore, summarize } from '../../core/game.js';
+import { revealKey } from '../../core/ranking.js';
 import { FAREWELL } from '../../content/culture.js';
 import { crest, seal } from '../art.js';
 import { html } from '../html.js';
@@ -30,6 +31,25 @@ export function playerById(quiz, id) {
 
 export function otherPlayer(quiz, id) {
   return quiz.players.find((player) => player.id !== id);
+}
+
+/** „Mamas“, „Papas“, aber „Klaus’“. */
+export function genitive(name) {
+  return /[sßxz]$/i.test(name) ? `${name}’` : `${name}s`;
+}
+
+/** Beide Spieler mit Endergebnis (oder summary: null), wie decideDuel sie braucht. */
+export function duelEntries(quiz, state) {
+  return quiz.players.map((player) => ({ ...player, summary: finalSummary(state.players[player.id], quiz) }));
+}
+
+/**
+ * Sind beide fertig, aber die Siegerehrung wurde auf diesem Gerät noch nicht enthüllt?
+ * Dann verraten Startseite und Duell noch nichts (keine Punkte, kein Sieger).
+ */
+export function awaitingReveal(quiz, state) {
+  const key = revealKey(duelEntries(quiz, state));
+  return key !== null && state.revealed !== key;
 }
 
 /** Kurzer Status eines Spielers für Karten und Übersichten. */

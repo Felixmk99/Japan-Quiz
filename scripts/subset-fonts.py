@@ -16,7 +16,7 @@ import sys
 from fontTools import subset
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SOURCES = sorted([*ROOT.glob('src/**/*.js'), *ROOT.glob('src/**/*.css'), ROOT / 'index.html'])
+SOURCES = sorted([*ROOT.glob('src/**/*.js'), *ROOT.glob('src/**/*.css'), ROOT / 'index.html', ROOT / 'karte.html'])
 FONTS = {
     'ShipporiMinchoB1-ExtraBold.ttf': 'shippori-mincho-b1-800.woff2',
     'ZenKakuGothicNew-Regular.ttf': 'zen-kaku-gothic-new-400.woff2',

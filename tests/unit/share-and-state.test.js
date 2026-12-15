@@ -116,6 +116,14 @@ describe('Spielstand', () => {
     expect(sanitizeState({ players: old.players }, quiz)).toEqual(createState(quiz));
   });
 
+  it('merkt sich, welche Siegerehrung schon enthüllt wurde', () => {
+    expect(createState(quiz).revealed).toBeNull();
+    const state = { ...createState(quiz), revealed: 'mama:5|papa:3' };
+    expect(sanitizeState(JSON.parse(JSON.stringify(state)), quiz).revealed).toBe('mama:5|papa:3');
+    expect(sanitizeState({ ...state, revealed: 42 }, quiz).revealed).toBeNull();
+    expect(updatePlayer(state, 'mama', finished()).revealed).toBe('mama:5|papa:3');
+  });
+
   it('ergänzt bei alten Spielständen die Teilpunkte', () => {
     const legacy = saved({
       mama: { status: 'done', answers: { 'q-single': { response: 0, correct: true } }, jokers: {}, finishedAt: 5 },

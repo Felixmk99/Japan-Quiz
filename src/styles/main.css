@@ -2465,6 +2465,495 @@ fieldset:disabled .option:not(.is-correct, .is-wrong, .is-missed) {
   color: var(--shu);
 }
 
+/* Vor der Enthüllung: Punkte verdeckt, Trommel und großer Knopf */
+.banner--hidden .banner__score strong {
+  color: var(--ink-faint);
+}
+
+.reveal {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(1rem, 4vw, 2rem);
+  align-items: center;
+  max-width: 40rem;
+  margin: clamp(1.5rem, 5vw, 2.5rem) auto 0;
+  padding: clamp(1.1rem, 4vw, 1.75rem);
+  border: 2px solid var(--ink);
+  border-top: 0.6rem solid var(--wood);
+  background-color: var(--washi-light);
+  background-image: var(--paper-texture);
+  box-shadow: var(--shadow);
+}
+
+.taiko {
+  width: clamp(6.5rem, 26vw, 10rem);
+  height: auto;
+  overflow: visible;
+}
+
+.taiko__bachi {
+  transform-box: view-box;
+}
+
+.taiko__bachi--left {
+  transform-origin: 18px 14px;
+}
+
+.taiko__bachi--right {
+  transform-origin: 182px 14px;
+}
+
+.reveal__kanji {
+  color: var(--shu);
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.reveal__title {
+  font-size: clamp(1.5rem, 3vw + 0.6rem, 2.2rem);
+}
+
+.reveal__text {
+  margin-top: 0.35rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.reveal__button {
+  margin-top: 1rem;
+}
+
+.reveal__don {
+  min-height: 1.6em;
+  margin-top: 0.5rem;
+  color: var(--shu);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+@media (max-width: 560px) {
+  .reveal {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+}
+
+.don {
+  display: inline-block;
+  animation: don 0.5s ease-out both;
+}
+
+.don--2 { animation-delay: 0.8s; }
+.don--3 { animation-delay: 1.9s; font-size: 1.5em; }
+
+@keyframes don {
+  from { opacity: 0; transform: scale(2.2); }
+}
+
+/* Trommelwirbel: Schlegel schlagen, Trommel bebt, Banner zittern */
+.duel--drumming .taiko__bachi--left {
+  animation: bachi-left 0.16s ease-in infinite alternate;
+}
+
+.duel--drumming .taiko__bachi--right {
+  animation: bachi-right 0.16s ease-in 0.08s infinite alternate;
+}
+
+.duel--drumming .taiko__drum {
+  transform-box: view-box;
+  transform-origin: 100px 112px;
+  animation: drum-throb 0.16s ease-in-out infinite alternate;
+}
+
+.duel--drumming .banner {
+  animation: tremble 0.11s linear infinite alternate;
+}
+
+.duel--drumming .banner + .banner,
+.duel--drumming .duel__vs + .banner {
+  animation-delay: 0.05s;
+}
+
+@keyframes bachi-left {
+  from { transform: rotate(-22deg); }
+}
+
+@keyframes bachi-right {
+  from { transform: rotate(22deg); }
+}
+
+@keyframes drum-throb {
+  to { transform: scale(1.035); }
+}
+
+@keyframes tremble {
+  from { transform: translate(-1.5px, 0.5px) rotate(-0.4deg); }
+  to { transform: translate(1.5px, -0.5px) rotate(0.4deg); }
+}
+
+/* Direkt nach der Enthüllung: erst Punkte, dann Sieger und Preise */
+.duel--revealing .banner {
+  animation: rise 0.5s ease-out both;
+}
+
+.duel--revealing .banner--winner {
+  animation: winner-pop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) 1.3s both, glow 2.5s ease-in-out 2s infinite;
+}
+
+.duel--revealing .banner--winner::before {
+  animation: stamp 0.45s ease-out 1.5s both;
+}
+
+.duel--revealing .ceremony {
+  animation: rise 0.8s ease-out 1.6s both;
+}
+
+.duel--revealing .know,
+.duel--revealing .review {
+  animation: rise 0.8s ease-out 2.2s both;
+}
+
+@keyframes winner-pop {
+  from { transform: scale(0.94); }
+  60% { transform: scale(1.06); }
+}
+
+.ceremony__actions {
+  margin-top: 1.75rem;
+}
+
+.ceremony__actions .seal {
+  margin-right: 0.2rem;
+  font-size: 0.8rem;
+}
+
+/* Wer wusste was? */
+.know {
+  max-width: 52rem;
+  margin: clamp(2rem, 5vw, 3rem) auto 0;
+}
+
+.know__tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .know__tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.know__tile {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.8rem 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--washi);
+  text-align: center;
+}
+
+.know__tile strong {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  line-height: 1;
+}
+
+.know__tile span {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.know__tile--both {
+  background: var(--matcha-light);
+  border-color: var(--matcha-dark);
+}
+
+.know__tile--a strong {
+  color: var(--ai-700);
+}
+
+.know__tile--b strong {
+  color: var(--shu);
+}
+
+.know__tile--none {
+  background: var(--washi-dark);
+}
+
+.know__team {
+  margin-top: 1rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.know__subtitle {
+  margin-top: 1.75rem;
+  font-size: 1.15rem;
+}
+
+.know__cats {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0.75rem 0 0;
+}
+
+.know__cat dt {
+  font-weight: 700;
+}
+
+.know__cat dd {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.3rem 0 0;
+}
+
+.know__bar {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) 2.6rem;
+  gap: 0.6rem;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.know__bar-name {
+  overflow: hidden;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.know__bar-track {
+  height: 0.75rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--washi);
+  overflow: hidden;
+}
+
+.know__bar-fill {
+  display: block;
+  width: calc(var(--share) * 100%);
+  height: 100%;
+  background: var(--ai-700);
+}
+
+.know__bar--b .know__bar-fill {
+  background: var(--shu);
+}
+
+.know__bar-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: right;
+}
+
+.know__special {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.know__special li {
+  padding: 0.35rem 0.75rem;
+  border: 1.5px dashed var(--ink-soft);
+  border-radius: 999px;
+}
+
+/* Die Urkunde (表彰状) */
+.urkunde-seite {
+  max-width: 46rem;
+  margin: 0 auto;
+}
+
+.urkunde-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.urkunde-tools__hint {
+  flex-basis: 100%;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.urkunde-blatt {
+  container-type: inline-size;
+}
+
+.urkunde {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  aspect-ratio: 210 / 297;
+  padding: 4.5cqi;
+  border: 1.2cqi solid var(--kin);
+  outline: 0.4cqi solid var(--ink);
+  outline-offset: -2.6cqi;
+  background-color: var(--washi-light);
+  background-image: var(--paper-texture);
+  box-shadow: var(--shadow);
+  font-size: 2.3cqi;
+  text-align: center;
+}
+
+.urkunde::before,
+.urkunde::after {
+  content: '';
+  position: absolute;
+  left: 2.6cqi;
+  right: 2.6cqi;
+  height: 4cqi;
+  background: var(--seigaiha);
+  background-size: 8cqi 4cqi;
+}
+
+.urkunde::before {
+  top: 2.6cqi;
+}
+
+.urkunde::after {
+  bottom: 2.6cqi;
+}
+
+.urkunde__ja {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  margin: 6cqi 0 0 2cqi;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 10cqi;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.25em;
+  writing-mode: vertical-rl;
+}
+
+.urkunde__inhalt {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6cqi 2cqi 5cqi 9cqi;
+}
+
+.urkunde__eyebrow {
+  color: var(--shu);
+  font-size: 0.9em;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.urkunde__titel {
+  font-size: 4.2em;
+  line-height: 1.1;
+}
+
+.urkunde__an {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.urkunde__name {
+  padding: 0 1em 0.1em;
+  border-bottom: 0.3cqi solid var(--kin);
+  font-family: var(--font-display);
+  font-size: 3.6em;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.urkunde__rang {
+  font-size: 1.15em;
+  font-weight: 700;
+}
+
+.urkunde__rang [lang='ja'] {
+  color: var(--shu);
+  font-family: var(--font-display);
+}
+
+.urkunde__text {
+  max-width: 34em;
+  font-size: 1.1em;
+  line-height: 1.55;
+}
+
+.urkunde__preis {
+  display: grid;
+  justify-items: center;
+  gap: 0.3em;
+  margin: 0;
+}
+
+.urkunde__preis .trophy {
+  width: 20cqi;
+}
+
+.urkunde__preis figcaption {
+  font-family: var(--font-display);
+  font-size: 1.3em;
+  font-weight: 800;
+}
+
+.urkunde__trost {
+  max-width: 32em;
+  color: var(--ink-soft);
+  font-size: 0.95em;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.urkunde__fuss {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 2em;
+  width: 100%;
+  text-align: left;
+}
+
+.urkunde__datum {
+  line-height: 1.4;
+}
+
+.urkunde__datum time {
+  font-weight: 700;
+}
+
+.urkunde__pruefer {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  line-height: 1.3;
+}
+
+.urkunde__pruefer .seal {
+  font-size: 4cqi;
+  min-width: 0;
+}
+
 /* Fallende Kirschblüten */
 .petals {
   position: fixed;
@@ -2637,6 +3126,12 @@ fieldset:disabled .option:not(.is-correct, .is-wrong, .is-missed) {
 
 /* ─── Druck ───────────────────────────────────────────────────────── */
 
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+
 @media print {
   .topbar__nav,
   .site-footer__wave,
@@ -2645,6 +3140,31 @@ fieldset:disabled .option:not(.is-correct, .is-wrong, .is-missed) {
   .share,
   .skip-link {
     display: none !important;
+  }
+
+  /* Die Urkunde füllt allein ein A4-Blatt */
+  [data-screen='urkunde'] .topbar,
+  [data-screen='urkunde'] .site-footer,
+  [data-screen='urkunde'] .test-banner,
+  [data-screen='urkunde'] .toast,
+  .urkunde-tools {
+    display: none !important;
+  }
+
+  [data-screen='urkunde'] .main {
+    padding: 0;
+  }
+
+  .urkunde-blatt {
+    width: 186mm;
+    margin: 0 auto;
+  }
+
+  .urkunde {
+    box-shadow: none;
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }
 

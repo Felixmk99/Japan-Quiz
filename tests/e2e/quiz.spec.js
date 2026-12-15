@@ -4,7 +4,9 @@ import { describeCorrectAnswer } from '../../src/core/answers.js';
 import { countdown, parseLocalDate } from '../../src/core/countdown.js';
 import { maxScore, questionPoints } from '../../src/core/game.js';
 import { katanaCuts } from '../../src/core/jokers.js';
-import { answer, enterResponse, mama, papa, playQuiz, quiz, rightResponse, startQuiz, wrongResponse } from './helpers.js';
+import {
+  answer, enterResponse, mama, papa, playQuiz, quiz, resultCode, reveal, rightResponse, startQuiz, wrongResponse,
+} from './helpers.js';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
@@ -125,6 +127,7 @@ test('kompletter Durchlauf: Mama alles richtig, Papa alles falsch – Mama gewin
   await playQuiz(page, papa, () => false);
   await expect(page.getByTestId('final-score')).toContainText('0');
   await page.getByTestId('to-duel').click();
+  await reveal(page);
 
   await expect(page.getByTestId('winner')).toHaveText(`${mama.name} gewinnt das Duell!`);
   await expect(page.getByTestId('prize-winner')).toContainText('Maneki-neko');
@@ -132,6 +135,75 @@ test('kompletter Durchlauf: Mama alles richtig, Papa alles falsch – Mama gewin
 
   await page.getByTestId('review').locator('summary').click();
   await expect(page.getByTestId('review').locator('.review__item')).toHaveCount(quiz.questions.length);
+});
+
+/** Ergebnis-Link öffnen und warten, bis er übernommen ist (danach geht es zum Duell). */
+async function openLink(page, code) {
+  await page.goto(`#/import/${code}`);
+  await expect(page).toHaveURL(/#\/duell$/);
+}
+
+test('Siegerehrung: erst verdeckt, dann mit Trommelwirbel enthüllt, mit Statistik und Urkunde', async ({ page }) => {
+  // Beide Ergebnisse kommen per Link, wie von zwei Handys. Mama weiß alles, was Papa weiß, und mehr.
+  const papaKnows = (index) => index % 3 === 0;
+  const mamaKnows = (index) => papaKnows(index) || index % 2 === 0;
+  await openLink(page, resultCode(mama, { correct: mamaKnows }));
+  await openLink(page, resultCode(papa, { correct: papaKnows }));
+  await expect(page.locator('.toast')).toContainText('Zeit für die Siegerehrung');
+
+  // Noch nichts verraten: keine Punkte auf der Startseite, im Duell nur Fragezeichen, keine Urkunde.
+  await page.goto('#/');
+  for (const player of quiz.players) {
+    await expect(page.getByTestId(`player-${player.id}`)).toContainText('Die Siegerehrung wartet');
+    await expect(page.getByTestId(`player-${player.id}`)).not.toContainText('Punkte');
+  }
+  await expect(page.getByTestId('duel-teaser')).toContainText('Wer hat gewonnen?');
+  await page.goto('#/urkunde');
+  await expect(page).toHaveURL(/#\/duell$/);
+  await expect(page.getByTestId(`banner-${mama.id}`)).toContainText('?');
+  await expect(page.getByTestId('winner')).toHaveCount(0);
+
+  // Trommelwirbel …
+  await page.getByTestId('reveal').click();
+  await expect(page.getByTestId('reveal')).toBeDisabled();
+  await expect(page.locator('.duel--drumming')).toHaveCount(1);
+  await expect(page.getByTestId('winner')).toHaveText(`${mama.name} gewinnt das Duell!`, { timeout: 10_000 });
+
+  // Wer wusste was?
+  const indices = quiz.questions.map((_, index) => index);
+  const both = indices.filter(papaKnows).length;
+  const onlyMama = indices.filter((index) => mamaKnows(index) && !papaKnows(index)).length;
+  await expect(page.getByTestId('know-both').locator('strong')).toHaveText(String(both));
+  await expect(page.getByTestId('know-a')).toContainText(`nur ${mama.name}`);
+  await expect(page.getByTestId('know-a').locator('strong')).toHaveText(String(onlyMama));
+  await expect(page.getByTestId('know-b').locator('strong')).toHaveText('0');
+  await expect(page.getByTestId('know-none').locator('strong')).toHaveText(String(indices.length - both - onlyMama));
+
+  // Einmal enthüllt, bleibt es enthüllt.
+  await page.reload();
+  await expect(page.getByTestId('winner')).toBeVisible();
+  await expect(page.getByTestId('reveal')).toHaveCount(0);
+
+  await page.getByTestId('to-certificate').click();
+  await expect(page).toHaveURL(/#\/urkunde$/);
+  await expect(page.getByTestId('certificate-name')).toHaveText(mama.name);
+  await expect(page.getByTestId('certificate')).toContainText(`das Duell gegen ${papa.name} gewonnen`);
+  await expect(page.getByTestId('print')).toBeVisible();
+
+  await page.goto('#/');
+  await expect(page.getByTestId(`player-${mama.id}`)).toContainText('Punkte');
+});
+
+test('mit „Bewegung reduzieren“ kommt die Siegerehrung sofort, auch bei Unentschieden', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openLink(page, resultCode(mama));
+  await openLink(page, resultCode(papa));
+  await page.getByTestId('reveal').click();
+  await expect(page.getByTestId('winner')).toHaveText('Unentschieden!', { timeout: 1000 });
+  await expect(page.getByTestId('prize-tie')).toContainText('Papierkraniche');
+  await expect(page.getByTestId('know-team')).toContainText('wirklich alles');
+  await page.getByTestId('to-certificate').click();
+  await expect(page.getByTestId('certificate-name')).toHaveText(`${mama.name} und ${papa.name}`);
 });
 
 test('zwei offene Tabs auf einem Gerät überschreiben sich nicht gegenseitig', async ({ page, context }) => {
@@ -290,6 +362,7 @@ test('zwei Handys ohne Internet: Wer den Link des anderen öffnet, bekommt die S
   // Papa öffnet Mamas Link → Siegerehrung auf Handy 2 und Bitte, das eigene Ergebnis zurückzuschicken.
   await papaPhone.goto(mamaLink);
   await expect(papaPhone.locator('.toast')).toContainText('Zeit für die Siegerehrung');
+  await reveal(papaPhone);
   await expect(papaPhone.getByTestId('winner')).toHaveText(`${mama.name} gewinnt das Duell!`);
   await expect(papaPhone.getByTestId('prize-runner-up')).toContainText(`Trostpreis für ${papa.name}`);
   await expect(papaPhone.getByTestId('share-intro')).toContainText(`${mama.name} hat das Ergebnis schon geschickt`);
@@ -298,6 +371,7 @@ test('zwei Handys ohne Internet: Wer den Link des anderen öffnet, bekommt die S
 
   // Mama öffnet Papas Link → Siegerehrung auch auf Handy 1.
   await page.goto(papaLink);
+  await reveal(page);
   await expect(page.getByTestId('winner')).toHaveText(`${mama.name} gewinnt das Duell!`);
   await expect(page.getByTestId('prize-winner')).toContainText('Maneki-neko');
 });

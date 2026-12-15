@@ -555,6 +555,43 @@ export function trophy(kind) {
   return raw(`<svg class="trophy trophy--${kind}" viewBox="0 0 200 240" aria-hidden="true" focusable="false">${TROPHIES[kind] ?? ''}</svg>`);
 }
 
+// ─── Taiko-Trommel für den Trommelwirbel ─────────────────────────────────
+
+/** Ein Tomoe (Komma) des Mitsudomoe-Wappens; drei davon, gedreht, ergeben den Wirbel. */
+function tomoe(radius) {
+  const tail = [radius * Math.sin((2 * Math.PI) / 3), radius * 0.5];
+  const half = radius / 2;
+  return `M 0 ${-radius} A ${radius} ${radius} 0 0 1 ${n(tail[0])} ${n(tail[1])} A ${half} ${half} 0 0 1 0 0 A ${half} ${half} 0 0 0 0 ${-radius} Z`;
+}
+
+/** Taiko von vorne, mit Mitsudomoe auf dem Fell und zwei Schlegeln (Bachi). */
+export function taiko(className = '') {
+  const rivets = Array.from({ length: 18 }, (_, i) => {
+    const angle = (i / 18) * Math.PI * 2;
+    return `<circle cx="${n(100 + Math.cos(angle) * 67)}" cy="${n(112 + Math.sin(angle) * 67)}" r="3"/>`;
+  }).join('');
+  const stick = (x1, y1, x2, y2) => `
+    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.ink}" stroke-width="12" stroke-linecap="round"/>
+    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#dcbf8f" stroke-width="7" stroke-linecap="round"/>`;
+  const comma = tomoe(34);
+  return raw(`<svg class="taiko ${className}" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+    <g class="taiko__legs" stroke="${C.ink}" stroke-width="3" fill="#3a2a1f">
+      <polygon points="52,160 64,166 46,198 34,196"/><polygon points="148,160 136,166 154,198 166,196"/>
+    </g>
+    <g class="taiko__drum">
+      <circle cx="100" cy="112" r="78" fill="#8a4a26" stroke="${C.ink}" stroke-width="3"/>
+      <circle cx="100" cy="112" r="72" fill="none" stroke="#6d3519" stroke-width="5"/>
+      <g fill="${C.kin}" stroke="${C.ink}" stroke-width="0.8">${rivets}</g>
+      <circle cx="100" cy="112" r="60" fill="${C.foam}" stroke="${C.ink}" stroke-width="2.5"/>
+      <g transform="translate(100 112)" fill="${C.shu}" stroke="${C.foam}" stroke-width="3.5" stroke-linejoin="round">
+        ${[0, 120, 240].map((angle) => `<path d="${comma}" transform="rotate(${angle})"/>`).join('')}
+      </g>
+    </g>
+    <g class="taiko__bachi taiko__bachi--left">${stick(18, 14, 66, 70)}</g>
+    <g class="taiko__bachi taiko__bachi--right">${stick(182, 14, 134, 70)}</g>
+  </svg>`);
+}
+
 // ─── Kleinigkeiten ───────────────────────────────────────────────────────
 
 /** Rotes Namenssiegel (Hanko) mit senkrechten Schriftzeichen. */

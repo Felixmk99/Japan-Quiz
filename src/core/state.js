@@ -5,11 +5,13 @@ import { normalizeMark, quizFingerprint } from './share.js';
 /**
  * quiz: Fingerabdruck des Fragenkatalogs. Passt er beim Laden nicht mehr (andere Fragen),
  * beginnt alles frisch, damit keine Ergebnisse zu alten Fragen hängen bleiben.
+ * revealed: Welche Siegerehrung auf diesem Gerät schon enthüllt wurde (siehe revealKey).
  */
 export function createState(quiz) {
   return {
     quiz: quizFingerprint(quiz),
     players: Object.fromEntries(quiz.players.map((player) => [player.id, newProgress()])),
+    revealed: null,
   };
 }
 
@@ -24,6 +26,7 @@ const isTime = (value) => value === null || Number.isFinite(value);
 export function sanitizeState(raw, quiz) {
   const state = createState(quiz);
   if (!isObject(raw) || !isObject(raw.players) || raw.quiz !== state.quiz) return state;
+  if (typeof raw.revealed === 'string') state.revealed = raw.revealed;
   for (const player of quiz.players) {
     const record = raw.players[player.id];
     if (!isObject(record)) continue;

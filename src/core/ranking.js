@@ -97,3 +97,55 @@ export function decideDuel(entries) {
     margin: first.summary.score - second.summary.score,
   };
 }
+
+/**
+ * Schlüssel für „schon enthüllt?“: aus beiden Ergebnissen gebildet.
+ * Ändert sich eins (z. B. weil jemand neu gespielt hat), gibt es eine neue Enthüllung.
+ */
+export function revealKey(entries) {
+  if (entries.length < 2 || entries.some((entry) => !entry.summary)) return null;
+  return entries
+    .map(({ id, summary }) => `${id}:${summary.score}:${summary.jokersUsed}:${summary.finishedAt ?? '-'}`)
+    .join('|');
+}
+
+/**
+ * Wer wusste was? entries: genau zwei Spieler mit summary (siehe decideDuel).
+ * Gezählt wird nur „voll richtig“.
+ * together: wie viele Fragen beide, nur A, nur B oder keiner wusste
+ * categories: je Thema (question.category) richtig pro Spieler
+ * specialty: je Spieler das Thema mit dem größten Vorsprung vor dem anderen (oder null)
+ */
+export function duelStats(quiz, entries) {
+  const [a, b] = entries.map((entry) => entry.summary.perQuestion.map((mark) => mark === 'correct'));
+  const together = { both: 0, only: [0, 0], none: 0, noneQuestions: [] };
+  const categories = new Map();
+  quiz.questions.forEach((question, index) => {
+    const knew = [Boolean(a[index]), Boolean(b[index])];
+    if (knew[0] && knew[1]) together.both += 1;
+    else if (knew[0]) together.only[0] += 1;
+    else if (knew[1]) together.only[1] += 1;
+    else {
+      together.none += 1;
+      together.noneQuestions.push(index);
+    }
+    if (!question.category) return;
+    const category = categories.get(question.category) ?? { name: question.category, total: 0, correct: [0, 0] };
+    category.total += 1;
+    knew.forEach((value, player) => { category.correct[player] += value ? 1 : 0; });
+    categories.set(question.category, category);
+  });
+  const list = [...categories.values()];
+  const specialty = [0, 1].map((player) => {
+    if (list.length < 2) return null;
+    let best = null;
+    for (const category of list) {
+      const lead = (category.correct[player] - category.correct[1 - player]) / category.total;
+      if (lead > 0 && (!best || lead > best.lead || (lead === best.lead && category.total > best.total))) {
+        best = { name: category.name, lead, total: category.total };
+      }
+    }
+    return best?.name ?? null;
+  });
+  return { together, categories: list, specialty, total: quiz.questions.length };
+}
