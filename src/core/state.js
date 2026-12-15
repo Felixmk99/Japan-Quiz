@@ -2,8 +2,15 @@
 import { newProgress, newTurn } from './game.js';
 import { normalizeMark, quizFingerprint } from './share.js';
 
+/**
+ * quiz: Fingerabdruck des Fragenkatalogs. Passt er beim Laden nicht mehr (andere Fragen),
+ * beginnt alles frisch, damit keine Ergebnisse zu alten Fragen hängen bleiben.
+ */
 export function createState(quiz) {
-  return { players: Object.fromEntries(quiz.players.map((player) => [player.id, newProgress()])) };
+  return {
+    quiz: quizFingerprint(quiz),
+    players: Object.fromEntries(quiz.players.map((player) => [player.id, newProgress()])),
+  };
 }
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -11,11 +18,12 @@ const isTime = (value) => value === null || Number.isFinite(value);
 
 /**
  * Bringt einen geladenen (evtl. veralteten oder kaputten) Spielstand in Form.
- * Antworten auf Fragen, die es nicht mehr gibt, werden verworfen.
+ * Gehört er zu einem anderen Fragenkatalog (z. B. noch zu den Beispielfragen),
+ * wird er verworfen: Ein „fertiges“ Quiz ohne passende Antworten hätte sonst 0 Punkte.
  */
 export function sanitizeState(raw, quiz) {
   const state = createState(quiz);
-  if (!isObject(raw) || !isObject(raw.players)) return state;
+  if (!isObject(raw) || !isObject(raw.players) || raw.quiz !== state.quiz) return state;
   for (const player of quiz.players) {
     const record = raw.players[player.id];
     if (!isObject(record)) continue;

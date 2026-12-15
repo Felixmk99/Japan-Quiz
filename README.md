@@ -135,9 +135,11 @@ Optionen), zeigt die Webseite statt des Quiz eine Liste der Probleme – und die
 Tests auf GitHub schlagen fehl.
 
 > Wichtig: Nachdem Mama oder Papa angefangen haben, die `id`s der Fragen nicht mehr ändern und
-> keine Fragen mehr hinzufügen oder löschen – darüber werden die Antworten gespeichert, und die
-> Ergebnisse von Mama und Papa müssen zu denselben Fragen gehören. Texte, Tipps und
-> Erklärungen dürfen jederzeit korrigiert werden.
+> keine Fragen mehr hinzufügen oder löschen. Darüber werden die Antworten gespeichert, und die
+> Ergebnisse von Mama und Papa müssen zu denselben Fragen gehören. Ändert sich die Liste der
+> Fragen trotzdem, fangen alle Spielstände von vorne an. Das ist Absicht: So bleibt kein
+> Ergebnis zu den Beispielfragen hängen. Texte, Tipps und Erklärungen dürfen jederzeit
+> korrigiert werden.
 
 Werden in den Fragen japanische Schriftzeichen verwendet, zeigt der Browser sie mit der
 Systemschrift an. Wer sie in der Quiz-Schrift haben möchte, führt

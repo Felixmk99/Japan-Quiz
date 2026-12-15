@@ -15,6 +15,9 @@ function finished() {
   return progress;
 }
 
+/** Ein gespeicherter Spielstand, wie er im Browser liegt (zum aktuellen Fragenkatalog). */
+const saved = (players) => ({ quiz: quizFingerprint(quiz), players });
+
 function fakeStorage() {
   const data = {};
   return {
@@ -90,25 +93,34 @@ describe('Spielstand', () => {
 
   it('repariert kaputte oder veraltete Spielstände', () => {
     expect(sanitizeState(null, quiz)).toEqual(createState(quiz));
-    expect(sanitizeState({ players: { mama: { status: 'quatsch' } } }, quiz).players.mama.status).toBe('ready');
+    expect(sanitizeState(saved({ mama: { status: 'quatsch' } }), quiz).players.mama.status).toBe('ready');
 
     const playing = submitAnswer(startQuiz(newProgress(), quiz, 1), quiz, 0).progress;
-    const raw = { players: { mama: { ...playing, answers: { ...playing.answers, 'gibt-es-nicht': { correct: true } } } } };
+    const raw = saved({ mama: { ...playing, answers: { ...playing.answers, 'gibt-es-nicht': { correct: true } } } });
     const mama = sanitizeState(JSON.parse(JSON.stringify(raw)), quiz).players.mama;
     expect(Object.keys(mama.answers)).toEqual(['q-single']);
     expect(mama.turn).toMatchObject({ questionId: 'q-single', answered: true });
 
-    const beyond = sanitizeState({ players: { mama: { ...playing, index: 99 } } }, quiz).players.mama;
+    const beyond = sanitizeState(saved({ mama: { ...playing, index: 99 } }), quiz).players.mama;
     expect(beyond.status).toBe('done');
   });
 
+  it('verwirft Spielstände zu anderen Fragen (z. B. noch zu den Beispielfragen)', () => {
+    const examples = makeQuiz({ questions: quiz.questions.slice(0, 3) });
+    const old = updatePlayer(createState(examples), 'mama', finished());
+    const imported = importResult(old, examples, decodeResult(encodeResult('papa', summarize(finished(), quiz), quizFingerprint(examples))));
+    expect(imported.state.players.papa.imported).toBe(true);
+    const loaded = sanitizeState(JSON.parse(JSON.stringify(imported.state)), quiz);
+    expect(loaded).toEqual(createState(quiz));
+    // Ganz alte Spielstände ohne Fingerabdruck auch
+    expect(sanitizeState({ players: old.players }, quiz)).toEqual(createState(quiz));
+  });
+
   it('ergänzt bei alten Spielständen die Teilpunkte', () => {
-    const legacy = {
-      players: {
-        mama: { status: 'done', answers: { 'q-single': { response: 0, correct: true } }, jokers: {}, finishedAt: 5 },
-        papa: { status: 'done', imported: true, summary: { score: 10, perQuestion: [true, false, null, true] } },
-      },
-    };
+    const legacy = saved({
+      mama: { status: 'done', answers: { 'q-single': { response: 0, correct: true } }, jokers: {}, finishedAt: 5 },
+      papa: { status: 'done', imported: true, summary: { score: 10, perQuestion: [true, false, null, true] } },
+    });
     const state = sanitizeState(legacy, quiz);
     expect(state.players.mama.answers['q-single'].credit).toBe(1);
     expect(state.players.papa.summary).toMatchObject({ perQuestion: ['correct', 'wrong', null, 'correct'], partialCount: 0 });

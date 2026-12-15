@@ -44,8 +44,9 @@
 // WICHTIG: Jede Frage braucht eine eindeutige id (nur a–z, 0–9 und -).
 // Über die id wird der Spielstand gespeichert – also nach dem Start des
 // Quiz die ids nicht mehr ändern. Und: Sobald jemand ernsthaft gespielt
-// hat, keine Fragen mehr hinzufügen oder löschen – sonst passen die
-// Ergebnisse von Mama und Papa nicht mehr zusammen.
+// hat, keine Fragen mehr hinzufügen oder löschen. Sonst passen die
+// Ergebnisse von Mama und Papa nicht mehr zusammen, und alle Spielstände
+// fangen von vorne an (so bleiben keine Ergebnisse zu alten Fragen hängen).
 
 export default {
   title: 'Das große Japan-Quiz',

@@ -280,6 +280,20 @@ test('zwei Handys ohne Internet: Wer den Link des anderen öffnet, bekommt die S
   await expect(page.getByTestId('prize-winner')).toContainText('Maneki-neko');
 });
 
+test('ein Spielstand zu anderen Fragen (z. B. den Beispielfragen) wird verworfen', async ({ page }) => {
+  await page.evaluate(([mamaId, papaId]) => {
+    const done = { status: 'done', index: 3, answers: {}, jokers: {}, turn: null, startedAt: 1, finishedAt: 2 };
+    const imported = { status: 'done', imported: true, summary: { score: 30, maxScore: 30, correctCount: 3, partialCount: 0, total: 3, jokersUsed: 0, perQuestion: ['correct', 'correct', 'correct'], durationMs: null, finishedAt: 2 } };
+    localStorage.setItem('japan-quiz/v1', JSON.stringify({ quiz: 'alte-fragen', players: { [mamaId]: done, [papaId]: imported } }));
+  }, [mama.id, papa.id]);
+  await page.reload();
+  for (const player of quiz.players) {
+    await expect(page.getByTestId(`player-${player.id}`)).toContainText('Quiz starten');
+  }
+  await page.goto('#/duell');
+  await expect(page.getByTestId('duel-waiting')).toContainText('Noch hat niemand gespielt');
+});
+
 test('ein kaputter Link wird freundlich abgelehnt', async ({ page }) => {
   await page.goto('#/import/kaputt');
   await expect(page.locator('.toast')).toContainText('ungültig');
