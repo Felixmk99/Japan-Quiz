@@ -41,6 +41,10 @@ export function validateQuiz(quiz) {
   if (quiz.departureDate && quiz.giftDate && parseLocalDate(quiz.giftDate) >= parseLocalDate(quiz.departureDate)) {
     errors.push('giftDate: Das Buch sollte vor dem Abflug verschenkt werden – giftDate liegt nach departureDate.');
   }
+  if (quiz.book?.cover !== undefined && quiz.book.cover !== null
+    && !(typeof quiz.book.cover === 'string' && quiz.book.cover.trim() !== '')) {
+    errors.push('book.cover: Pfad zum Bild als Text, z. B. "assets/book-cover.jpg" (oder weglassen).');
+  }
   if (quiz.book?.pages !== undefined && quiz.book.pages !== null
     && !(Number.isInteger(quiz.book.pages) && quiz.book.pages > 0)) {
     errors.push('book.pages: muss eine ganze Zahl größer 0 sein (oder weglassen).');

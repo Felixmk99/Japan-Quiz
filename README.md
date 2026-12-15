@@ -81,7 +81,8 @@ die alle Fragetypen zeigen; sie werden durch die Fragen zum Buch ersetzt.
 
 **Countdown:** `departureDate: '2027-05-12'` ist der Abflug (gern auch mit Uhrzeit:
 `'2027-05-12T10:30'`), `giftDate` die Bescherung, ab der die Lesezeit läuft, `book.pages`
-die Seitenzahl für „X Seiten am Tag“.
+die Seitenzahl für „X Seiten am Tag“. `book.cover` ist das kleine Buchbild neben der Welle
+(`assets/book-cover.jpg`, weglassen geht auch).
 
 Häppchen, Orakel, Reisesätze, Sprichwörter und die Sprüche des Namahage stehen in
 **[`src/content/culture.js`](src/content/culture.js)** – dort darf man nach Herzenslust ergänzen.

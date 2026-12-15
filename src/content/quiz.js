@@ -53,6 +53,7 @@ export default {
     title: 'Japan: Einblicke in ein faszinierendes Land',
     author: 'Françoise Hauser',
     pages: 272, // für „nur X Seiten am Tag“ beim Countdown
+    cover: 'assets/book-cover.jpg', // kleines Bild vom Buch oben auf der Startseite (oder weglassen)
   },
   intro:
     'Ihr habt das Buch gelesen? Dann zeigt, was hängen geblieben ist – und wer von euch beiden der wahre Japan-Kenner ist.',
