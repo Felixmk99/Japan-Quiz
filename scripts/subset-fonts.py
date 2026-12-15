@@ -2,16 +2,24 @@
 
 Die japanischen Originalschriften sind mehrere Megabyte groß. Dieses Skript
 behält nur lateinische Zeichen, Satzzeichen und die Kanji/Kana, die im
-Quellcode vorkommen. Neue Kanji im Fragenkatalog? Einfach erneut ausführen:
+Quellcode vorkommen. Neue Kanji im Fragenkatalog? Einfach erneut ausführen
+(ein Test meldet sich, wenn man es vergessen hat):
 
     pip install fonttools brotli
+    python3 scripts/subset-fonts.py
+
+Die Original-Schriften (SIL Open Font License) lädt das Skript beim ersten Mal
+aus dem Google-Fonts-Repository auf GitHub in den Ordner .fonts-cache/
+(nicht im Repository). Wer sie schon hat, kann den Ordner angeben:
+
     python3 scripts/subset-fonts.py <Ordner mit den Original-TTF-Dateien>
 
-Die Original-Schriften (SIL Open Font License) gibt es bei Google Fonts:
-Shippori Mincho B1 und Zen Kaku Gothic New.
+Neben den Schriften entsteht assets/fonts/zeichen.txt: die Liste der
+japanischen Zeichen, die drin sind. Damit prüft der Test, ob etwas fehlt.
 """
 import pathlib
 import sys
+import urllib.request
 
 from fontTools import subset
 
@@ -22,6 +30,11 @@ FONTS = {
     'ZenKakuGothicNew-Regular.ttf': 'zen-kaku-gothic-new-400.woff2',
     'ZenKakuGothicNew-Bold.ttf': 'zen-kaku-gothic-new-700.woff2',
 }
+DOWNLOAD = 'https://raw.githubusercontent.com/google/fonts/main/ofl/'
+FOLDERS = {'ShipporiMincho': 'shipporiminchob1/', 'ZenKakuGothicNew': 'zenkakugothicnew/'}
+CACHE = ROOT / '.fonts-cache'
+# Ab hier zählt ein Zeichen als „japanisch“ (Kana, Kanji, japanische Satzzeichen).
+CJK_START = 0x2E80
 BASE = (
     [*range(0x20, 0x7F)]          # ASCII
     + [*range(0xA0, 0x100)]       # Latin-1: ä ö ü ß é …
@@ -33,8 +46,22 @@ BASE = (
 def used_characters():
     chars = set()
     for path in SOURCES:
-        chars.update(ord(char) for char in path.read_text(encoding='utf-8') if ord(char) > 0x2E7F)
+        chars.update(ord(char) for char in path.read_text(encoding='utf-8') if ord(char) >= CJK_START)
     return chars
+
+
+def originals():
+    """Lädt die Original-Schriften einmalig in .fonts-cache/ (rund 20 MB)."""
+    CACHE.mkdir(exist_ok=True)
+    for name in FONTS:
+        target = CACHE / name
+        if target.exists():
+            continue
+        folder = next(path for prefix, path in FOLDERS.items() if name.startswith(prefix))
+        print(f'Lade {name} …')
+        with urllib.request.urlopen(DOWNLOAD + folder + name, timeout=120) as response:
+            target.write_bytes(response.read())
+    return CACHE
 
 
 def main(source_dir):
@@ -52,8 +79,10 @@ def main(source_dir):
         subsetter.subset(font)
         subset.save_font(font, str(out_dir / target), options)
         print(f'{target}: {(out_dir / target).stat().st_size // 1024} KB')
-    print('Zeichen:', ''.join(chr(c) for c in codepoints if c > 0x2E7F))
+    cjk = ''.join(chr(c) for c in codepoints if c >= CJK_START)
+    (out_dir / 'zeichen.txt').write_text(cjk + '\n', encoding='utf-8')
+    print('Zeichen:', cjk)
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else '.')
+    main(sys.argv[1] if len(sys.argv) > 1 else originals())
