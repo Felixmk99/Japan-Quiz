@@ -57,7 +57,7 @@ export default {
   },
   intro:
     'Ihr habt das Buch gelesen? Dann zeigt, wer von euch der wahre Japan-Kenner ist.',
-  dedication: 'Frohe Weihnachten und eine wunderschöne Reise nach Japan!',
+  dedication: 'Frohe Weihnachten und eine unvergessliche Reise nach Japan!',
 
   // Countdown auf der Startseite (JJJJ-MM-TT, Uhrzeit optional: '2027-05-12T10:30').
   // departureDate = Abflug (null = kein Countdown), giftDate = Bescherung,
@@ -173,7 +173,7 @@ export default {
       answer: 'Man gibt keins',
       hint: 'Guter Service gilt in Japan als selbstverständlich.',
       explanation:
-        'Trinkgeld ist in Japan unüblich und sorgt eher für Verwirrung. Oft läuft man euch dann mit dem Geld hinterher.',
+        'Trinkgeld ist in Japan unüblich und kann sogar für Verwirrung sorgen. Oft läuft man euch dann mit dem Geld hinterher.',
     },
     {
       id: 'waehrung',

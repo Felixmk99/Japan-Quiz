@@ -45,7 +45,7 @@ export function introView(ctx, player) {
       <h2 class="subheading">So geht’s</h2>
       <ol class="rules">
         <li>Jede Frage kannst du nur einmal beantworten. Also lieber kurz überlegen, bevor du deine Antwort einloggst.</li>
-        <li>Bei manchen Fragen sind mehrere Antworten richtig. Dafür gibt es auch Teilpunkte, aber falsche Kreuze kosten etwas. Bei anderen tippst du eine Zahl oder ein Wort ein, kleine Tippfehler sind egal.</li>
+        <li>Bei manchen Fragen sind mehrere Antworten richtig. Dann gibt es auch Teilpunkte, aber falsche Kreuze kosten etwas. Bei anderen tippst du eine Zahl oder ein Wort ein, kleine Tippfehler sind egal.</li>
         <li>Das Buch bleibt zu, Google auch. Und wer nicht dran ist, schaut nicht zu!</li>
         <li>Du kannst jederzeit Pause machen. Dein Fortschritt bleibt auf diesem Gerät gespeichert.</li>
       </ol>
@@ -93,7 +93,7 @@ export function shareBox(ctx, player) {
     <section class="card share" aria-labelledby="share-title-${player.id}">
       <h2 id="share-title-${player.id}" class="subheading">Ergebnis von ${player.name} verschicken</h2>
       <p data-testid="share-intro">${intro}</p>
-      <p class="share__tip"><strong>Tipp:</strong> Schickt den Link am besten gleich in den Familienchat. Falls der Browser mal aufräumt, einfach den eigenen Link wieder öffnen, dann ist das Ergebnis wieder da.</p>
+      <p class="share__tip"><strong>Tipp:</strong> Schickt den Link am besten gleich in den Familienchat, dort ist er sicher aufgehoben. Falls der Browser mal aufräumt, einfach den eigenen Link wieder öffnen, dann ist das Ergebnis wieder da.</p>
       <div class="share__actions">
         <a class="button button--whatsapp" href="${whatsapp}" target="_blank" rel="noopener" data-testid="share-whatsapp">Per WhatsApp senden</a>
         <button class="button button--secondary" type="button" data-action="copy-link" data-player="${player.id}" data-testid="share-copy">Link kopieren</button>

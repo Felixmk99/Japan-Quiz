@@ -7,11 +7,11 @@
 export const FACTS = [
   {
     title: 'Heiß oder kalt?',
-    text: 'In Japan gibt es rund zwei Millionen Getränkeautomaten, sogar an Bergpfaden und vor Schreinen. Ein blaues Schild heißt kalt, ein rotes heißt heiß. Im Winter bekommt man dort Kaffee oder Maissuppe aus der warmen Dose.',
+    text: 'In Japan gibt es rund zwei Millionen Getränkeautomaten, sogar an Bergpfaden, vor Schreinen und mitten im Nirgendwo. Ein blaues Schild heißt kalt, ein rotes heißt heiß. Im Winter bekommt man dort Kaffee oder Maissuppe aus der warmen Dose.',
   },
   {
     title: 'Weihnachten bei Colonel Sanders',
-    text: 'Seit einer Werbekampagne von 1974 isst man in Japan an Weihnachten Kentucky Fried Chicken. Viele Familien bestellen ihr Festessen schon Wochen vorher.',
+    text: 'Seit einer Werbekampagne von 1974 isst man in Japan an Weihnachten Kentucky Fried Chicken. Viele Familien bestellen ihr Festessen schon Wochen vorher, ganz ohne Gans.',
   },
   {
     title: 'Mehr Inseln als gedacht',
@@ -19,7 +19,7 @@ export const FACTS = [
   },
   {
     title: '20 Sekunden zu früh',
-    text: 'Weil ein Zug 20 Sekunden zu früh abgefahren war, hat sich 2017 eine Bahngesellschaft bei Tokio öffentlich entschuldigt.',
+    text: 'Weil ein Zug 20 Sekunden zu früh abgefahren war, hat sich 2017 eine Bahngesellschaft bei Tokio öffentlich entschuldigt. Wer in Japan zu spät am Bahnsteig ist, ist also wirklich zu spät.',
   },
   {
     title: 'Ein Schokoriegel als Glücksbringer',
@@ -27,11 +27,11 @@ export const FACTS = [
   },
   {
     title: 'Schlürfen erwünscht',
-    text: 'Nudeln werden in Japan laut geschlürft. Das kühlt die heiße Suppe ab, und der Koch weiß gleich, dass es schmeckt.',
+    text: 'Nudeln werden in Japan laut geschlürft. Das kühlt die heiße Suppe ab, bringt mehr Geschmack, und der Koch weiß gleich, dass es schmeckt.',
   },
   {
     title: 'Stäbchen-Knigge',
-    text: 'Stäbchen nie senkrecht in den Reis stecken und kein Essen von Stäbchen zu Stäbchen weitergeben. Beides kennt man in Japan nur von Beerdigungen.',
+    text: 'Stäbchen nie senkrecht in den Reis stecken und kein Essen von Stäbchen zu Stäbchen weitergeben. Beides erinnert an Rituale bei Beerdigungen.',
   },
   {
     title: 'Die unheimliche Vier',
@@ -39,11 +39,11 @@ export const FACTS = [
   },
   {
     title: 'Warum Gurkensushi Kappa heißt',
-    text: 'Der Kappa ist ein Wassergeist mit einer kleinen Wasserschale auf dem Kopf, und er liebt Gurken. Daher kommt der Name „Kappa-Maki“. Falls ihr einem begegnet: tief verbeugen! Er verbeugt sich höflich zurück, verschüttet dabei sein Wasser und hat keine Kraft mehr.',
+    text: 'Der Kappa ist ein Wassergeist mit einer kleinen Wasserschale auf dem Kopf, und er liebt Gurken über alles. Daher kommt der Name „Kappa-Maki“. Falls ihr einem begegnet: tief verbeugen! Er verbeugt sich höflich zurück, verschüttet dabei sein Wasser und hat keine Kraft mehr.',
   },
   {
     title: 'Füchse mit Lieblingsessen',
-    text: 'Füchse (Kitsune) gelten als Boten der Reisgottheit Inari und mögen frittierten Tofu. Darum heißt Reis im Tofu-Mantel „Inari-Sushi“. Am Fushimi-Inari-Schrein in Kyoto stehen Steinfüchse zwischen Tausenden roten Torii.',
+    text: 'Füchse (Kitsune) gelten als Boten der Reisgottheit Inari und mögen frittierten Tofu. Darum heißt Reis im Tofu-Mantel „Inari-Sushi“. Am Fushimi-Inari-Schrein in Kyoto bewachen Steinfüchse die Tausenden roten Torii.',
   },
   {
     title: 'Der Tanuki vor der Tür',
@@ -107,13 +107,13 @@ export const FORTUNES = [
     kanji: '中吉',
     reading: 'Chukichi',
     meaning: 'Mittleres Glück',
-    text: 'Im Ryokan steht zum Abendessen genau das auf dem Tisch, worauf ihr Lust hattet.',
+    text: 'Irgendwo blühen noch die Kirschbäume, wenn ihr kommt, und unter einem ist sogar noch ein Platz frei.',
   },
   {
     kanji: '小吉',
     reading: 'Shokichi',
     meaning: 'Kleines Glück',
-    text: 'Der Getränkeautomat am Bahnsteig hat euer Lieblingsgetränk, und zwar heiß.',
+    text: 'Der Getränkeautomat am Bahnsteig hat genau euer Lieblingsgetränk, und zwar heiß.',
   },
   {
     kanji: '吉',
@@ -131,7 +131,7 @@ export const FORTUNES = [
     kanji: '凶',
     reading: 'Kyo',
     meaning: 'Pech',
-    text: 'Pech! Macht nichts: In Japan knotet man so einen Zettel am Schrein an ein Gestell und lässt das Unglück einfach dort. Dann noch mal ziehen.',
+    text: 'Pech! Macht nichts: In Japan knotet man so einen Zettel am Schrein an ein Gestell und lässt das Unglück einfach dort zurück. Dann noch mal ziehen.',
   },
 ];
 
@@ -142,7 +142,7 @@ export const PHRASES = [
   { ja: 'おいしい！', romaji: 'Oishii!', de: 'Lecker! Damit macht ihr jeden Koch glücklich.' },
   { ja: '乾杯！', romaji: 'Kanpai!', de: 'Prost! Und nie selbst nachschenken, immer nur den anderen.' },
   { ja: 'いただきます', romaji: 'Itadakimasu', de: 'Sagt man vor dem Essen. Heißt ungefähr: „Ich empfange dankbar.“' },
-  { ja: 'ごちそうさまでした', romaji: 'Gochisosama deshita', de: 'Nach dem Essen: „Danke für das gute Essen.“' },
+  { ja: 'ごちそうさまでした', romaji: 'Gochisosama deshita', de: 'Nach dem Essen: „Danke für das köstliche Essen.“' },
   { ja: 'お会計お願いします', romaji: 'O-kaikei onegaishimasu', de: 'Die Rechnung, bitte. (Oft reicht ein X mit den Zeigefingern.)' },
   { ja: '駅はどこですか？', romaji: 'Eki wa doko desu ka?', de: 'Wo ist der Bahnhof?' },
   { ja: 'これください', romaji: 'Kore kudasai', de: 'Das hier, bitte. Dabei auf das Plastikessen im Schaufenster zeigen.' },
@@ -172,7 +172,7 @@ export const PROVERBS = [
   { ja: '猿も木から落ちる', romaji: 'Saru mo ki kara ochiru', de: 'Auch Affen fallen mal vom Baum.' },
   { ja: '弘法にも筆の誤り', romaji: 'Kobo ni mo fude no ayamari', de: 'Sogar der große Schreibmeister Kobo hat sich mal verschrieben.' },
   { ja: '河童の川流れ', romaji: 'Kappa no kawa nagare', de: 'Auch ein Kappa wird mal vom Fluss mitgerissen.' },
-  { ja: '失敗は成功のもと', romaji: 'Shippai wa seiko no moto', de: 'Aus Fehlern wird man klug.' },
+  { ja: '失敗は成功のもと', romaji: 'Shippai wa seiko no moto', de: 'Fehler sind der Anfang vom Erfolg.' },
   { ja: '急がば回れ', romaji: 'Isogaba maware', de: 'Wer es eilig hat, nimmt den Umweg. Also: Kapitel noch mal lesen.' },
   { ja: '知らぬが仏', romaji: 'Shiranu ga hotoke', de: 'Was man nicht weiß, macht einen so friedlich wie Buddha.' },
   { ja: '七転び八起き', romaji: 'Nanakorobi yaoki', de: 'Siebenmal hinfallen, achtmal aufstehen.' },
@@ -186,7 +186,7 @@ export const NAMAHAGE = {
   // {days}, {pages} und {date} werden automatisch ersetzt.
   lines: {
     beforeGift: 'Psst! Das Buch liegt noch unterm Weihnachtsbaum. Ab dem {date} wird gelesen, und ich schau nach!',
-    far: 'Noch {days} Tage? Das sagen alle Faulpelze! {pages} am Tag, dann bleibe ich friedlich.',
+    far: 'Noch {days} Tage? Klingt nach viel. Das sagen alle Faulpelze! {pages} am Tag, dann bleibe ich friedlich.',
     mid: 'Nur noch {days} Tage! Liegt das Buch etwa als Untersetzer unter dem Teebecher?!',
     near: '{days} Tage!! Wer dann noch nicht fertig ist, liest im Flugzeug. Und ich sitze daneben!',
     tomorrow: 'Morgen geht’s los! Wer heute Nacht nicht liest, den hole ich persönlich!',
@@ -201,7 +201,7 @@ export const NAMAHAGE = {
     'Ich komme aus Oga in Akita. An Silvester klopfe ich dort an jede Tür.',
     'Seit 2018 bin ich UNESCO-Kulturerbe. Und hier liest trotzdem keiner?!',
     'Wer brav liest, dem bringe ich Glück fürs neue Jahr. Wer nicht … grrr.',
-    'In Oga bekomme ich Sake und Mochi. Ein Mochi würde mich jetzt milde stimmen …',
+    'Die Familien in Oga bewirten mich mit Sake und Mochi. Ein Mochi würde mich jetzt milde stimmen …',
     'Hör auf, mich anzuklicken, und lies lieber weiter!',
   ],
 };

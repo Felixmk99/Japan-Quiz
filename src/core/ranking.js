@@ -13,7 +13,7 @@ export const RANKS = [
     kanji: '将軍',
     reading: 'Shogun',
     title: 'Shogun',
-    text: 'Fast alles gewusst. Respekt!',
+    text: 'Du regierst über das Japan-Wissen, das ganze Land liegt dir zu Füßen.',
   },
   {
     min: 70,
@@ -68,7 +68,7 @@ export const PRIZES = {
   tie: {
     kind: 'cranes',
     name: 'Zwei Papierkraniche',
-    text: 'Unentschieden! Kraniche stehen in Japan für Glück und lange Treue. Passt ja.',
+    text: 'Unentschieden! Kraniche stehen in Japan für Glück und lange Treue. Ihr seid eben ein unschlagbares Team.',
   },
 };
 

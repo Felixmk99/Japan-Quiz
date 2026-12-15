@@ -21,7 +21,7 @@ export const JOKERS = {
     id: 'daruma',
     name: 'Daruma',
     tagline: 'Zweite Chance',
-    description: 'Liegst du falsch, darfst du noch einmal antworten.',
+    description: 'Hinfallen, aufstehen: Liegst du falsch, darfst du noch einmal antworten.',
     confirm: 'Er gilt nur für diese Frage und ist danach weg, auch wenn du gleich beim ersten Mal richtig liegst.',
     lore: 'Der Daruma hat weder Arme noch Beine und steht trotzdem immer wieder auf. Nanakorobi yaoki: siebenmal hinfallen, achtmal aufstehen.',
   },

@@ -15,7 +15,7 @@ export function manageView(ctx) {
   return layout(html`
     <section class="card manage" aria-labelledby="manage-title">
       <h1 id="manage-title" class="display display--small" tabindex="-1">Spielstände verwalten</h1>
-      <p>Die Spielstände liegen in diesem Browser${ctx.online ? ', fertige Ergebnisse für die Siegerehrung auch online' : ''}. Hier kannst du sie zurücksetzen, zum Beispiel nachdem du das Quiz ausprobiert hast.</p>
+      <p>Die Spielstände liegen in diesem Browser auf diesem Gerät${ctx.online ? ', fertige Ergebnisse für die Siegerehrung auch online' : ''}. Hier kannst du sie zurücksetzen, zum Beispiel nachdem du das Quiz ausprobiert hast.</p>
       ${ctx.testMode
         ? html`<p class="manage__mode">Du bist im <strong>Testmodus</strong>: Hier geht es nur um die Probe-Spielstände.</p>`
         : html`<p class="manage__mode">Nur mal ausprobieren? Im <a href="${ctx.urls?.test ?? '?test'}" data-testid="enter-test">Testmodus</a> spielst du mit eigenen Probe-Spielständen und kannst dir die Lösungen anzeigen lassen. Die echten Spielstände bleiben, wie sie sind.</p>`}
