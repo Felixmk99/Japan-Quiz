@@ -28,9 +28,9 @@ function duelTeaser(summaries) {
   if (duel.finished) {
     text = duel.tie
       ? 'Unentschieden! Schaut euch an, wer welche Frage wusste.'
-      : `${duel.winner.name} hat gewonnen – die Trophäe wartet!`;
+      : `${duel.winner.name} hat gewonnen. Die Trophäe wartet!`;
   } else if (duel.waitingFor.length === 2) {
-    text = 'Sobald ihr beide fertig seid, wird hier die Siegerin oder der Sieger gekürt.';
+    text = 'Wenn ihr beide fertig seid, gibt es hier die Siegerehrung.';
   } else {
     const done = summaries.find((entry) => entry.summary);
     text = `${done.name} hat vorgelegt: ${points(done.summary.score)}. Jetzt fehlt noch ${duel.waitingFor[0].name}!`;
@@ -125,7 +125,7 @@ function countdownBand(ctx, bothDone) {
         </button>
         <div class="speech" role="status" data-testid="namahage-line">
           <p class="speech__call"><span lang="ja">${NAMAHAGE.call.ja}</span></p>
-          <p class="speech__romaji">${NAMAHAGE.call.romaji} – ${NAMAHAGE.call.de}</p>
+          <p class="speech__romaji">${NAMAHAGE.call.romaji} · ${NAMAHAGE.call.de}</p>
           <p class="speech__text">${namahageSays(cd, bothDone, grumble)}</p>
         </div>
       </div>
@@ -137,7 +137,7 @@ function countdownBand(ctx, bothDone) {
       </div>
       <details class="countdown__about">
         <summary>Wer ist dieser Kerl?</summary>
-        <p><strong lang="ja-Latn">Namahage</strong> <span lang="ja">なまはげ</span> – ${NAMAHAGE.about}</p>
+        <p>${NAMAHAGE.about}</p>
       </details>
     </section>`;
 }
@@ -174,7 +174,7 @@ function cultureCorner(ctx) {
             : html`
               <div class="fortune fortune--closed">
                 ${jokerIcon('omikuji')}
-                <p class="culture-card__text">Am Schrein schüttelt man eine Holzbox, bis ein Stäbchen herausfällt – und bekommt dazu einen Orakelzettel. Was sagt das Schicksal über eure Reise?</p>
+                <p class="culture-card__text">Am Schrein schüttelt man eine Holzbox, bis ein Stäbchen herausfällt, und bekommt dann den passenden Orakelzettel. Mal sehen, was er über eure Reise sagt.</p>
               </div>`}
           <button type="button" class="button button--secondary culture-card__button" data-action="omikuji-draw" data-testid="omikuji-draw">
             ${fortune ? 'Nochmal ziehen' : 'Orakel ziehen'}

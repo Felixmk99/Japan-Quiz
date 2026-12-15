@@ -18,7 +18,7 @@ import { playerById } from './ui/views/common.js';
 const IMPORT_MESSAGES = {
   imported: (name) => `Das Ergebnis von ${name} ist angekommen!`,
   unchanged: (name) => `Das Ergebnis von ${name} ist schon da.`,
-  'own-result': (name) => `${name} hat auf diesem Gerät selbst gespielt – das Ergebnis ist schon da.`,
+  'own-result': (name) => `${name} hat auf diesem Gerät selbst gespielt, das Ergebnis ist schon da.`,
   mismatch: () => 'Dieses Ergebnis gehört zu anderen Fragen und kann nicht übernommen werden.',
   'unknown-player': () => 'Dieser Link ist leider ungültig.',
 };
@@ -159,7 +159,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     if (route === 'quiz') return; // nicht mitten in eine Frage hineinfunken
     const names = arrived.join(' und ');
     if (bothDone() && !finishedBefore) {
-      showToast(`${names} ${arrived.length > 1 ? 'sind' : 'ist'} fertig – Zeit für die Siegerehrung!`);
+      showToast(`${names} ${arrived.length > 1 ? 'sind' : 'ist'} fertig. Zeit für die Siegerehrung!`);
       // Von der Startseite oder dem eigenen Ergebnis direkt zur Siegerehrung
       if (route === '' || route === 'ergebnis') {
         win.location.hash = '#/duell';
@@ -233,7 +233,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     if (result.status === 'imported') commit(result.state);
     const name = playerById(quiz, decoded.playerId)?.name ?? '';
     const bothDone = quiz.players.every((player) => finalSummary(state.players[player.id], quiz));
-    const ceremony = result.status === 'imported' && bothDone ? ' Ihr seid beide fertig – Zeit für die Siegerehrung!' : '';
+    const ceremony = result.status === 'imported' && bothDone ? ' Ihr seid beide fertig. Zeit für die Siegerehrung!' : '';
     showToast(IMPORT_MESSAGES[result.status](name) + ceremony);
     return redirect('#/duell');
   }
@@ -381,9 +381,9 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     if (!url) return;
     try {
       await win.navigator.clipboard.writeText(url);
-      showToast('Link kopiert – jetzt einfach per WhatsApp, SMS oder E-Mail verschicken.');
+      showToast('Link kopiert. Jetzt einfach per WhatsApp, SMS oder E-Mail verschicken.');
     } catch {
-      showToast('Kopieren ging nicht – bitte den Link unten markieren und kopieren.');
+      showToast('Kopieren hat nicht geklappt. Bitte den Link unten markieren und kopieren.');
     }
     ui.focus = `[data-action="copy-link"][data-player="${playerId}"]`;
     render();

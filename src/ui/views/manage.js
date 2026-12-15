@@ -15,10 +15,10 @@ export function manageView(ctx) {
   return layout(html`
     <section class="card manage" aria-labelledby="manage-title">
       <h1 id="manage-title" class="display display--small" tabindex="-1">Spielstände verwalten</h1>
-      <p>Die Spielstände werden nur in diesem Browser auf diesem Gerät gespeichert. Hier kannst du sie zurücksetzen – zum Beispiel, nachdem du das Quiz ausprobiert hast.</p>
+      <p>Die Spielstände liegen in diesem Browser${ctx.online ? ', fertige Ergebnisse für die Siegerehrung auch online' : ''}. Hier kannst du sie zurücksetzen, zum Beispiel nachdem du das Quiz ausprobiert hast.</p>
       ${ctx.testMode
         ? html`<p class="manage__mode">Du bist im <strong>Testmodus</strong>: Hier geht es nur um die Probe-Spielstände.</p>`
-        : html`<p class="manage__mode">Nur mal ausprobieren? Im <a href="${ctx.urls?.test ?? '?test'}" data-testid="enter-test">Testmodus</a> spielst du mit eigenen Probe-Spielständen und kannst dir die Lösungen anzeigen lassen – die echten Spielstände bleiben unberührt.</p>`}
+        : html`<p class="manage__mode">Nur mal ausprobieren? Im <a href="${ctx.urls?.test ?? '?test'}" data-testid="enter-test">Testmodus</a> spielst du mit eigenen Probe-Spielständen und kannst dir die Lösungen anzeigen lassen. Die echten Spielstände bleiben, wie sie sind.</p>`}
       <ul class="manage__list">
         ${quiz.players.map((player) => html`
           <li class="manage__item">
@@ -43,7 +43,7 @@ export function errorView(errors) {
   return html`
     <main id="main" class="main" tabindex="-1">
       <section class="card config-error" role="alert">
-        <h1 class="display display--small">Hoppla – im Fragenkatalog stimmt etwas nicht</h1>
+        <h1 class="display display--small">Hoppla, im Fragenkatalog stimmt etwas nicht</h1>
         <p>Bitte prüfe die Datei <code>src/content/quiz.js</code>:</p>
         <ul>${errors.map((error) => html`<li>${error}</li>`)}</ul>
       </section>

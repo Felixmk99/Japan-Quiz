@@ -43,7 +43,7 @@ export function validateQuiz(quiz) {
     }
   }
   if (quiz.departureDate && quiz.giftDate && parseLocalDate(quiz.giftDate) >= parseLocalDate(quiz.departureDate)) {
-    errors.push('giftDate: Das Buch sollte vor dem Abflug verschenkt werden – giftDate liegt nach departureDate.');
+    errors.push('giftDate: Das Buch sollte vor dem Abflug verschenkt werden, aber giftDate liegt nach departureDate.');
   }
   if (quiz.book?.cover !== undefined && quiz.book.cover !== null
     && !(typeof quiz.book.cover === 'string' && quiz.book.cover.trim() !== '')) {
@@ -98,7 +98,7 @@ export function validateQuestion(question) {
     if (new Set(options).size !== options.length) errors.push('"options" enthält eine Antwort doppelt.');
     const answers = Array.isArray(question.answer) ? question.answer : [question.answer];
     if (question.type === 'single' && Array.isArray(question.answer)) {
-      errors.push('Bei "single" ist genau eine Antwort richtig – "answer" ist ein Text, keine Liste.');
+      errors.push('Bei "single" ist genau eine Antwort richtig, "answer" ist also ein Text und keine Liste.');
     }
     if (question.type === 'multiple' && (!Array.isArray(question.answer) || question.answer.length === 0)) {
       errors.push('Bei "multiple" ist "answer" eine Liste der richtigen Antworten, z. B. ["Nara", "Kyoto"].');

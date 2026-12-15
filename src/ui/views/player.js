@@ -20,7 +20,7 @@ export function introView(ctx, player) {
       <h1 id="intro-title" class="display" tabindex="-1">Hallo ${player.name}!</h1>
       <p class="lead">
         ${playing
-          ? `Okaeri – schön, dass du wieder da bist! Du warst bei Frage ${record.index + 1}, ${points(summarize(record, quiz).score)} hast du schon.`
+          ? `Okaeri! Schön, dass du wieder da bist. Du warst bei Frage ${record.index + 1} und hast schon ${points(summarize(record, quiz).score)}.`
           : 'Du hast das Buch gelesen? Dann zeig, was hängen geblieben ist!'}
       </p>
 
@@ -31,7 +31,7 @@ export function introView(ctx, player) {
       </ul>
 
       ${jokers.length ? html`
-        <h2 class="subheading">Deine Joker – jeder nur einmal</h2>
+        <h2 class="subheading">Deine Joker (jeder nur einmal)</h2>
         <ul class="joker-list">
           ${jokers.map((id) => html`
             <li class="joker-list__item ${record.jokers[id] ? 'is-used' : ''}">
@@ -44,8 +44,8 @@ export function introView(ctx, player) {
 
       <h2 class="subheading">So geht’s</h2>
       <ol class="rules">
-        <li>Jede Frage kannst du nur einmal beantworten – überleg gut, bevor du deine Antwort einloggst.</li>
-        <li>Bei manchen Fragen sind mehrere Antworten richtig: Dann gibt es auch Teilpunkte, aber falsche Kreuze kosten etwas. Bei anderen tippst du eine Zahl oder ein Wort ein – kleine Tippfehler verzeiht das Quiz.</li>
+        <li>Jede Frage kannst du nur einmal beantworten. Also lieber kurz überlegen, bevor du deine Antwort einloggst.</li>
+        <li>Bei manchen Fragen sind mehrere Antworten richtig. Dafür gibt es auch Teilpunkte, aber falsche Kreuze kosten etwas. Bei anderen tippst du eine Zahl oder ein Wort ein, kleine Tippfehler sind egal.</li>
         <li>Das Buch bleibt zu, Google auch. Und wer nicht dran ist, schaut nicht zu!</li>
         <li>Du kannst jederzeit Pause machen. Dein Fortschritt bleibt auf diesem Gerät gespeichert.</li>
       </ol>
@@ -54,7 +54,7 @@ export function introView(ctx, player) {
         <label class="pledge">
           <input type="checkbox" name="pledge" data-testid="pledge" ${raw(ui.pledge ? 'checked' : '')}>
           ${seal('誓')}
-          <span><strong>Ehrenwort:</strong> Ich bin wirklich ${player.name}, habe das Buch gelesen – und während des Quiz bleiben Buch und Internet zu.</span>
+          <span><strong>Ehrenwort:</strong> Ich bin wirklich ${player.name}, habe das Buch gelesen, und während des Quiz bleiben Buch und Internet zu.</span>
         </label>`}
 
       <div class="intro__actions">
@@ -81,19 +81,19 @@ export function shareBox(ctx, player) {
   const otherRecord = ctx.state.players[other.id];
   let intro;
   if (otherRecord.imported) {
-    intro = `${other.name} hat das Ergebnis schon geschickt. Schick deins zurück – dann erscheint die Siegerehrung auch auf dem Handy von ${other.name}.`;
+    intro = `${other.name} hat das Ergebnis schon geschickt. Schick deins zurück, dann gibt es die Siegerehrung auch auf dem Handy von ${other.name}.`;
   } else if (otherRecord.status === 'done') {
-    intro = 'Ihr habt beide auf diesem Gerät gespielt – die Siegerehrung ist schon freigeschaltet. Den Link braucht ihr nur noch als Sicherung.';
+    intro = 'Ihr habt beide auf diesem Gerät gespielt, die Siegerehrung ist also schon da. Den Link braucht ihr nur noch als Sicherung.';
   } else if (ctx.online) {
-    intro = `Spielt ${other.name} auf einem anderen Handy? Euer Ergebnis wird automatisch übers Internet abgeglichen – sobald ihr beide fertig seid, erscheint die Siegerehrung auf beiden Handys. Klappt das mal nicht (z. B. ohne Internet), schickt euch einfach diesen Link.`;
+    intro = `Spielt ${other.name} auf einem anderen Handy? Die Ergebnisse werden automatisch übers Internet abgeglichen. Sobald ihr beide fertig seid, kommt auf beiden Handys die Siegerehrung. Falls das mal nicht klappt, zum Beispiel ohne Internet, schickt euch einfach diesen Link.`;
   } else {
-    intro = `Spielt ${other.name} auf einem anderen Handy? Dann schickt euch gegenseitig eure Ergebnis-Links. Auf jedem Handy, das beide Ergebnisse kennt, gibt’s die Siegerehrung. Die Antworten bleiben dabei geheim.`;
+    intro = `Spielt ${other.name} auf einem anderen Handy? Dann schickt euch gegenseitig eure Ergebnis-Links. Jedes Handy, das beide Ergebnisse kennt, zeigt die Siegerehrung. Die einzelnen Antworten bleiben dabei geheim.`;
   }
   return html`
     <section class="card share" aria-labelledby="share-title-${player.id}">
       <h2 id="share-title-${player.id}" class="subheading">Ergebnis von ${player.name} verschicken</h2>
       <p data-testid="share-intro">${intro}</p>
-      <p class="share__tip"><strong>Tipp:</strong> Schickt es gleich in den Familienchat. Dort ist es sicher aufgehoben, falls der Browser mal aufräumt – einfach den eigenen Link wieder öffnen, und das Ergebnis ist zurück.</p>
+      <p class="share__tip"><strong>Tipp:</strong> Schickt den Link am besten gleich in den Familienchat. Falls der Browser mal aufräumt, einfach den eigenen Link wieder öffnen, dann ist das Ergebnis wieder da.</p>
       <div class="share__actions">
         <a class="button button--whatsapp" href="${whatsapp}" target="_blank" rel="noopener" data-testid="share-whatsapp">Per WhatsApp senden</a>
         <button class="button button--secondary" type="button" data-action="copy-link" data-player="${player.id}" data-testid="share-copy">Link kopieren</button>
@@ -145,9 +145,9 @@ export function resultView(ctx, player) {
         </div>
         <div class="result__actions">
           ${otherDone
-            ? html`<a class="button button--primary button--large" href="#/duell" data-testid="to-duel">Ihr seid beide fertig – zur Siegerehrung!</a>`
+            ? html`<a class="button button--primary button--large" href="#/duell" data-testid="to-duel">Ihr seid beide fertig. Zur Siegerehrung!</a>`
             : html`
-              <p class="result__next" data-testid="result-next">Jetzt fehlt nur noch ${other.name}. Sobald beide fertig sind${ctx.online ? ' – egal auf welchem Handy –' : ''}, gibt’s die Siegerehrung – mit Hauptpreis und Trostpreis.</p>
+              <p class="result__next" data-testid="result-next">Jetzt fehlt nur noch ${other.name}. Sobald ihr beide fertig seid${ctx.online ? ', egal auf welchem Handy,' : ''} gibt’s die Siegerehrung mit Hauptpreis und Trostpreis.</p>
               <a class="button button--primary button--large" href="#/">Jetzt ist ${other.name} dran!</a>`}
         </div>
       </div>

@@ -57,7 +57,7 @@ export default {
   },
   intro:
     'Ihr habt das Buch gelesen? Dann zeigt, wer von euch der wahre Japan-Kenner ist.',
-  dedication: 'Frohe Weihnachten – und eine unvergessliche Reise nach Japan!',
+  dedication: 'Frohe Weihnachten und eine wunderschöne Reise nach Japan!',
 
   // Countdown auf der Startseite (JJJJ-MM-TT, Uhrzeit optional: '2027-05-12T10:30').
   // departureDate = Abflug (null = kein Countdown), giftDate = Bescherung,
@@ -102,7 +102,7 @@ export default {
       options: ['Kyoto', 'Nara', 'Sapporo', 'Hiroshima'],
       answer: ['Kyoto', 'Nara'],
       explanation:
-        'Ab 710 war Nara die Hauptstadt, ab 794 dann Kyoto – über tausend Jahre lang. Erst 1869 zog der Kaiser nach Tokio.',
+        'Ab 710 war Nara die Hauptstadt, ab 794 dann über tausend Jahre lang Kyoto. Erst 1869 zog der Kaiser nach Tokio.',
     },
     {
       id: 'fuji-hoehe',
@@ -113,7 +113,7 @@ export default {
       tolerance: 50,
       unit: 'm',
       explanation:
-        'Mit 3.776 Metern ist der Fuji der höchste Berg Japans – ein Vulkan, der zuletzt 1707 ausgebrochen ist.',
+        'Der Fuji ist mit 3.776 Metern der höchste Berg Japans. Er ist ein Vulkan und zuletzt 1707 ausgebrochen.',
     },
     {
       id: 'itadakimasu',
@@ -124,7 +124,7 @@ export default {
       answer: 'Itadakimasu',
       hint: 'Es ist das längste der vier Wörter.',
       explanation:
-        '„Itadakimasu“ heißt etwa „Ich empfange dankbar“. Nach dem Essen sagt man „Gochisosama deshita“ – und „Kanpai“ ist übrigens „Prost!“.',
+        '„Itadakimasu“ heißt ungefähr „Ich empfange dankbar“. Nach dem Essen sagt man „Gochisosama deshita“, und „Kanpai“ heißt „Prost!“.',
     },
     {
       id: 'shinkansen',
@@ -141,7 +141,7 @@ export default {
       category: 'Land & Leute',
       question: 'In wie viele Präfekturen ist Japan eingeteilt?',
       answer: 47,
-      explanation: 'Japan hat 47 Präfekturen – von Hokkaido im Norden bis Okinawa im Süden.',
+      explanation: 'Japan hat 47 Präfekturen, von Hokkaido im Norden bis Okinawa im Süden.',
     },
     {
       id: 'grosse-welle',
@@ -173,7 +173,7 @@ export default {
       answer: 'Man gibt keins',
       hint: 'Guter Service gilt in Japan als selbstverständlich.',
       explanation:
-        'Trinkgeld ist in Japan unüblich und kann sogar für Verwirrung sorgen – oft läuft man euch dann mit dem Geld hinterher.',
+        'Trinkgeld ist in Japan unüblich und sorgt eher für Verwirrung. Oft läuft man euch dann mit dem Geld hinterher.',
     },
     {
       id: 'waehrung',
@@ -181,7 +181,7 @@ export default {
       category: 'Unterwegs',
       question: 'Wie heißt die japanische Währung?',
       answer: ['Yen', 'Japanischer Yen', 'En'],
-      explanation: 'Mit Yen bezahlt man in Japan – Bargeld ist dort übrigens noch immer sehr beliebt.',
+      explanation: 'Bezahlt wird in Japan mit Yen, und Bargeld ist dort immer noch sehr beliebt.',
     },
   ],
 };

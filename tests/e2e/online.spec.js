@@ -31,7 +31,7 @@ test('zwei Handys mit Internet: Die Siegerehrung kommt von selbst', async ({ pag
   await phone2.close();
 
   // Handy 1 schaut regelmäßig nach – und springt von selbst zur Siegerehrung.
-  await expect(page.locator('.toast')).toContainText(`${papa.name} ist fertig – Zeit für die Siegerehrung!`, { timeout: 15_000 });
+  await expect(page.locator('.toast')).toContainText(`${papa.name} ist fertig. Zeit für die Siegerehrung!`, { timeout: 15_000 });
   await expect(page).toHaveURL(/#\/duell$/);
   await expect(page.getByTestId('winner')).toHaveText(`${mama.name} gewinnt das Duell!`);
 

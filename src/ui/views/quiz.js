@@ -13,7 +13,7 @@ const LETTERS = 'ABCDEFGHIJ';
 
 const HELP = {
   single: 'Eine Antwort ist richtig.',
-  multiple: 'Mehrere Antworten sind richtig – wähle alle aus. Teilpunkte gibt’s, falsche Kreuze kosten.',
+  multiple: 'Mehrere Antworten sind richtig, wähle alle aus. Es gibt Teilpunkte, aber falsche Kreuze kosten.',
   number: 'Tippe eine Zahl ein.',
   text: 'Tippe deine Antwort ein.',
 };
@@ -133,12 +133,12 @@ function feedback(ctx, player, question, answer) {
             : pick(COMFORT, seed)}
         <span class="feedback__points">${earned > 0 ? `+${points(earned)}` : '0 Punkte'}</span>
       </h2>
-      ${answer.typo ? html`<p class="feedback__typo">Kleiner Tippfehler – zählt trotzdem.</p>` : ''}
+      ${answer.typo ? html`<p class="feedback__typo">Kleiner Tippfehler, zählt trotzdem.</p>` : ''}
       ${showAnswer ? html`<p class="feedback__answer">Richtige Antwort: <strong>${describeCorrectAnswer(question)}</strong></p>` : ''}
       ${proverb ? html`
         <p class="feedback__proverb">
           <span class="feedback__proverb-ja" lang="ja">${proverb.ja}</span>
-          <span><em>${proverb.romaji}</em> – ${proverb.de}</span>
+          <span><em>${proverb.romaji}</em>: ${proverb.de}</span>
         </p>` : ''}
       ${question.explanation ? html`<p class="feedback__explanation"><span class="feedback__label">Wusstest du?</span> ${question.explanation}</p>` : ''}
     </section>`;

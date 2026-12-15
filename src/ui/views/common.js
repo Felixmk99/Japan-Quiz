@@ -47,14 +47,14 @@ export function playerStatus(quiz, record) {
       cta: 'Weiterspielen',
     };
   }
-  return { key: 'ready', text: 'Bereit, wenn du es bist', cta: 'Quiz starten' };
+  return { key: 'ready', text: 'Noch nicht gespielt', cta: 'Quiz starten' };
 }
 
 function testBanner(ctx) {
   if (!ctx.testMode) return '';
   return html`
     <aside class="test-banner" data-testid="test-banner">
-      <p><strong>Testmodus</strong> – hier wird nur geprobt, die echten Spielstände bleiben unberührt.</p>
+      <p><strong>Testmodus:</strong> Hier wird nur geprobt, die echten Spielstände bleiben, wie sie sind.</p>
       <p class="test-banner__actions">
         <button type="button" class="test-banner__link" data-action="toggle-solutions" data-testid="toggle-solutions"
           aria-pressed="${ctx.showSolutions ? 'true' : 'false'}">${ctx.showSolutions ? 'Lösungen verbergen' : 'Lösungen zeigen'}</button>
@@ -82,7 +82,7 @@ export function layout(content, ctx) {
     <footer class="site-footer">
       <div class="site-footer__wave" aria-hidden="true"></div>
       <div class="site-footer__inner">
-        <p class="site-footer__farewell"><span lang="ja">${FAREWELL.ja}</span> ${FAREWELL.romaji} – ${FAREWELL.de}</p>
+        <p class="site-footer__farewell"><span lang="ja">${FAREWELL.ja}</span> ${FAREWELL.romaji}! ${FAREWELL.de}</p>
         ${quiz.dedication ? html`<p class="site-footer__dedication">${quiz.dedication}</p>` : ''}
         <p>Ein Quiz zum Buch <cite>„${quiz.book.title}“</cite> von ${quiz.book.author}.</p>
         ${ctx.testMode ? '' : html`

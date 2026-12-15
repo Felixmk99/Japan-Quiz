@@ -225,7 +225,7 @@ export function waveHero() {
 
   return raw(`
   <svg class="wave-hero" viewBox="0 0 1000 560" role="img" aria-labelledby="wave-title" preserveAspectRatio="xMidYMid meet">
-    <title id="wave-title">Eine riesige Welle im Stil japanischer Holzschnitte, dahinter der Berg Fuji und eine rote Sonne. Vorne reiten Mama und Papa im Boot nach Japan – mit Koffer, dem Buch als Segel und einem Selfie.</title>
+    <title id="wave-title">Eine riesige Welle im Stil japanischer Holzschnitte, dahinter der Berg Fuji und eine rote Sonne. Vorne fahren Mama und Papa im Boot nach Japan, mit Koffer, dem Buch als Segel und einem Selfie.</title>
     <defs>
       <linearGradient id="sky-band" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="${C.ai700}" stop-opacity="0.9"/>

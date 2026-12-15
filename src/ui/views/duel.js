@@ -47,7 +47,7 @@ function ceremony(duel) {
       </section>`;
   }
   const reason = duel.decidedBy === 'jokers'
-    ? `Punktgleich – aber ${duel.winner.name} hat weniger Joker gebraucht.`
+    ? `Punktgleich, aber ${duel.winner.name} hat weniger Joker gebraucht.`
     : `Mit ${duel.winner.summary.score} zu ${duel.runnerUp.summary.score} Punkten.`;
   return html`
     <section class="ceremony" aria-labelledby="ceremony-title">
@@ -113,7 +113,7 @@ export function duelView(ctx) {
           <p class="duel__waiting" data-testid="duel-waiting">
             ${duel.waitingFor.length === 2
               ? 'Noch hat niemand gespielt. Wer traut sich zuerst?'
-              : `Das Duell wartet noch auf ${duel.waitingFor[0].name}. Erst wenn ihr beide fertig seid, wird die Trophäe verliehen – und die Auflösung freigeschaltet. ${ctx.online
+              : `Das Duell wartet noch auf ${duel.waitingFor[0].name}. Die Trophäe und die Auflösung gibt es erst, wenn ihr beide fertig seid. ${ctx.online
                 ? `Spielt ${duel.waitingFor[0].name} auf einem anderen Handy, geht es hier von selbst weiter, sobald ${duel.waitingFor[0].name} fertig ist.`
                 : `Hat ${duel.waitingFor[0].name} schon auf einem anderen Handy gespielt? Dann einfach den Ergebnis-Link von ${duel.waitingFor[0].name} hier öffnen.`}`}
           </p>`}

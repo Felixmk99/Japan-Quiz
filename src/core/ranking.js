@@ -13,14 +13,14 @@ export const RANKS = [
     kanji: '将軍',
     reading: 'Shogun',
     title: 'Shogun',
-    text: 'Du herrschst über das Japan-Wissen. Das Land liegt dir zu Füßen.',
+    text: 'Fast alles gewusst. Respekt!',
   },
   {
     min: 70,
     kanji: '侍',
     reading: 'Samurai',
     title: 'Samurai',
-    text: 'Treu, tapfer und gut belesen – Japan kann kommen.',
+    text: 'Treu, tapfer und gut belesen. Japan kann kommen.',
   },
   {
     min: 50,
@@ -34,7 +34,7 @@ export const RANKS = [
     kanji: '見習',
     reading: 'Minarai',
     title: 'Teehaus-Lehrling',
-    text: 'Die Grundlagen sitzen – der Tee ist aber noch lauwarm.',
+    text: 'Die Grundlagen sitzen, nur der Tee ist noch lauwarm.',
   },
   {
     min: 0,
@@ -58,7 +58,7 @@ export const PRIZES = {
   winner: {
     kind: 'maneki',
     name: 'Der Goldene Maneki-neko',
-    text: 'Die goldene Glückskatze winkt – sie bringt dir Glück für die ganze Reise.',
+    text: 'Die goldene Glückskatze winkt dir zu und bringt dir Glück für die ganze Reise.',
   },
   runnerUp: {
     kind: 'daruma',
@@ -68,7 +68,7 @@ export const PRIZES = {
   tie: {
     kind: 'cranes',
     name: 'Zwei Papierkraniche',
-    text: 'Unentschieden! In Japan stehen Kraniche für Glück und lange Treue – ihr seid ein unschlagbares Team.',
+    text: 'Unentschieden! Kraniche stehen in Japan für Glück und lange Treue. Passt ja.',
   },
 };
 
