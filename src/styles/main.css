@@ -2163,14 +2163,13 @@ fieldset:disabled .option:not(.is-correct, .is-wrong, .is-missed) {
   flex-direction: column;
   align-items: center;
   gap: 0.35rem;
-  padding: clamp(1rem, 3vw, 1.75rem) clamp(0.6rem, 2vw, 1.25rem) clamp(1.6rem, 4vw, 2.4rem);
+  padding: clamp(1rem, 3vw, 1.75rem) clamp(0.6rem, 2vw, 1.25rem);
   border: 2px solid var(--ink);
   border-top: clamp(0.6rem, 2vw, 0.9rem) solid var(--ai-700);
   background-color: var(--washi-light);
   background-image: var(--paper-texture);
   text-align: center;
   box-shadow: var(--shadow);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 1.1rem), 0 100%);
 }
 
 .banner:last-child {
