@@ -451,14 +451,19 @@ p {
 /* Handy: Welle und Buch nebeneinander, darunter Titel – damit die Spielerwahl schnell kommt. */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
     'print book'
     'text text';
-  gap: 1.1rem 0.9rem;
+  gap: 1.1rem clamp(0.9rem, 4vw, 1.5rem);
   align-items: center;
   max-width: 40rem;
   margin: 0.25rem auto 0;
+}
+
+/* Ohne Buchcover bekommt die Welle die ganze Breite. */
+.hero:not(:has(.hero__cover)) .print {
+  grid-column: 1 / -1;
 }
 
 .print {
@@ -471,29 +476,13 @@ p {
   box-shadow: var(--shadow);
 }
 
-.hero__book {
-  grid-area: book;
-  display: flex;
-  gap: 0.6rem;
-  align-items: center;
-}
-
 .hero__cover {
-  flex: none;
-  width: 3.3rem;
+  grid-area: book;
+  width: clamp(4.5rem, 24vw, 7.5rem);
   height: auto;
   border: 1.5px solid var(--ink);
   box-shadow: 3px 3px 0 rgb(29 26 23 / 0.22);
   transform: rotate(3deg);
-}
-
-.hero__book-title {
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 0.86rem;
-  font-weight: 800;
-  line-height: 1.3;
-  hyphens: auto;
 }
 
 .hero__text {
@@ -507,14 +496,7 @@ p {
 
 .hero .lead {
   font-size: 1em;
-}
-
-/* Sehr schmale Handys: Cover über dem Text */
-@media (max-width: 370px) {
-  .hero__book {
-    flex-direction: column;
-    text-align: center;
-  }
+  text-wrap: balance;
 }
 
 .print::after {
@@ -606,11 +588,10 @@ p {
 }
 
 @media (min-width: 900px) {
+  /* Computer: Welle und Buch links, Titel und Text rechts daneben */
   .hero {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    grid-template-areas:
-      'print book'
-      'print text';
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.1fr);
+    grid-template-areas: 'print book text';
     gap: 1rem clamp(1.5rem, 3vw, 2.5rem);
     max-width: none;
   }
@@ -619,24 +600,13 @@ p {
     width: 100%;
     max-width: 29rem;
     justify-self: end;
-    align-self: center;
-    transform: none;
-  }
-
-  .hero__book {
-    align-self: end;
   }
 
   .hero__cover {
-    width: 4rem;
-  }
-
-  .hero__book-title {
-    font-size: 1rem;
+    width: clamp(6.5rem, 10vw, 8.5rem);
   }
 
   .hero__text {
-    align-self: start;
     text-align: left;
   }
 

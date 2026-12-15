@@ -192,14 +192,12 @@ function cultureCorner(ctx) {
     </section>`;
 }
 
-/** Neben der Welle: Zu welchem Buch das Quiz gehört – mit kleinem Cover. */
-function bookNote(quiz) {
+/** Neben der Welle: das Buch, um das es geht – als schief liegendes Cover. */
+function bookCover(quiz) {
   const { book } = quiz;
-  return html`
-    <div class="hero__book" data-testid="hero-book">
-      ${book.cover ? html`<img class="hero__cover" src="${book.cover}" width="90" height="142" alt="Buchcover: „${book.title}“ von ${book.author}">` : ''}
-      <p class="hero__book-title">${book.title}</p>
-    </div>`;
+  if (!book.cover) return '';
+  return html`<img class="hero__cover" src="${book.cover}" width="300" height="473"
+    alt="Buchcover: „${book.title}“ von ${book.author}" data-testid="hero-book">`;
 }
 
 /** Kleiner Hinweis ganz oben: Wie lange noch bis zum Abflug? (Die große Uhr kommt weiter unten.) */
@@ -229,7 +227,7 @@ export function homeView(ctx) {
   return layout(html`
     <section class="hero" aria-labelledby="title">
       <div class="print">${waveHero()}</div>
-      ${bookNote(quiz)}
+      ${bookCover(quiz)}
       <div class="hero__text">
         <h1 id="title" class="display" tabindex="-1">${quiz.title}</h1>
         <p class="lead">${quiz.intro}</p>
