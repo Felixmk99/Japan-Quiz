@@ -194,7 +194,7 @@ export function quizView(ctx, player) {
   return layout(html`
     <div class="quiz" data-question="${question.id}">
       <div class="quiz-bar">
-        <a class="quiz-bar__pause" href="#/spieler/${player.id}" data-testid="pause">
+        <a class="quiz-bar__pause" href="#/" data-action="pause" data-testid="pause">
           <span aria-hidden="true">‹</span> Pause
         </a>
         <span class="quiz-bar__player">${playerCrest(player, 'crest--small')} ${player.name}</span>

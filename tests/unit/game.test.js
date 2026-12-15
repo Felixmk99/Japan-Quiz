@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  answerCredit, currentQuestion, finalSummary, jokerState, markFor, maxScore, newProgress, nextQuestion, optionOrder,
-  startQuiz, submitAnswer, summarize, useJoker,
+  MAX_THINKING_MS, answerCredit, compareProgress, currentQuestion, finalSummary, jokerState, markFor, maxScore,
+  newProgress, nextQuestion, optionOrder, stamp, startQuiz, submitAnswer, summarize, useJoker,
 } from '../../src/core/game.js';
 import { hintFor, katanaCuts, looksLikeYear, numberHintRange } from '../../src/core/jokers.js';
 import { makeQuiz } from './fixtures.js';
@@ -103,6 +103,35 @@ describe('Spielablauf', () => {
     expect(finalSummary(play([0, [0, 1], 3776, 'x']), quiz).score).toBe(40);
     const imported = { status: 'done', imported: true, summary: { score: 7 } };
     expect(finalSummary(imported, quiz).score).toBe(7);
+  });
+});
+
+describe('Pausen und mehrere Geräte', () => {
+  it('zählt nur die Spielzeit, keine Pausen', () => {
+    const started = stamp(newProgress(), startQuiz(newProgress(), quiz, T0), T0);
+    expect(started).toMatchObject({ updatedAt: T0, playMs: 0 });
+    const answered = stamp(started, answer(started, 0).progress, T0 + 30_000);
+    expect(answered.playMs).toBe(30_000);
+    // Handy zwei Tage weggelegt: zählt höchstens ein paar Minuten …
+    const later = stamp(answered, answered, T0 + 2 * 86_400_000);
+    expect(later.playMs).toBe(30_000 + MAX_THINKING_MS);
+    // … und gar nicht, wenn man nach der Pause wieder einsteigt (since).
+    const resumed = stamp(answered, answered, T0 + 2 * 86_400_000 + 20_000, T0 + 2 * 86_400_000);
+    expect(resumed.playMs).toBe(50_000);
+    expect(summarize(resumed, quiz).durationMs).toBe(50_000);
+  });
+
+  it('erkennt, welcher Spielstand weiter ist', () => {
+    const started = startQuiz(newProgress(), quiz, T0);
+    const answered = submitAnswer(started, quiz, 0).progress;
+    const next = nextQuestion(answered, quiz, T0);
+    const withJoker = useJoker(next, quiz, 'mama', 'daruma');
+    const order = [newProgress(), started, answered, next, withJoker, play([0, [0, 1], 3776, 'Shinkansen'])];
+    for (let index = 1; index < order.length; index += 1) {
+      expect(compareProgress(order[index], order[index - 1])).toBe(1);
+      expect(compareProgress(order[index - 1], order[index])).toBe(-1);
+    }
+    expect(compareProgress(next, { ...next, updatedAt: 5 })).toBe(0);
   });
 });
 

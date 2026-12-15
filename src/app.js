@@ -4,11 +4,15 @@ import { FACTS, FORTUNES, PHRASES } from './content/culture.js';
 import { isResponseComplete, normalizeText } from './core/answers.js';
 import { countdown } from './core/countdown.js';
 import {
-  currentQuestion, finalSummary, nextQuestion, startQuiz, submitAnswer, useJoker,
+  compareProgress, currentQuestion, finalSummary, nextQuestion, stamp, startQuiz, submitAnswer, useJoker,
 } from './core/game.js';
-import { decodeResult, encodeResult, quizFingerprint, shareUrl } from './core/share.js';
+import {
+  decodeProgress, decodeResult, encodeProgress, encodeResult, quizFingerprint, shareUrl,
+} from './core/share.js';
 import { decideDuel, revealKey } from './core/ranking.js';
-import { createState, importResult, resetPlayer, updatePlayer } from './core/state.js';
+import {
+  createState, importResult, resetPlayer, sanitizeProgress, updatePlayer,
+} from './core/state.js';
 import { DRUM_ROLL_MS, drumRoll } from './ui/taiko.js';
 import { certificateView } from './ui/views/certificate.js';
 import { duelView } from './ui/views/duel.js';
@@ -28,6 +32,8 @@ const IMPORT_MESSAGES = {
 
 const DAY = 86400000;
 const SYNC_EVERY_MS = 6000;
+/** Firebase nimmt pro Spieler höchstens 20 000 Zeichen (siehe firebase.rules.json). */
+const MAX_CODE_LENGTH = 19_000;
 const COUNT_UP_MS = 1400;
 
 /**
@@ -43,6 +49,9 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
   let lastRouteKey = null;
   let showSolutions = false;
   let revealTimer = null;
+  let lastResumeKey = null;
+  // Seit wann auf diesem Gerät wieder gespielt wird (für die reine Spielzeit ohne Pausen).
+  const playingSince = {};
 
   // Häppchen und Reisesatz wechseln jeden Tag von selbst.
   const day = Math.floor(now().getTime() / DAY);
@@ -52,7 +61,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     return {
       selection: null, text: '', canSubmit: false, pendingJoker: null, justAnswered: null,
       confirmReset: null, pledge: false, toast: null, focus: null,
-      drumming: false, justRevealed: false,
+      drumming: false, justRevealed: false, lookingUp: null,
     };
   }
 
@@ -84,6 +93,13 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     state = next;
     store.save(state);
     savedText = store.read();
+  }
+
+  /** Neuer Fortschritt eines Spielers: mit Zeitstempel speichern und (mitten im Quiz) online ablegen. */
+  function commitPlayer(playerId, progress) {
+    const at = now().getTime();
+    commit(updatePlayer(state, playerId, stamp(state.players[playerId], progress, at, playingSince[playerId])));
+    if (progress.status === 'playing') syncNow(null, { force: true });
   }
 
   /**
@@ -130,24 +146,54 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     return state.players[playerId].imported ? null : resultCode(playerId);
   }
 
+  /** Ein Spielstand von einem anderen Gerät, den dieses Quiz übernehmen kann – oder null. */
+  function usableProgress(code, playerId) {
+    const decoded = typeof code === 'string' ? decodeProgress(code) : null;
+    if (!decoded || decoded.playerId !== playerId || decoded.fingerprint !== quizFingerprint(quiz)) return null;
+    const progress = sanitizeProgress(decoded.progress, quiz);
+    return progress.status === 'playing' ? progress : null;
+  }
+
+  /** Ein Ergebnis, das nach dem Start des hier laufenden Spiels entstand (also kein veraltetes). */
+  function finishedElsewhere(local, result) {
+    return local.status !== 'playing' || (result.summary.finishedAt ?? 0) > (local.startedAt ?? Infinity);
+  }
+
+  /**
+   * Muss der eigene Spielstand (mitten im Quiz) hoch? Ja, wenn er weiter ist als der online.
+   * Nie über ein Ergebnis, mit dem das Quiz woanders schon beendet wurde.
+   */
+  function progressUpload(playerId, remoteCode) {
+    const local = state.players[playerId];
+    if (local.status !== 'playing') return null;
+    const result = usableCode(remoteCode, playerId);
+    if (result && finishedElsewhere(local, result)) return null;
+    const remote = usableProgress(remoteCode, playerId);
+    if (remote && compareProgress(local, remote) <= 0) return null;
+    const code = encodeProgress(playerId, local, quizFingerprint(quiz));
+    return code !== remoteCode && code.length <= MAX_CODE_LENGTH ? code : null;
+  }
+
   /**
    * Lädt eigene Ergebnisse hoch und übernimmt die vom anderen Handy.
    * finished: Wer gerade fertig geworden ist – dessen Ergebnis wird auf jeden Fall hochgeladen.
    * Sonst nur, wenn online keins oder ein älteres liegt (z. B. weil es ohne Internet beendet
    * wurde). So überschreiben sich zwei Geräte nie hin und her.
    */
-  function syncNow(finished = null) {
-    if (!sync || (syncsRunning > 0 && !finished)) return syncQueue;
+  function syncNow(finished = null, { resume = null, force = false } = {}) {
+    if (!sync || (syncsRunning > 0 && !finished && !force && !resume)) return syncQueue;
     syncsRunning += 1;
     syncQueue = syncQueue
       .then(async () => {
         if (finished && ownCode(finished)) await sync.push(finished, ownCode(finished));
         const remote = await sync.pull();
         for (const player of quiz.players) {
-          const code = needsUpload(player.id, remote[player.id]);
-          if (code) await sync.push(player.id, code);
+          const code = needsUpload(player.id, remote[player.id]) ?? progressUpload(player.id, remote[player.id]);
+          if (!code) continue;
+          await sync.push(player.id, code);
+          remote[player.id] = code;
         }
-        takeOver(remote);
+        takeOver(remote, resume);
       })
       .catch(() => {
         // Kein Internet o. Ä.: beim nächsten Mal klappt's – notfalls gibt es den Link.
@@ -158,30 +204,55 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     return syncQueue;
   }
 
-  function takeOver(remote) {
+  /**
+   * Übernimmt, was online weiter ist: Ergebnisse (auch das eigene, wenn das Quiz auf einem
+   * anderen Gerät beendet wurde) und Spielstände mitten im Quiz.
+   * resume: Wer hier gerade weiterspielen will. Nur dessen Spielstand wird von einem anderen
+   * Gerät geholt, wenn auf diesem noch nichts gespielt wurde (kein Live-Stand vom anderen).
+   */
+  function takeOver(remote, resume = null) {
     reloadIfChanged();
     const finishedBefore = bothDone();
+    const route = parseRoute();
+    // Wer hier gerade eine Frage offen hat, wird nicht überschrieben (außer beim Zurückkehren).
+    const busy = route.name === 'quiz' && route.param !== resume ? route.param : null;
     let next = state;
     const arrived = [];
+    let resumed = null;
     for (const player of quiz.players) {
-      const decoded = remote[player.id] ? decodeResult(remote[player.id]) : null;
-      // Wer hier gerade selbst spielt, wird nicht überschrieben.
-      if (!decoded || decoded.playerId !== player.id || next.players[player.id].status === 'playing') continue;
-      const result = importResult(next, quiz, decoded);
-      if (result.status === 'imported') {
-        next = result.state;
-        arrived.push(player.name);
+      if (player.id === busy) continue;
+      const local = next.players[player.id];
+      const result = usableCode(remote[player.id], player.id);
+      if (result) {
+        if (!finishedElsewhere(local, result)) continue; // veraltet: das laufende Spiel ist neuer
+        const imported = importResult(next, quiz, result);
+        if (imported.status === 'imported') {
+          next = imported.state;
+          arrived.push(player.name);
+        }
+        continue;
+      }
+      const progress = usableProgress(remote[player.id], player.id);
+      const mayResume = local.status === 'playing' || (local.status === 'ready' && resume === player.id);
+      if (progress && mayResume && compareProgress(progress, local) > 0) {
+        next = updatePlayer(next, player.id, progress);
+        resumed = player.id;
       }
     }
-    if (!arrived.length) return;
+    if (!arrived.length && !resumed) return;
     commit(next);
-    const route = parseRoute().name;
-    if (route === 'quiz') return; // nicht mitten in eine Frage hineinfunken
+    if (resumed && resumed === route.param) {
+      showToast(`Dein Spielstand vom anderen Gerät ist da. Weiter geht’s mit Frage ${next.players[resumed].index + 1}!`);
+    }
+    if (busy || !arrived.length) {
+      if (!busy) render();
+      return; // nicht mitten in eine Frage hineinfunken
+    }
     const names = arrived.join(' und ');
     if (bothDone() && !finishedBefore) {
       showToast(`${names} ${arrived.length > 1 ? 'sind' : 'ist'} fertig. Zeit für die Siegerehrung!`);
       // Von der Startseite oder dem eigenen Ergebnis direkt zur Siegerehrung
-      if (route === '' || route === 'ergebnis') {
+      if (route.name === '' || route.name === 'ergebnis') {
         win.location.hash = '#/duell';
         return;
       }
@@ -195,6 +266,31 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
   function poll() {
     if (win.document.visibilityState === 'hidden' || parseRoute().name === 'quiz' || bothDone()) return;
     syncNow();
+  }
+
+  /**
+   * Jemand wählt sich aus (oder kehrt zum Quiz zurück): Gibt es online einen weiteren
+   * Spielstand, z. B. von einem anderen Gerät, geht es dort weiter.
+   */
+  function lookUp(playerId) {
+    const route = parseRoute();
+    if (route.name === 'quiz') playingSince[playerId] = now().getTime();
+    if (!sync) return;
+    const waiting = state.players[playerId].status === 'ready';
+    if (waiting) ui.lookingUp = playerId;
+    syncNow(null, { resume: playerId }).then(() => {
+      if (ui.lookingUp !== playerId) return;
+      ui.lookingUp = null;
+      render();
+    });
+  }
+
+  /** Beim Zurückkehren zur Seite: mitten im Quiz den eigenen Stand prüfen, sonst normal nachschauen. */
+  function comeBack() {
+    reloadIfChanged();
+    const route = parseRoute();
+    if ((route.name === 'quiz' || route.name === 'spieler') && playerById(quiz, route.param)) lookUp(route.param);
+    else poll();
   }
 
   function parseRoute() {
@@ -273,6 +369,15 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     }
     lastRouteKey = routeKey;
     syncCanSubmit();
+    // Spieler gewählt oder Quiz geöffnet: online nach einem weiteren Spielstand schauen.
+    const resumeKey = `${route.name}/${route.param}`;
+    if (resumeKey !== lastResumeKey) {
+      lastResumeKey = resumeKey;
+      if ((route.name === 'spieler' || route.name === 'quiz') && state.players[route.param]?.status !== 'done'
+        && playerById(quiz, route.param)) {
+        lookUp(route.param);
+      }
+    }
 
     const resolved = resolveView(route);
     if (!resolved) return; // Umleitung läuft, hashchange rendert gleich neu.
@@ -379,7 +484,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     if (!question) return;
     const result = submitAnswer(record, quiz, response(question));
     if (!result.outcome) return;
-    commit(updatePlayer(state, player.id, result.progress));
+    commitPlayer(player.id, result.progress);
     ui.pendingJoker = null;
     if (result.outcome === 'retry') {
       if (question.type === 'single') ui.selection = null;
@@ -396,7 +501,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     const record = state.players[playerId];
     const progress = nextQuestion(record, quiz);
     if (progress === record) return;
-    commit(updatePlayer(state, playerId, progress));
+    commitPlayer(playerId, progress);
     if (progress.status === 'done') {
       win.location.hash = `#/ergebnis/${playerId}`;
       syncNow(playerId);
@@ -414,7 +519,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     const progress = useJoker(record, quiz, player.id, jokerId);
     ui.pendingJoker = null;
     if (progress !== record) {
-      commit(updatePlayer(state, player.id, progress));
+      commitPlayer(player.id, progress);
       if (jokerId === 'katana') {
         const gone = progress.turn.eliminated;
         ui.selection = Array.isArray(ui.selection)
@@ -494,13 +599,17 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
 
   const actions = {
     start: (target) => {
-      if (!ui.pledge) return;
+      if (!ui.pledge || ui.lookingUp) return;
       const id = target.dataset.player;
-      commit(updatePlayer(state, id, startQuiz(state.players[id], quiz)));
+      commitPlayer(id, startQuiz(state.players[id], quiz));
       keepStorage();
       win.location.hash = `#/quiz/${id}`;
     },
     next: (target) => next(target.dataset.player),
+    // Der Link führt zur Startseite, der Spielstand ist längst gespeichert (auch online).
+    pause: () => showToast(sync
+      ? 'Pause! Alles ist gespeichert. Weiter geht’s später hier oder auf einem anderen Gerät.'
+      : 'Pause! Alles ist gespeichert. Weiter geht’s, wann du willst.'),
     joker: (target) => {
       ui.pendingJoker = ui.pendingJoker === target.dataset.joker ? null : target.dataset.joker;
       ui.focus = ui.pendingJoker ? '[data-testid="joker-confirm-yes"]' : null;
@@ -573,7 +682,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     if (event.target.name === 'pledge') {
       ui.pledge = event.target.checked;
       const start = root.querySelector('[data-testid="start"]');
-      if (start) start.disabled = !ui.pledge;
+      if (start) start.disabled = !ui.pledge || Boolean(ui.lookingUp);
     }
   });
 
@@ -620,14 +729,11 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
   win.addEventListener('storage', (event) => {
     if (event.key === null || event.key === store.key) reloadIfChanged();
   });
-  win.addEventListener('pageshow', () => {
-    reloadIfChanged();
-    poll();
+  win.addEventListener('pageshow', (event) => {
+    if (event.persisted) comeBack();
   });
   win.document.addEventListener('visibilitychange', () => {
-    if (win.document.visibilityState !== 'visible') return;
-    reloadIfChanged();
-    poll();
+    if (win.document.visibilityState === 'visible') comeBack();
   });
   const timer = win.setInterval(tick, 1000);
   const syncTimer = sync ? win.setInterval(poll, SYNC_EVERY_MS) : null;

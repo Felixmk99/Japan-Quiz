@@ -2,6 +2,8 @@
 // Datenbank läuft jeder Test gegen eine Attrappe (siehe fixtures.js), in die man
 // auch „Ergebnisse von anderen Handys“ direkt hineinlegen kann.
 import { expect, test } from './fixtures.js';
+import { maxScore, questionPoints } from '../../src/core/game.js';
+import { decodeProgress } from '../../src/core/share.js';
 import {
   answer, mama, ownCode, papa, playQuiz, quiz, resultCode, reveal, startQuiz,
 } from './helpers.js';
@@ -86,20 +88,89 @@ test('ohne Internet zurückgesetzt und neu gespielt: Das neue Ergebnis ersetzt d
   expect(firebase.requests.filter((request) => request === `PUT duell/${mama.id}`)).toHaveLength(1);
 });
 
-test('wer gerade spielt, wird nicht überschrieben', async ({ page, firebase }) => {
+/** Der Spielstand, der gerade online liegt (oder null). */
+const onlineProgress = (firebase, player) => decodeProgress(firebase.data.duell?.[player.id] ?? '')?.progress ?? null;
+
+/** Ein zweites Gerät mit eigenem Speicher, aber derselben (Attrappen-)Datenbank. */
+async function secondDevice(page, browser, firebase) {
+  const context = await browser.newContext({ baseURL: page.url().split('#')[0] });
+  await firebase.attach(context);
+  return { context, page: await context.newPage() };
+}
+
+test('Pause machen und auf einem anderen Gerät weiterspielen', async ({ page, browser, firebase }) => {
+  test.info().setTimeout(test.info().timeout + quiz.questions.length * 2_000);
+  // Gerät 1: Mama beantwortet zwei Fragen richtig und macht Pause.
+  await startQuiz(page, mama);
+  for (const question of quiz.questions.slice(0, 2)) {
+    await answer(page, question, true);
+    await page.getByTestId('next').click();
+  }
+  await page.getByTestId('pause').click();
+  await expect(page.locator('.toast')).toContainText('auf einem anderen Gerät');
+  await expect(page.getByTestId(`player-${mama.id}`)).toContainText('Pausiert bei Frage 3');
+  await expect.poll(() => onlineProgress(firebase, mama)?.index).toBe(2);
+
+  // Gerät 2: Auf der Startseite steht noch nichts von Mamas Spiel (kein Live-Stand) …
+  const tablet = await secondDevice(page, browser, firebase);
+  await tablet.page.goto('./');
+  await expect(tablet.page.getByTestId(`player-${mama.id}`)).toContainText('Noch nicht gespielt');
+  // … aber sobald Mama sich auswählt, wird nachgeschaut (Start so lange gesperrt) …
+  let answerLookup;
+  const lookup = new Promise((resolve) => { answerLookup = resolve; });
+  await tablet.context.route(/\/japanQuiz\/duell\.json$/, async (route) => { await lookup; await route.fallback(); }, { times: 1 });
+  await tablet.page.getByTestId(`player-${mama.id}`).click();
+  await expect(tablet.page.getByTestId('intro-lead')).toContainText('auf einem anderen Gerät angefangen');
+  await tablet.page.getByTestId('pledge').check();
+  await expect(tablet.page.getByTestId('start')).toBeDisabled();
+  // … und es geht bei Frage 3 weiter.
+  answerLookup();
+  await expect(tablet.page.locator('.toast')).toContainText('Weiter geht’s mit Frage 3');
+  await expect(tablet.page.getByTestId('pledge')).toHaveCount(0);
+  await tablet.page.getByTestId('continue').click();
+  const firstTwo = questionPoints(quiz, quiz.questions[0]) + questionPoints(quiz, quiz.questions[1]);
+  await expect(tablet.page.getByTestId('score')).toContainText(String(firstTwo));
+  for (const question of quiz.questions.slice(2)) {
+    await answer(tablet.page, question, true);
+    await tablet.page.getByTestId('next').click();
+  }
+  await expect(tablet.page.getByTestId('final-score')).toContainText(String(maxScore(quiz)));
+  await expect.poll(() => firebase.data.duell[mama.id]).toBe(await ownCode(tablet.page));
+  await tablet.context.close();
+
+  // Gerät 1 kommt zurück: Mamas Ergebnis ist da, ihr altes Spiel dort ist erledigt.
+  await syncNow(page);
+  await expect(page.getByTestId(`player-${mama.id}`)).toContainText(`Fertig · ${maxScore(quiz)} Punkte`);
+  expect(await savedPlayer(page, mama)).toMatchObject({ status: 'done', imported: true });
+});
+
+test('auf einem anderen Gerät fertig gespielt: Wer zur offenen Frage zurückkehrt, landet beim Ergebnis', async ({ page, firebase }) => {
+  await startQuiz(page, mama);
+  await answer(page, quiz.questions[0], true);
+  // Erst wenn die Antwort online ist (sonst überschriebe der Upload gleich das Ergebnis unten).
+  await expect.poll(() => Object.keys(onlineProgress(firebase, mama)?.answers ?? {}).length).toBe(1);
+  firebase.data.duell = { [mama.id]: resultCode(mama, { correct: () => false }) };
+  await syncNow(page);
+  await expect(page).toHaveURL(new RegExp(`#/ergebnis/${mama.id}$`));
+  await expect(page.getByTestId('final-score')).toContainText('0');
+});
+
+test('ein älteres Ergebnis online beendet das laufende Spiel nicht, es wird ersetzt', async ({ page, firebase }) => {
   await startQuiz(page, mama);
   await answer(page, quiz.questions[0], true);
   await page.getByTestId('next').click();
+  await expect.poll(() => onlineProgress(firebase, mama)?.index).toBe(1);
 
   firebase.data.duell = {
-    [mama.id]: resultCode(mama, { correct: () => false }),
+    [mama.id]: resultCode(mama, { correct: () => false, finishedAt: Date.now() - 86_400_000 }),
     [papa.id]: resultCode(papa),
   };
   await page.reload();
   await expect.poll(async () => (await savedPlayer(page, papa)).status).toBe('done');
-  // Papa ist angekommen, Mama spielt ungestört an Frage 2 weiter.
+  // Papa ist angekommen, Mama spielt ungestört an Frage 2 weiter, und ihr Spielstand liegt wieder online.
   await expect(page.getByTestId('question')).toHaveText(quiz.questions[1].question);
   expect(await savedPlayer(page, mama)).toMatchObject({ status: 'playing', index: 1 });
+  await expect.poll(() => onlineProgress(firebase, mama)?.index).toBe(1);
   await page.goto('#/');
   await expect(page.getByTestId(`player-${mama.id}`)).toContainText('Weiterspielen');
 });

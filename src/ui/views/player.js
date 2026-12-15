@@ -12,16 +12,20 @@ export function introView(ctx, player) {
   const { quiz, state, ui } = ctx;
   const record = state.players[player.id];
   const playing = record.status === 'playing';
+  // Online wird gerade nachgeschaut, ob schon auf einem anderen Gerät gespielt wurde.
+  const lookingUp = ui.lookingUp === player.id;
   const jokers = enabledJokers(quiz);
   return layout(html`
     <section class="card intro" aria-labelledby="intro-title">
       <div class="intro__crest">${playerCrest(player, 'crest--large')}</div>
       <p class="eyebrow"><span lang="ja">こんにちは</span> · Konnichiwa</p>
       <h1 id="intro-title" class="display" tabindex="-1">Hallo ${player.name}!</h1>
-      <p class="lead">
+      <p class="lead" role="status" data-testid="intro-lead">
         ${playing
           ? `Okaeri! Schön, dass du wieder da bist. Du warst bei Frage ${record.index + 1} und hast schon ${points(summarize(record, quiz).score)}.`
-          : 'Du hast das Buch gelesen? Dann zeig, was hängen geblieben ist!'}
+          : lookingUp
+            ? 'Moment, ich schau kurz nach, ob du schon auf einem anderen Gerät angefangen hast …'
+            : 'Du hast das Buch gelesen? Dann zeig, was hängen geblieben ist!'}
       </p>
 
       <ul class="facts">
@@ -47,7 +51,9 @@ export function introView(ctx, player) {
         <li>Jede Frage kannst du nur einmal beantworten. Also lieber kurz überlegen, bevor du deine Antwort einloggst.</li>
         <li>Bei manchen Fragen sind mehrere Antworten richtig. Dann gibt es auch Teilpunkte, aber falsche Kreuze kosten etwas. Bei anderen tippst du eine Zahl oder ein Wort ein, kleine Tippfehler sind egal.</li>
         <li>Das Buch bleibt zu, Google auch. Und wer nicht dran ist, schaut nicht zu!</li>
-        <li>Du kannst jederzeit Pause machen. Dein Fortschritt bleibt auf diesem Gerät gespeichert.</li>
+        <li>${ctx.online
+          ? `Du kannst jederzeit Pause machen, dein Fortschritt wird gespeichert. Weiterspielen geht auch auf einem anderen Gerät: Seite öffnen, „${player.name}“ antippen, weiter geht’s.`
+          : 'Du kannst jederzeit Pause machen. Dein Fortschritt bleibt auf diesem Gerät gespeichert.'}</li>
       </ol>
 
       ${playing ? '' : html`
@@ -61,7 +67,7 @@ export function introView(ctx, player) {
         ${playing
           ? html`<a class="button button--primary button--large" href="#/quiz/${player.id}" data-testid="continue">Weiter mit Frage ${record.index + 1}</a>`
           : html`<button class="button button--primary button--large" type="button" data-action="start" data-player="${player.id}" data-testid="start"
-              ${raw(ui.pledge ? '' : 'disabled')}>
+              ${raw(ui.pledge && !lookingUp ? '' : 'disabled')}>
               Quiz starten <span lang="ja" class="button__ja">はじめ!</span>
             </button>`}
         <a class="button button--ghost" href="#/">Zurück</a>

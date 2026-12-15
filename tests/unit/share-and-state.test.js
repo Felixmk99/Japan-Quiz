@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { newProgress, nextQuestion, startQuiz, submitAnswer, summarize } from '../../src/core/game.js';
-import { decodeResult, encodeResult, normalizeMark, quizFingerprint, shareUrl } from '../../src/core/share.js';
-import { createState, importResult, resetPlayer, sanitizeState, updatePlayer } from '../../src/core/state.js';
+import {
+  decodeProgress, decodeResult, encodeProgress, encodeResult, normalizeMark, quizFingerprint, shareUrl,
+} from '../../src/core/share.js';
+import {
+  createState, importResult, resetPlayer, sanitizeProgress, sanitizeState, updatePlayer,
+} from '../../src/core/state.js';
 import { STORAGE_KEY, createStore } from '../../src/core/storage.js';
 import { makeQuiz } from './fixtures.js';
 
@@ -63,6 +67,42 @@ describe('Ergebnis-Links', () => {
   it('der Fingerabdruck ändert sich, wenn sich die Fragen ändern', () => {
     const other = makeQuiz({ questions: quiz.questions.slice(1) });
     expect(quizFingerprint(other)).not.toBe(quizFingerprint(quiz));
+  });
+});
+
+describe('Spielstand für ein anderes Gerät', () => {
+  const playing = () => {
+    const started = { ...startQuiz(newProgress(), quiz, 1000), updatedAt: 1000, playMs: 0 };
+    const answered = submitAnswer(started, quiz, 0).progress;
+    return { ...nextQuestion(answered, quiz), updatedAt: 9000, playMs: 8000 };
+  };
+
+  it('kommt unverändert an und lässt sich dort weiterspielen', () => {
+    const progress = playing();
+    const decoded = decodeProgress(encodeProgress('mama', progress, quizFingerprint(quiz)));
+    expect(decoded).toMatchObject({ playerId: 'mama', fingerprint: quizFingerprint(quiz) });
+    const resumed = sanitizeProgress(decoded.progress, quiz);
+    expect(resumed).toEqual({ ...progress, finishedAt: null });
+    expect(summarize(resumed, quiz).score).toBe(10);
+  });
+
+  it('wird nie mit einem Ergebnis verwechselt', () => {
+    const progressCode = encodeProgress('mama', playing(), quizFingerprint(quiz));
+    const resultCode = encodeResult('mama', summarize(finished(), quiz), quizFingerprint(quiz));
+    expect(decodeResult(progressCode)).toBeNull();
+    expect(decodeProgress(resultCode)).toBeNull();
+    expect(decodeProgress('kaputt')).toBeNull();
+  });
+
+  it('bleibt bei 50 Fragen weit unter der Grenze der Datenbank', () => {
+    const big = makeQuiz({
+      questions: Array.from({ length: 50 }, (_, index) => ({ id: `frage-${index}`, type: 'text', question: '?', answer: 'Onsen' })),
+    });
+    let progress = startQuiz(newProgress(), big, 1000);
+    for (let index = 0; index < 49; index += 1) {
+      progress = nextQuestion(submitAnswer(progress, big, 'Ein ziemlich langer Antwortversuch mit vielen Wörtern').progress, big);
+    }
+    expect(encodeProgress('mama', progress, quizFingerprint(big)).length).toBeLessThan(19_000);
   });
 });
 

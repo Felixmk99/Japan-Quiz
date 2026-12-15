@@ -7,7 +7,7 @@
 //                                       Sonst sähe ein Handy von Mama oder Papa beim ersten Öffnen
 //                                       schon ein „fertiges“ Ergebnis.
 import quiz from '../src/content/quiz.js';
-import { decodeResult, quizFingerprint } from '../src/core/share.js';
+import { decodeProgress, decodeResult, quizFingerprint } from '../src/core/share.js';
 import { AREAS, ROOT } from '../src/core/sync.js';
 
 const base = quiz.onlineDuel?.replace(/\/+$/, '');
@@ -45,16 +45,20 @@ async function showDuel() {
     return true;
   }
   const fingerprint = quizFingerprint(quiz);
+  const fits = (decoded) => (decoded.fingerprint === fingerprint ? 'passt zu den aktuellen Fragen' : 'gehört zu anderen Fragen (wird ignoriert)');
+  const when = (time) => (time ? new Date(time).toLocaleString('de-DE') : 'unbekannt');
   for (const [id, code] of entries) {
     const decoded = typeof code === 'string' ? decodeResult(code) : null;
-    if (!decoded) {
+    const playing = !decoded && typeof code === 'string' ? decodeProgress(code) : null;
+    if (decoded) {
+      const { summary } = decoded;
+      console.log(`• ${names[id] ?? id}: ${summary.score} von ${summary.maxScore} Punkten, fertig am ${when(summary.finishedAt)}, ${fits(decoded)}`);
+    } else if (playing) {
+      const answered = Object.keys(playing.progress.answers ?? {}).length;
+      console.log(`• ${names[id] ?? id}: spielt gerade (${answered} Fragen beantwortet), zuletzt am ${when(playing.progress.updatedAt)}, ${fits(playing)}`);
+    } else {
       console.log(`• ${names[id] ?? id}: unlesbarer Eintrag`);
-      continue;
     }
-    const { summary } = decoded;
-    const date = summary.finishedAt ? new Date(summary.finishedAt).toLocaleString('de-DE') : 'unbekannt';
-    const fits = decoded.fingerprint === fingerprint ? 'passt zu den aktuellen Fragen' : 'gehört zu anderen Fragen (wird ignoriert)';
-    console.log(`• ${names[id] ?? id}: ${summary.score} von ${summary.maxScore} Punkten, fertig am ${date}, ${fits}`);
   }
   return true;
 }

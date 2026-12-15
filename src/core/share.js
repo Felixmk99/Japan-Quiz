@@ -1,5 +1,6 @@
 // Ergebnis teilen: Spielen Mama und Papa auf verschiedenen Handys, schickt
 // man sich das Ergebnis als Link. Öffnet man ihn, landet es im Duell.
+// Dazu der Spielstand mitten im Quiz, damit man auf einem anderen Gerät weiterspielen kann.
 import { hashString } from './random.js';
 
 const VERSION = 1;
@@ -50,6 +51,36 @@ export function encodeResult(playerId, summary, fingerprint) {
   return toBase64Url(JSON.stringify(payload));
 }
 
+// ─── Spielstand mitten im Quiz (zum Weiterspielen auf einem anderen Gerät) ───
+
+const PROGRESS_KIND = 'spiel';
+
+/** Code für einen laufenden Spielstand: liegt online, bis das Ergebnis ihn ersetzt. */
+export function encodeProgress(playerId, progress, fingerprint) {
+  const { status, index, answers, jokers, turn, startedAt, updatedAt, playMs } = progress;
+  return toBase64Url(JSON.stringify({
+    v: VERSION, k: PROGRESS_KIND, p: playerId, f: fingerprint,
+    s: { status, index, answers, jokers, turn, startedAt, updatedAt, playMs },
+  }));
+}
+
+/**
+ * Liest einen Spielstand-Code: { playerId, fingerprint, progress } oder null.
+ * progress ist noch ungeprüft (das macht sanitizeProgress mit dem Fragenkatalog).
+ */
+export function decodeProgress(code) {
+  let payload;
+  try {
+    payload = JSON.parse(fromBase64Url(String(code)));
+  } catch {
+    return null;
+  }
+  const valid = payload && payload.v === VERSION && payload.k === PROGRESS_KIND
+    && typeof payload.p === 'string' && payload.p.length > 0 && payload.p.length <= 40
+    && typeof payload.f === 'string' && payload.s !== null && typeof payload.s === 'object' && !Array.isArray(payload.s);
+  return valid ? { playerId: payload.p, fingerprint: payload.f, progress: payload.s } : null;
+}
+
 const isCount = (value) => Number.isInteger(value) && value >= 0;
 const isOptionalCount = (value) => value === null || isCount(value);
 
@@ -61,7 +92,7 @@ export function decodeResult(code) {
   } catch {
     return null;
   }
-  const valid = payload && payload.v === VERSION
+  const valid = payload && payload.v === VERSION && payload.k === undefined
     && typeof payload.p === 'string' && payload.p.length > 0 && payload.p.length <= 40
     && [payload.s, payload.m, payload.c, payload.n, payload.j].every(isCount)
     && payload.s <= payload.m && payload.c <= payload.n

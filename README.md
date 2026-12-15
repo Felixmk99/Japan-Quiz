@@ -32,7 +32,11 @@ GitHub Pages.
     Kommazahlen passt er sich der Größenordnung an.
   - **Daruma** (zweite Chance): Nach einer falschen Antwort darf man nochmal, es zählt der
     bessere der beiden Versuche.
-- **Pausieren jederzeit:** Der Fortschritt wird im Browser gespeichert.
+- **Pausieren jederzeit, auch mit Gerätewechsel:** Der Fortschritt wird nach jedem Schritt
+  gespeichert, im Browser und (mit Firebase) online. Wer später auf einem anderen Gerät die Seite
+  öffnet und sich auswählt, macht genau dort weiter, inklusive Punkten und Jokern. Bei 50 Fragen
+  kann man also gut zwei, drei Abende daraus machen. Die Spielzeit auf dem Ergebnis zählt nur
+  die Zeit am Quiz, Pausen nicht.
 - **Titel nach Punkten:** vom „Tourist mit Selfie-Stick“ bis zum „Großmeister“, jeweils mit
   kleiner Geschichte dazu (Shogune, die 47 Ronin, …).
 - **Japanische Reaktionen:** „すごい！ Sugoi!“ bei richtigen Antworten, „惜しい！ Oshii!“ bei
@@ -113,7 +117,8 @@ Gut zu wissen:
 - Der **Testmodus** nutzt online einen eigenen Bereich (`japanQuiz/test`). Dort kann man den
   Abgleich mit zwei Handys gefahrlos ausprobieren.
 - `npm run check:firebase -- --duell` zeigt, was im Bereich der **echten** Spielstände liegt
-  (wer, wie viele Punkte, wann, und ob es zu den aktuellen Fragen passt).
+  (wer, wie viele Punkte oder wie weit mitten im Quiz, wann, und ob es zu den aktuellen Fragen
+  passt).
   `npm run check:firebase -- --leeren` leert diesen Bereich. Das ist vor der Übergabe wichtig,
   falls man selbst einmal ohne Testmodus gespielt hat: Sonst sähe das Handy von Mama oder Papa
   beim ersten Öffnen schon ein „fertiges“ Ergebnis.
@@ -123,6 +128,11 @@ Gut zu wissen:
 - Zwei Geräte überschreiben sich nie gegenseitig: Hochgeladen wird beim Beenden des Quiz und
   sonst nur, wenn online noch nichts oder nur ein älteres Ergebnis liegt (z. B. nach einem
   Zurücksetzen ohne Internet). Und wer gerade selbst spielt, wird nicht überschrieben.
+- **Weiterspielen auf einem anderen Gerät:** Mitten im Quiz liegt online der Spielstand (am
+  selben Platz, an dem später das Ergebnis landet, die Regeln bleiben also gleich). Es gewinnt
+  immer der Stand, der weiter ist. Geholt wird er erst, wenn sich jemand auf dem Gerät auswählt.
+  So sieht Mama auf ihrem Handy nicht nebenbei, wie weit Papa gerade ist. Wer sich auswählt,
+  wird nicht geprüft: Tippt jemand auf den falschen Namen, spielt er eben für den anderen weiter.
 
 Spielen beide nacheinander auf **einem** Gerät, ist auch das kein Problem, selbst wenn die Seite
 in zwei Tabs offen ist: Jeder Tab übernimmt den neuesten Spielstand, sobald man zu ihm zurückkehrt.

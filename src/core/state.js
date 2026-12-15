@@ -43,7 +43,9 @@ export function sanitizeState(raw, quiz) {
   return state;
 }
 
-function sanitizeProgress(record, quiz) {
+/** Prüft einen (lokal gespeicherten oder von einem anderen Gerät geladenen) Fortschritt. */
+export function sanitizeProgress(record, quiz) {
+  if (!isObject(record)) return newProgress();
   if (!['ready', 'playing', 'done'].includes(record.status)) return newProgress();
   const ids = new Set(quiz.questions.map((question) => question.id));
   const answers = {};
@@ -68,6 +70,8 @@ function sanitizeProgress(record, quiz) {
     jokers,
     startedAt: isTime(record.startedAt) ? record.startedAt : null,
     finishedAt: isTime(record.finishedAt) ? record.finishedAt : null,
+    updatedAt: isTime(record.updatedAt) ? record.updatedAt : null,
+    playMs: Number.isFinite(record.playMs) && record.playMs >= 0 ? record.playMs : null,
   };
   if (progress.status === 'done') return { ...progress, index: quiz.questions.length };
   if (progress.status === 'ready') return newProgress();

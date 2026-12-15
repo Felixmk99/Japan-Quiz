@@ -18,8 +18,45 @@ export function enabledJokers(quiz) {
   return (quiz.jokers ?? JOKER_IDS).filter((id) => JOKER_IDS.includes(id));
 }
 
+/**
+ * updatedAt: wann zuletzt gespielt wurde. playMs: reine Spielzeit ohne Pausen (siehe stamp).
+ */
 export function newProgress() {
-  return { status: 'ready', index: 0, answers: {}, jokers: {}, turn: null, startedAt: null, finishedAt: null };
+  return {
+    status: 'ready', index: 0, answers: {}, jokers: {}, turn: null, startedAt: null, finishedAt: null, updatedAt: null, playMs: null,
+  };
+}
+
+/** Länger als so lange an einer Frage zählt nicht mehr als Spielzeit (Handy weggelegt). */
+export const MAX_THINKING_MS = 5 * 60_000;
+
+/**
+ * Versieht einen neuen Fortschritt mit Zeitstempel und zählt die Spielzeit seit dem letzten
+ * Schritt dazu. since: seit wann wieder gespielt wird (z. B. nach einer Pause), davor zählt nichts.
+ */
+export function stamp(previous, next, now = Date.now(), since = null) {
+  const from = Math.max(previous?.updatedAt ?? 0, since ?? 0);
+  const gap = from ? Math.min(Math.max(0, now - from), MAX_THINKING_MS) : 0;
+  return { ...next, updatedAt: now, playMs: (previous?.playMs ?? 0) + gap };
+}
+
+const STATUS_ORDER = { ready: 0, playing: 1, done: 2 };
+const progressSteps = (progress) => [
+  STATUS_ORDER[progress.status] ?? 0,
+  Object.keys(progress.answers ?? {}).length,
+  progress.index ?? 0,
+  Object.keys(progress.jokers ?? {}).length,
+  progress.turn?.retry ? 1 : 0,
+];
+
+/**
+ * Welcher von zwei Spielständen desselben Spielers ist weiter? > 0: a, < 0: b, 0: gleich weit.
+ * Im Spiel geht es nur vorwärts (Antworten, nächste Frage, Joker), Uhrzeiten braucht es dafür nicht.
+ */
+export function compareProgress(a, b) {
+  const [x, y] = [progressSteps(a), progressSteps(b)];
+  const step = x.findIndex((value, index) => value !== y[index]);
+  return step < 0 ? 0 : Math.sign(x[step] - y[step]);
 }
 
 export function newTurn(question) {
@@ -165,7 +202,8 @@ export function summarize(progress, quiz) {
     total: quiz.questions.length,
     jokersUsed: Object.keys(progress.jokers).length,
     perQuestion,
-    durationMs: progress.startedAt && progress.finishedAt ? progress.finishedAt - progress.startedAt : null,
+    // Reine Spielzeit; ältere Spielstände kennen nur Start und Ende.
+    durationMs: progress.playMs ?? (progress.startedAt && progress.finishedAt ? progress.finishedAt - progress.startedAt : null),
     finishedAt: progress.finishedAt,
   };
 }
