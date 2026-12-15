@@ -45,21 +45,17 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
-  deploy:
-    name: Auf GitHub Pages veröffentlichen
+  # Zusammenstellen und Veröffentlichen sind getrennt: Schlägt nur das Veröffentlichen fehl
+  # (kommt bei GitHub ab und zu vor), lässt es sich mit „Re-run failed jobs“ einfach wiederholen.
+  pages:
+    name: Webseite zusammenstellen
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Webseite zusammenstellen
+      - name: Dateien sammeln
         run: |
           mkdir _site
           cp -r index.html src assets _site/
@@ -70,5 +66,16 @@ jobs:
         with:
           path: _site
 
+  deploy:
+    name: Auf GitHub Pages veröffentlichen
+    needs: pages
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
