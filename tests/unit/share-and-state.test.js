@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { newProgress, nextQuestion, startQuiz, submitAnswer, summarize } from '../../src/core/game.js';
 import {
-  decodeProgress, decodeResult, encodeProgress, encodeResult, normalizeMark, quizFingerprint, shareUrl,
+  decodeProgress, decodeReset, decodeResult, encodeProgress, encodeReset, encodeResult, normalizeMark, quizFingerprint, shareUrl,
 } from '../../src/core/share.js';
 import {
   createState, importResult, resetPlayer, sanitizeProgress, sanitizeState, updatePlayer,
@@ -86,12 +86,15 @@ describe('Spielstand für ein anderes Gerät', () => {
     expect(summarize(resumed, quiz).score).toBe(10);
   });
 
-  it('wird nie mit einem Ergebnis verwechselt', () => {
+  it('wird nie mit einem Ergebnis oder einem Zurücksetzen verwechselt', () => {
     const progressCode = encodeProgress('mama', playing(), quizFingerprint(quiz));
     const resultCode = encodeResult('mama', summarize(finished(), quiz), quizFingerprint(quiz));
     expect(decodeResult(progressCode)).toBeNull();
     expect(decodeProgress(resultCode)).toBeNull();
     expect(decodeProgress('kaputt')).toBeNull();
+    const reset = encodeReset(1234);
+    expect(decodeReset(reset)).toEqual({ resetAt: 1234 });
+    expect([decodeResult(reset), decodeProgress(reset), decodeReset(progressCode), decodeReset(resultCode)]).toEqual([null, null, null, null]);
   });
 
   it('bleibt bei 50 Fragen weit unter der Grenze der Datenbank', () => {

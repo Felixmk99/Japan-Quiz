@@ -121,9 +121,12 @@ Gut zu wissen:
   passt).
   `npm run check:firebase -- --leeren` leert diesen Bereich. Das ist vor der Übergabe wichtig,
   falls man selbst einmal ohne Testmodus gespielt hat: Sonst sähe das Handy von Mama oder Papa
-  beim ersten Öffnen schon ein „fertiges“ Ergebnis.
-- **Zurücksetzen** löscht das Ergebnis auch online. Hat jemand auf mehreren Geräten gespielt,
-  dort jeweils zurücksetzen, sonst lädt das andere Gerät sein Ergebnis wieder hoch.
+  beim ersten Öffnen schon ein „fertiges“ Ergebnis. Geleert wird mit einem Merkzettel
+  „zurückgesetzt“, damit auch ein Gerät, auf dem schon gespielt wurde, seinen alten Stand
+  verwirft, statt ihn wieder hochzuladen.
+- **Zurücksetzen** gilt auch online und für die anderen Geräte: Online bleibt ein Merkzettel
+  „zurückgesetzt“ liegen. Ein anderes Gerät, auf dem schon gespielt wurde, verwirft seinen
+  älteren Stand beim nächsten Abgleich, statt ihn wieder hochzuladen.
 - Ändert sich der Fragenkatalog, passen alte Ergebnisse nicht mehr und werden ignoriert.
 - Zwei Geräte überschreiben sich nie gegenseitig: Hochgeladen wird beim Beenden des Quiz und
   sonst nur, wenn online noch nichts oder nur ein älteres Ergebnis liegt (z. B. nach einem

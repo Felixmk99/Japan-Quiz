@@ -3,7 +3,7 @@
 // auch „Ergebnisse von anderen Handys“ direkt hineinlegen kann.
 import { expect, test } from './fixtures.js';
 import { maxScore, questionPoints } from '../../src/core/game.js';
-import { decodeProgress } from '../../src/core/share.js';
+import { decodeProgress, decodeReset } from '../../src/core/share.js';
 import {
   answer, mama, ownCode, papa, playQuiz, quiz, resultCode, reveal, startQuiz,
 } from './helpers.js';
@@ -41,11 +41,11 @@ test('zwei Handys mit Internet: Die Siegerehrung kommt von selbst', async ({ pag
   await reveal(page);
   await expect(page.getByTestId('winner')).toHaveText(`${mama.name} gewinnt das Duell!`);
 
-  // Zurücksetzen löscht auch online, sonst käme das alte Ergebnis zurück.
+  // Zurücksetzen gilt auch online, sonst käme das alte Ergebnis zurück.
   await page.goto('#/verwalten');
   await page.getByTestId('reset-all').click();
   await page.getByTestId('reset-confirm').click();
-  await expect.poll(() => Object.keys(firebase.data.duell)).toEqual([]);
+  await expect.poll(() => Object.values(firebase.data.duell).map((code) => Boolean(decodeReset(code)))).toEqual([true, true]);
 });
 
 test('ohne Internet beendet: wird nachgeladen – aber nie über ein neueres Ergebnis von einem anderen Gerät geschrieben', async ({ page, firebase }) => {
@@ -153,6 +153,30 @@ test('auf einem anderen Gerät fertig gespielt: Wer zur offenen Frage zurückkeh
   await syncNow(page);
   await expect(page).toHaveURL(new RegExp(`#/ergebnis/${mama.id}$`));
   await expect(page.getByTestId('final-score')).toContainText('0');
+});
+
+test('Zurücksetzen auf einem Gerät gilt auch für die anderen, statt dass sie ihren Stand wieder hochladen', async ({ page, browser, firebase }) => {
+  await startQuiz(page, mama);
+  await answer(page, quiz.questions[0], true);
+  await page.getByTestId('next').click();
+  await expect.poll(() => onlineProgress(firebase, mama)?.index).toBe(1);
+  await page.getByTestId('pause').click();
+
+  const laptop = await secondDevice(page, browser, firebase);
+  await laptop.page.goto('#/verwalten');
+  await laptop.page.getByTestId('reset-all').click();
+  await laptop.page.getByTestId('reset-confirm').click();
+  await expect.poll(() => decodeReset(firebase.data.duell?.[mama.id] ?? '')).toBeTruthy();
+  await laptop.context.close();
+
+  await syncNow(page);
+  await expect(page.locator('.toast')).toContainText(`Der Spielstand von ${mama.name} wurde auf einem anderen Gerät zurückgesetzt`);
+  await expect(page.getByTestId(`player-${mama.id}`)).toContainText('Noch nicht gespielt');
+  expect(decodeReset(firebase.data.duell[mama.id])).toBeTruthy();
+
+  // Ein neues Spiel danach landet wieder ganz normal online.
+  await startQuiz(page, mama);
+  await expect.poll(() => onlineProgress(firebase, mama)?.status).toBe('playing');
 });
 
 test('ein älteres Ergebnis online beendet das laufende Spiel nicht, es wird ersetzt', async ({ page, firebase }) => {

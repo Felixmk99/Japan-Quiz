@@ -81,6 +81,28 @@ export function decodeProgress(code) {
   return valid ? { playerId: payload.p, fingerprint: payload.f, progress: payload.s } : null;
 }
 
+// ─── Zurückgesetzt ───
+
+const RESET_KIND = 'neu';
+
+/**
+ * Merkzettel „hier wurde zurückgesetzt“ statt eines leeren Platzes: So erfahren auch andere
+ * Geräte davon, statt ihren alten Spielstand einfach wieder hochzuladen.
+ */
+export function encodeReset(time) {
+  return toBase64Url(JSON.stringify({ v: VERSION, k: RESET_KIND, t: time }));
+}
+
+/** Liest einen Zurückgesetzt-Merkzettel: { resetAt } oder null. */
+export function decodeReset(code) {
+  try {
+    const payload = JSON.parse(fromBase64Url(String(code)));
+    return payload && payload.v === VERSION && payload.k === RESET_KIND && Number.isFinite(payload.t) ? { resetAt: payload.t } : null;
+  } catch {
+    return null;
+  }
+}
+
 const isCount = (value) => Number.isInteger(value) && value >= 0;
 const isOptionalCount = (value) => value === null || isCount(value);
 

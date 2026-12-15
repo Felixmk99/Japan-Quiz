@@ -4,10 +4,10 @@ import { FACTS, FORTUNES, PHRASES } from './content/culture.js';
 import { isResponseComplete, normalizeText } from './core/answers.js';
 import { countdown } from './core/countdown.js';
 import {
-  compareProgress, currentQuestion, finalSummary, nextQuestion, stamp, startQuiz, submitAnswer, useJoker,
+  compareProgress, currentQuestion, finalSummary, newProgress, nextQuestion, stamp, startQuiz, submitAnswer, useJoker,
 } from './core/game.js';
 import {
-  decodeProgress, decodeResult, encodeProgress, encodeResult, quizFingerprint, shareUrl,
+  decodeProgress, decodeReset, decodeResult, encodeProgress, encodeReset, encodeResult, quizFingerprint, shareUrl,
 } from './core/share.js';
 import { decideDuel, revealKey } from './core/ranking.js';
 import {
@@ -154,6 +154,21 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     return progress.status === 'playing' ? progress : null;
   }
 
+  /** Wann ein Spielstand begonnen hat bzw. fertig wurde (null: noch nichts gespielt). */
+  function recordTime(record) {
+    if (record.imported) return record.summary?.finishedAt ?? record.importedAt ?? 0;
+    if (record.status === 'done') return record.finishedAt ?? record.startedAt ?? 0;
+    if (record.status === 'playing') return record.startedAt ?? 0;
+    return null;
+  }
+
+  /** Wurde online zurückgesetzt, nachdem dieser Spielstand hier begonnen hat? Dann ist er überholt. */
+  function resetOnline(record, remoteCode) {
+    const reset = typeof remoteCode === 'string' ? decodeReset(remoteCode) : null;
+    const time = recordTime(record);
+    return Boolean(reset && time !== null && time < reset.resetAt);
+  }
+
   /** Ein Ergebnis, das nach dem Start des hier laufenden Spiels entstand (also kein veraltetes). */
   function finishedElsewhere(local, result) {
     return local.status !== 'playing' || (result.summary.finishedAt ?? 0) > (local.startedAt ?? Infinity);
@@ -188,6 +203,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
         if (finished && ownCode(finished)) await sync.push(finished, ownCode(finished));
         const remote = await sync.pull();
         for (const player of quiz.players) {
+          if (resetOnline(state.players[player.id], remote[player.id])) continue; // wird gleich hier zurückgesetzt
           const code = needsUpload(player.id, remote[player.id]) ?? progressUpload(player.id, remote[player.id]);
           if (!code) continue;
           await sync.push(player.id, code);
@@ -218,10 +234,16 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     const busy = route.name === 'quiz' && route.param !== resume ? route.param : null;
     let next = state;
     const arrived = [];
+    const cleared = [];
     let resumed = null;
     for (const player of quiz.players) {
       if (player.id === busy) continue;
       const local = next.players[player.id];
+      if (resetOnline(local, remote[player.id])) {
+        next = updatePlayer(next, player.id, newProgress());
+        cleared.push(player.name);
+        continue;
+      }
       const result = usableCode(remote[player.id], player.id);
       if (result) {
         if (!finishedElsewhere(local, result)) continue; // veraltet: das laufende Spiel ist neuer
@@ -239,8 +261,9 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
         resumed = player.id;
       }
     }
-    if (!arrived.length && !resumed) return;
+    if (!arrived.length && !resumed && !cleared.length) return;
     commit(next);
+    if (cleared.length) showToast(`Der Spielstand von ${cleared.join(' und ')} wurde auf einem anderen Gerät zurückgesetzt.`);
     if (resumed && resumed === route.param) {
       showToast(`Dein Spielstand vom anderen Gerät ist da. Weiter geht’s mit Frage ${next.players[resumed].index + 1}!`);
     }
@@ -655,8 +678,13 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     'reset-confirm': (target) => {
       const id = target.dataset.target;
       commit(id === 'all' ? createState(quiz) : resetPlayer(state, id));
-      // Auch online löschen, sonst käme das alte Ergebnis beim nächsten Abgleich zurück.
-      sync?.remove(id === 'all' ? quiz.players.map((player) => player.id) : [id]).catch(() => {});
+      // Auch online zurücksetzen, sonst käme der alte Stand beim nächsten Abgleich zurück. Ein
+      // Merkzettel statt Löschen, damit auch andere Geräte ihren alten Stand verwerfen.
+      if (sync) {
+        const ids = id === 'all' ? quiz.players.map((player) => player.id) : [id];
+        const reset = encodeReset(now().getTime());
+        Promise.all(ids.map((playerId) => sync.push(playerId, reset))).catch(() => {});
+      }
       ui.confirmReset = null;
       showToast(id === 'all' ? 'Alle Spielstände wurden zurückgesetzt.' : `${playerById(quiz, id).name} kann neu starten.`);
       render();

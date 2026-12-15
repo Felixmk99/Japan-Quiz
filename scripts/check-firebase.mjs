@@ -7,7 +7,9 @@
 //                                       Sonst sähe ein Handy von Mama oder Papa beim ersten Öffnen
 //                                       schon ein „fertiges“ Ergebnis.
 import quiz from '../src/content/quiz.js';
-import { decodeProgress, decodeResult, quizFingerprint } from '../src/core/share.js';
+import {
+  decodeProgress, decodeReset, decodeResult, encodeReset, quizFingerprint,
+} from '../src/core/share.js';
 import { AREAS, ROOT } from '../src/core/sync.js';
 
 const base = quiz.onlineDuel?.replace(/\/+$/, '');
@@ -40,7 +42,7 @@ async function showDuel() {
     return false;
   }
   const entries = Object.entries(data ?? {});
-  if (!entries.length) {
+  if (entries.every(([, code]) => typeof code === 'string' && decodeReset(code))) {
     console.log('Der Bereich der echten Spielstände ist leer. Mama und Papa starten bei null.');
     return true;
   }
@@ -50,7 +52,10 @@ async function showDuel() {
   for (const [id, code] of entries) {
     const decoded = typeof code === 'string' ? decodeResult(code) : null;
     const playing = !decoded && typeof code === 'string' ? decodeProgress(code) : null;
-    if (decoded) {
+    const reset = typeof code === 'string' ? decodeReset(code) : null;
+    if (reset) {
+      console.log(`• ${names[id] ?? id}: zurückgesetzt am ${when(reset.resetAt)}, startet bei null`);
+    } else if (decoded) {
       const { summary } = decoded;
       console.log(`• ${names[id] ?? id}: ${summary.score} von ${summary.maxScore} Punkten, fertig am ${when(summary.finishedAt)}, ${fits(decoded)}`);
     } else if (playing) {
@@ -66,9 +71,11 @@ async function showDuel() {
 if (process.argv.includes('--duell') || process.argv.includes('--leeren')) {
   console.log(`Datenbank: ${base}\n`);
   if (process.argv.includes('--leeren')) {
-    const results = await Promise.all(quiz.players.map((entry) => call(`${area(AREAS.real)}/${entry.id}.json`, 'DELETE')));
+    // Ein Merkzettel statt Löschen: So verwerfen auch Geräte, auf denen schon gespielt wurde, ihren Stand.
+    const reset = encodeReset(Date.now());
+    const results = await Promise.all(quiz.players.map((entry) => call(`${area(AREAS.real)}/${entry.id}.json`, 'PUT', reset)));
     const failed = results.filter((result) => result.status !== 200).length;
-    console.log(failed ? `Löschen ging nicht (${failed} Fehler).\n` : 'Gelöscht.\n');
+    console.log(failed ? `Zurücksetzen ging nicht (${failed} Fehler).\n` : 'Zurückgesetzt, auch für Geräte, auf denen schon gespielt wurde.\n');
   }
   process.exit((await showDuel()) ? 0 : 1);
 }
