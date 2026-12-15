@@ -62,6 +62,12 @@ export function validateQuiz(quiz) {
   quiz.questions.forEach((question, index) => {
     const where = `Frage ${index + 1}${question?.id ? ` („${question.id}“)` : ''}`;
     errors.push(...validateQuestion(question).map((message) => `${where}: ${message}`));
+    if (question?.page !== undefined) {
+      const last = Number.isInteger(quiz.book?.pages) ? quiz.book.pages : Infinity;
+      if (!(Number.isInteger(question.page) && question.page >= 1 && question.page <= last)) {
+        errors.push(`${where}: "page" ist die Seite im Buch, eine ganze Zahl${last < Infinity ? ` von 1 bis ${last}` : ' ab 1'}.`);
+      }
+    }
     if (question?.id) {
       if (ids.has(question.id)) errors.push(`${where}: Die id gibt es doppelt.`);
       ids.add(question.id);
@@ -102,6 +108,10 @@ export function validateQuestion(question) {
     }
     if (question.type === 'multiple' && (!Array.isArray(question.answer) || question.answer.length === 0)) {
       errors.push('Bei "multiple" ist "answer" eine Liste der richtigen Antworten, z. B. ["Nara", "Kyoto"].');
+    } else if (question.type === 'multiple' && question.answer.length === 1) {
+      errors.push('Bei "multiple" steht über der Frage „Mehrere Antworten sind richtig“, also bitte mindestens zwei richtige Antworten. Ist nur eine richtig: type: \'single\'.');
+    } else if (question.type === 'multiple' && new Set(question.answer).size >= options.length) {
+      errors.push('Bei "multiple" sollte mindestens eine Antwort falsch sein, sonst reicht es, alles anzukreuzen.');
     }
     if (new Set(answers).size !== answers.length) errors.push('"answer" enthält eine Antwort doppelt.');
     for (const answer of answers) {

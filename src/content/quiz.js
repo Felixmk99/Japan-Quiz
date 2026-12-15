@@ -41,8 +41,10 @@
 //              Eine ganze Zahl zwischen 1000 und heute ohne unit hält das
 //              Orakel für eine Jahreszahl und nennt etwa 60 Jahre Spielraum.
 //              Ist es keine (z. B. 1600 Tempel), einfach unit angeben.
-// explanation  Wird nach dem Antworten angezeigt („Wusstest du …?“),
-//              z. B. mit Seitenzahl aus dem Buch.
+// explanation  Wird nach dem Antworten angezeigt („Wusstest du …?“).
+// page         Seite im Buch, auf der die Antwort steht. Wird nach dem
+//              Antworten und in der Auflösung gezeigt („Nachzulesen im Buch
+//              auf Seite 42“), damit man es nachschlagen kann.
 // image        Pfad zu einem Bild, z. B. 'assets/img/fuji.jpg'
 // shuffle      false = Antworten nicht mischen (z. B. bei „Alle genannten“)
 //

@@ -160,7 +160,7 @@ function review(quiz, entries) {
         ${quiz.questions.map((question, index) => html`
           <li class="review__item">
             <p class="review__question">${question.question}</p>
-            <p class="review__answer">Richtig: <strong>${describeCorrectAnswer(question)}</strong></p>
+            <p class="review__answer">Richtig: <strong>${describeCorrectAnswer(question)}</strong>${question.page ? ` · Seite ${question.page}` : ''}</p>
             <p class="review__marks">
               ${entries.map((entry) => html`<span class="review__player">${entry.name} ${mark(entry.summary.perQuestion[index])}</span>`)}
             </p>

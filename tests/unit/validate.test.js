@@ -35,6 +35,32 @@ describe('validateQuiz', () => {
     expect(errorsFor(question)).toMatch(message);
   });
 
+  it('verlangt bei "multiple" mindestens zwei richtige und eine falsche Antwort', () => {
+    const multi = (answer) => {
+      const quiz = makeQuiz();
+      quiz.questions[1] = { ...quiz.questions[1], answer };
+      return validateQuiz(quiz).join();
+    };
+    expect(multi(['Kyoto', 'Nara'])).toBe('');
+    expect(multi(['Kyoto'])).toMatch(/mindestens zwei richtige.*single/);
+    expect(multi(['Kyoto', 'Nara', 'Sapporo', 'Hiroshima'])).toMatch(/mindestens eine Antwort muss falsch|mindestens eine Antwort falsch/);
+  });
+
+  it('prüft die Seitenzahl im Buch', () => {
+    const withPage = (page, pages = 272) => {
+      const quiz = makeQuiz({ book: { title: 'x', author: 'y', pages } });
+      quiz.questions[0] = { ...quiz.questions[0], page };
+      return validateQuiz(quiz);
+    };
+    expect(withPage(42)).toEqual([]);
+    expect(withPage(272)).toEqual([]);
+    expect(withPage(273).join()).toMatch(/"page".*von 1 bis 272/);
+    expect(withPage(0).join()).toMatch(/"page"/);
+    expect(withPage('42').join()).toMatch(/"page"/);
+    expect(withPage(12.5).join()).toMatch(/"page"/);
+    expect(withPage(500, null)).toEqual([]);
+  });
+
   it('meldet doppelte Frage-ids', () => {
     const quiz = makeQuiz();
     quiz.questions.push({ ...quiz.questions[0] });

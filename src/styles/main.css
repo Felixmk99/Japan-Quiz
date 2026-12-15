@@ -1839,6 +1839,13 @@ fieldset:disabled .option:not(.is-correct, .is-wrong, .is-missed) {
   line-height: 1.55;
 }
 
+.feedback__page {
+  margin-top: 0.5rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
 .feedback__label {
   display: block;
   color: var(--ai-700);

@@ -3,6 +3,10 @@ import { formatDuration, kanjiNumber } from '../../src/ui/views/common.js';
 import { namahageSays } from '../../src/ui/views/home.js';
 import { html, raw } from '../../src/ui/html.js';
 import { countdown } from '../../src/core/countdown.js';
+import { newProgress, startQuiz, submitAnswer } from '../../src/core/game.js';
+import { createState, updatePlayer } from '../../src/core/state.js';
+import { quizView } from '../../src/ui/views/quiz.js';
+import { makeQuiz } from './fixtures.js';
 
 describe('html', () => {
   it('maskiert Inhalte, damit Fragen kein HTML einschleusen können', () => {
@@ -50,5 +54,21 @@ describe('Der Namahage', () => {
     const cd = countdown(new Date(2027, 0, 2), settings);
     expect(namahageSays(cd, false, 0)).toMatch(/Grrr/);
     expect(namahageSays(cd, false, 1)).not.toBe(namahageSays(cd, false, 0));
+  });
+});
+
+describe('Nach dem Antworten', () => {
+  it('zeigt die Seite im Buch, wenn die Frage eine hat', () => {
+    const render = (page) => {
+      const quiz = makeQuiz({ book: { title: 'Japan', author: 'X', pages: 272 } });
+      quiz.questions[0] = { ...quiz.questions[0], page, explanation: 'Torii stehen vor Schreinen.' };
+      const answered = submitAnswer(startQuiz(newProgress(), quiz, 1), quiz, 0).progress;
+      const state = updatePlayer(createState(quiz), 'mama', answered);
+      const ui = { justAnswered: null, pendingJoker: null, selection: null, text: '', canSubmit: false };
+      return quizView({ quiz, state, ui, now: new Date(), testMode: false }, quiz.players[0]).value;
+    };
+    expect(render(42)).toContain('Nachzulesen im Buch auf Seite 42.');
+    expect(render(undefined)).not.toContain('Nachzulesen');
+    expect(render(undefined)).toContain('Torii stehen vor Schreinen.');
   });
 });

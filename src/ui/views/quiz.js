@@ -143,6 +143,7 @@ function feedback(ctx, player, question, answer) {
           <span><em>${proverb.romaji}</em>: ${proverb.de}</span>
         </p>` : ''}
       ${question.explanation ? html`<p class="feedback__explanation"><span class="feedback__label">Wusstest du?</span> ${question.explanation}</p>` : ''}
+      ${question.page ? html`<p class="feedback__page" data-testid="book-page">Nachzulesen im Buch auf Seite ${question.page}.</p>` : ''}
     </section>`;
 }
 
