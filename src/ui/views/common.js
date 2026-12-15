@@ -1,0 +1,87 @@
+import { finalSummary, maxScore, summarize } from '../../core/game.js';
+import { crest, seal } from '../art.js';
+import { html } from '../html.js';
+
+const DIGITS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+
+/** 1 → 一, 12 → 十二, 40 → 四十 (für die dekorative Fragennummer). */
+export function kanjiNumber(value) {
+  if (value < 1 || value > 99) return String(value);
+  const tens = Math.floor(value / 10);
+  const ones = value % 10;
+  return `${tens > 1 ? DIGITS[tens] : ''}${tens ? '十' : ''}${DIGITS[ones]}`;
+}
+
+export function formatDuration(ms) {
+  if (!Number.isFinite(ms) || ms <= 0) return null;
+  const minutes = Math.max(1, Math.round(ms / 60000));
+  if (minutes < 60) return minutes === 1 ? '1 Minute' : `${minutes} Minuten`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return `${hours} Std.${rest ? ` ${rest} Min.` : ''}`;
+}
+
+export function daysUntil(date, now = new Date()) {
+  const target = new Date(`${date}T00:00:00`);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((target - today) / 86400000);
+}
+
+export const points = (value) => (value === 1 ? '1 Punkt' : `${value} Punkte`);
+
+export function playerById(quiz, id) {
+  return quiz.players.find((player) => player.id === id) ?? null;
+}
+
+export function otherPlayer(quiz, id) {
+  return quiz.players.find((player) => player.id !== id);
+}
+
+/** Kurzer Status eines Spielers für Karten und Übersichten. */
+export function playerStatus(quiz, record) {
+  const summary = finalSummary(record, quiz);
+  if (summary) {
+    return { key: 'done', text: `Fertig · ${points(summary.score)}`, cta: 'Ergebnis ansehen', summary };
+  }
+  if (record?.status === 'playing') {
+    const current = Math.min(record.index + 1, quiz.questions.length);
+    const score = summarize(record, quiz).score;
+    return {
+      key: 'playing',
+      text: `Pausiert bei Frage ${current} von ${quiz.questions.length} · ${points(score)}`,
+      cta: 'Weiterspielen',
+    };
+  }
+  return { key: 'ready', text: 'Bereit, wenn du es bist', cta: 'Quiz starten' };
+}
+
+export function layout(content, { quiz, ui, wide = false, plain = false }) {
+  const toast = ui?.toast;
+  return html`
+    <a class="skip-link" href="#main" data-action="skip">Zum Inhalt springen</a>
+    ${plain ? '' : html`
+      <header class="topbar">
+        <a class="brand" href="#/">${seal('日本')}<span class="brand__name">Japan-Quiz</span></a>
+        <nav class="topbar__nav" aria-label="Hauptmenü">
+          <a href="#/duell">Duell</a>
+        </nav>
+      </header>`}
+    ${toast ? html`<div class="toast" role="status">${toast}</div>` : ''}
+    <main id="main" class="main ${wide ? 'main--wide' : ''}" tabindex="-1">${content}</main>
+    <footer class="site-footer">
+      <div class="site-footer__wave" aria-hidden="true"></div>
+      <div class="site-footer__inner">
+        <p>Ein Quiz zum Buch <cite>„${quiz.book.title}“</cite> von ${quiz.book.author}.</p>
+        ${quiz.dedication ? html`<p class="site-footer__dedication">${quiz.dedication}</p>` : ''}
+        <p><a href="#/verwalten">Spielstände verwalten</a></p>
+      </div>
+    </footer>`;
+}
+
+export function playerCrest(player, className = '') {
+  return crest(player.crest ?? 'sakura', className);
+}
+
+export function maxPoints(quiz) {
+  return maxScore(quiz);
+}

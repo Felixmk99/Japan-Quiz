@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f3f6b">
+  <meta name="description" content="Das große Japan-Quiz: Wer hat das Buch wirklich gelesen – Mama oder Papa?">
+  <meta name="robots" content="noindex">
+  <title>Das große Japan-Quiz</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/shippori-mincho-b1-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/zen-kaku-gothic-new-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="src/styles/main.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <!-- Gemeinsame SVG-Bausteine für alle Grafiken -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <clipPath id="crest-clip" clipPathUnits="userSpaceOnUse"><circle cx="50" cy="50" r="43"/></clipPath>
+      <filter id="ink" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="4"/>
+      </filter>
+    </defs>
+  </svg>
+  <div id="app" class="app">
+    <noscript>
+      <p class="noscript">Für das Japan-Quiz muss JavaScript aktiviert sein.</p>
+    </noscript>
+  </div>
+</body>
+</html>

@@ -1,0 +1,181 @@
+import { describe, expect, it } from 'vitest';
+import {
+  currentQuestion, finalSummary, jokerState, maxScore, newProgress, nextQuestion, optionOrder,
+  startQuiz, submitAnswer, summarize, useJoker,
+} from '../../src/core/game.js';
+import { hintFor, katanaCuts, numberHintRange } from '../../src/core/jokers.js';
+import { makeQuiz } from './fixtures.js';
+
+const quiz = makeQuiz();
+const T0 = 1_000_000;
+
+function answer(progress, response) {
+  const result = submitAnswer(progress, quiz, response);
+  return { ...result, progress: nextQuestion(result.progress, quiz, T0 + 60_000) };
+}
+
+function play(responses) {
+  let progress = startQuiz(newProgress(), quiz, T0);
+  for (const response of responses) progress = answer(progress, response).progress;
+  return progress;
+}
+
+describe('Spielablauf', () => {
+  it('startet bei der ersten Frage', () => {
+    const progress = startQuiz(newProgress(), quiz, T0);
+    expect(progress.status).toBe('playing');
+    expect(currentQuestion(progress, quiz).id).toBe('q-single');
+    expect(progress.startedAt).toBe(T0);
+  });
+
+  it('wertet aus, zählt Punkte und endet nach der letzten Frage', () => {
+    const progress = play([0, [0, 1], '3.800', 'Shinkansen']);
+    expect(progress.status).toBe('done');
+    const summary = summarize(progress, quiz);
+    expect(summary).toMatchObject({ score: 50, maxScore: 50, correctCount: 4, total: 4, jokersUsed: 0, durationMs: 60_000 });
+    expect(summary.perQuestion).toEqual([true, true, true, true]);
+  });
+
+  it('gibt für falsche Antworten keine Punkte', () => {
+    const summary = summarize(play([1, [0], 100, 'ICE']), quiz);
+    expect(summary.score).toBe(0);
+    expect(summary.perQuestion).toEqual([false, false, false, false]);
+  });
+
+  it('nimmt pro Frage nur eine Antwort an', () => {
+    const progress = startQuiz(newProgress(), quiz, T0);
+    const first = submitAnswer(progress, quiz, 1).progress;
+    const second = submitAnswer(first, quiz, 0);
+    expect(second.outcome).toBeNull();
+    expect(second.progress.answers['q-single'].correct).toBe(false);
+  });
+
+  it('ignoriert unvollständige oder ungültige Antworten', () => {
+    const progress = startQuiz(newProgress(), quiz, T0);
+    expect(submitAnswer(progress, quiz, undefined).outcome).toBeNull();
+    expect(submitAnswer(progress, quiz, 99).outcome).toBeNull();
+  });
+
+  it('geht erst nach einer Antwort zur nächsten Frage', () => {
+    const progress = startQuiz(newProgress(), quiz, T0);
+    expect(nextQuestion(progress, quiz)).toBe(progress);
+  });
+
+  it('verwendet Punkte pro Frage, wenn angegeben', () => {
+    expect(maxScore(quiz)).toBe(50);
+    expect(maxScore({ ...quiz, pointsPerQuestion: 1 })).toBe(23);
+  });
+
+  it('finalSummary gibt es erst nach dem Ende', () => {
+    expect(finalSummary(newProgress(), quiz)).toBeNull();
+    expect(finalSummary(play([0, [0, 1], 3776, 'x']), quiz).score).toBe(40);
+    const imported = { status: 'done', imported: true, summary: { score: 7 } };
+    expect(finalSummary(imported, quiz).score).toBe(7);
+  });
+});
+
+describe('Antwortreihenfolge', () => {
+  it('ist pro Spieler gemischt, aber stabil', () => {
+    const question = quiz.questions[0];
+    const order = optionOrder(quiz, 'mama', question);
+    expect([...order].sort()).toEqual([0, 1, 2, 3]);
+    expect(optionOrder(quiz, 'mama', question)).toEqual(order);
+  });
+
+  it('lässt sich abschalten', () => {
+    expect(optionOrder({ ...quiz, shuffleOptions: false }, 'mama', quiz.questions[0])).toEqual([0, 1, 2, 3]);
+    expect(optionOrder(quiz, 'mama', { ...quiz.questions[0], shuffle: false })).toEqual([0, 1, 2, 3]);
+  });
+});
+
+describe('Joker', () => {
+  it('Katana entfernt zwei von drei falschen Antworten, nie die richtige', () => {
+    for (const player of ['mama', 'papa', 'oma', 'opa']) {
+      const progress = useJoker(startQuiz(newProgress(), quiz, T0), quiz, player, 'katana');
+      expect(progress.turn.eliminated).toHaveLength(2);
+      expect(progress.turn.eliminated).not.toContain(0);
+    }
+  });
+
+  it('Katana ist bei Zahlen- und Textfragen nicht verfügbar', () => {
+    let progress = play([0, [0, 1]]);
+    expect(currentQuestion(progress, quiz).type).toBe('number');
+    expect(jokerState(progress, quiz, 'katana').available).toBe(false);
+    expect(useJoker(progress, quiz, 'mama', 'katana')).toBe(progress);
+  });
+
+  it('katanaCuts lässt immer mindestens eine falsche Antwort übrig', () => {
+    const q = (options, answer) => ({ type: 'single', options, answer });
+    expect(katanaCuts(q(['a', 'b'], 'a'))).toBe(0);
+    expect(katanaCuts(q(['a', 'b', 'c'], 'a'))).toBe(1);
+    expect(katanaCuts(q(['a', 'b', 'c', 'd', 'e', 'f'], 'a'))).toBe(3);
+  });
+
+  it('jeder Joker gilt nur einmal pro Quiz', () => {
+    let progress = useJoker(startQuiz(newProgress(), quiz, T0), quiz, 'mama', 'katana');
+    expect(progress.jokers.katana).toBe('q-single');
+    expect(jokerState(progress, quiz, 'katana')).toMatchObject({ available: false, used: true, activeHere: true });
+    progress = answer(progress, 0).progress;
+    expect(jokerState(progress, quiz, 'katana')).toMatchObject({ available: false, used: true, activeHere: false });
+    expect(useJoker(progress, quiz, 'mama', 'katana')).toBe(progress);
+  });
+
+  it('Omikuji zeigt den Tipp der Frage oder erzeugt einen', () => {
+    expect(hintFor({ ...quiz.questions[0], hint: 'Rot!' })).toBe('Rot!');
+    expect(hintFor(quiz.questions[0])).toBeNull();
+    expect(hintFor(quiz.questions[1])).toBe('Genau 2 Antworten sind richtig.');
+    expect(hintFor(quiz.questions[3])).toBe('Die Antwort beginnt mit „S“ und hat 10 Buchstaben.');
+    expect(hintFor(quiz.questions[2])).toMatch(/^Die Antwort liegt zwischen [\d.]+ und [\d.]+ m\.$/);
+  });
+
+  it('der Zahlenbereich enthält immer die Antwort', () => {
+    for (const [answer, tolerance] of [[3776, 50], [47, 0], [1.5, 0], [1_000_000, 0], [0, 0]]) {
+      for (const seed of ['a', 'b', 'c', 'd', 'e']) {
+        const [low, high] = numberHintRange({ answer, tolerance }, seed);
+        expect(low).toBeLessThanOrEqual(answer);
+        expect(high).toBeGreaterThanOrEqual(answer);
+        expect(low).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
+  it('Daruma schenkt nach einer falschen Antwort einen zweiten Versuch', () => {
+    let progress = useJoker(startQuiz(newProgress(), quiz, T0), quiz, 'mama', 'daruma');
+    const first = submitAnswer(progress, quiz, 2);
+    expect(first.outcome).toBe('retry');
+    expect(first.progress.turn.eliminated).toContain(2);
+    expect(submitAnswer(first.progress, quiz, 2).outcome).toBeNull();
+    const second = submitAnswer(first.progress, quiz, 0);
+    expect(second.outcome).toBe('correct');
+    expect(second.progress.answers['q-single']).toMatchObject({ correct: true, tries: 2, jokers: ['daruma'] });
+  });
+
+  it('Daruma verrät bei Zahlen, ob man zu hoch oder zu niedrig lag', () => {
+    let progress = play([0, [0, 1]]);
+    progress = useJoker(progress, quiz, 'mama', 'daruma');
+    const result = submitAnswer(progress, quiz, '5000');
+    expect(result.outcome).toBe('retry');
+    expect(result.progress.turn.retry).toEqual({ response: 5000, direction: 'high' });
+    expect(submitAnswer(result.progress, quiz, '10').outcome).toBe('wrong');
+  });
+
+  it('Daruma verfällt auch bei richtiger Antwort im ersten Versuch', () => {
+    let progress = useJoker(startQuiz(newProgress(), quiz, T0), quiz, 'mama', 'daruma');
+    const result = submitAnswer(progress, quiz, 0);
+    expect(result.outcome).toBe('correct');
+    expect(result.progress.answers['q-single'].tries).toBe(1);
+    expect(summarize(nextQuestion(result.progress, quiz), quiz).jokersUsed).toBe(1);
+  });
+
+  it('nach dem Antworten sind keine Joker mehr einsetzbar', () => {
+    const progress = submitAnswer(startQuiz(newProgress(), quiz, T0), quiz, 0).progress;
+    expect(jokerState(progress, quiz, 'daruma').available).toBe(false);
+  });
+
+  it('abgeschaltete Joker sind nicht verfügbar', () => {
+    const limited = { ...quiz, jokers: ['daruma'] };
+    const progress = startQuiz(newProgress(), limited, T0);
+    expect(jokerState(progress, limited, 'katana').available).toBe(false);
+    expect(jokerState(progress, limited, 'daruma').available).toBe(true);
+  });
+});
