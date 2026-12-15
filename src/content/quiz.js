@@ -56,7 +56,7 @@ export default {
     cover: 'assets/book-cover.jpg', // kleines Bild vom Buch oben auf der Startseite (oder weglassen)
   },
   intro:
-    'Ihr habt das Buch gelesen? Dann zeigt, was hängen geblieben ist – und wer von euch beiden der wahre Japan-Kenner ist.',
+    'Ihr habt das Buch gelesen? Dann zeigt, wer von euch der wahre Japan-Kenner ist.',
   dedication: 'Frohe Weihnachten – und eine unvergessliche Reise nach Japan!',
 
   // Countdown auf der Startseite (JJJJ-MM-TT, Uhrzeit optional: '2027-05-12T10:30').
