@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { formatDuration, kanjiNumber } from '../../src/ui/views/common.js';
-import { namahageSays } from '../../src/ui/views/home.js';
+import { homeView, namahageSays } from '../../src/ui/views/home.js';
 import { html, raw } from '../../src/ui/html.js';
 import { countdown } from '../../src/core/countdown.js';
-import { newProgress, startQuiz, submitAnswer } from '../../src/core/game.js';
+import { newProgress, nextQuestion, startQuiz, submitAnswer } from '../../src/core/game.js';
 import { createState, updatePlayer } from '../../src/core/state.js';
 import { quizView } from '../../src/ui/views/quiz.js';
 import { makeQuiz } from './fixtures.js';
@@ -41,7 +41,10 @@ describe('Der Namahage', () => {
 
   it('passt seinen Spruch der Restzeit an', () => {
     expect(says(new Date(2026, 11, 15))).toMatch(/Weihnachtsbaum.*24\.12\./);
-    expect(says(new Date(2027, 0, 2))).toMatch(/^Noch \d+ Tage\?.*Nur 4 Seiten am Tag/);
+    expect(says(new Date(2026, 11, 24, 18))).toMatch(/^Merii Kurisumasu!/);
+    expect(says(new Date(2026, 11, 31, 20))).toMatch(/Omisoka.*Bis Seite 23 geschafft\?/);
+    expect(says(new Date(2027, 0, 1))).toMatch(/^Akemashite omedeto/);
+    expect(says(new Date(2027, 0, 2))).toMatch(/^Noch \d+ Tage\?.*Nur 3 Seiten am Tag/);
     expect(says(new Date(2027, 1, 20))).toMatch(/Untersetzer/);
     expect(says(new Date(2027, 2, 25))).toMatch(/^7 Tage!!/);
     expect(says(new Date(2027, 2, 31, 20))).toMatch(/Morgen/);
@@ -54,6 +57,37 @@ describe('Der Namahage', () => {
     const cd = countdown(new Date(2027, 0, 2), settings);
     expect(namahageSays(cd, false, 0)).toMatch(/Grrr/);
     expect(namahageSays(cd, false, 1)).not.toBe(namahageSays(cd, false, 0));
+  });
+});
+
+describe('Der Leseplan unter den Torii', () => {
+  const quiz = makeQuiz({ departureDate: '2027-04-01', giftDate: '2026-12-24', book: { title: 'Japan', author: 'X', pages: 272 } });
+  const plan = (now, bothDone = false) => {
+    let state = createState(quiz);
+    if (bothDone) {
+      for (const id of ['mama', 'papa']) {
+        let progress = startQuiz(newProgress(), quiz, 1);
+        for (const response of [0, [0, 1], 3776, 'Shinkansen']) {
+          progress = nextQuestion(submitAnswer(progress, quiz, response).progress, quiz, 2);
+        }
+        state = updatePlayer(state, id, progress);
+      }
+    }
+    const page = homeView({ quiz, state, now, ui: {}, culture: { fact: 0, phrase: 0, fortune: null, grumble: null } }).value;
+    const match = page.match(/data-testid="pages-per-day">([\s\S]*?)<\/p>/);
+    return match ? match[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : null;
+  };
+
+  it('zeigt vor Weihnachten das Pensum und danach, wo man heute sein sollte', () => {
+    expect(plan(new Date(2026, 11, 15))).toBe('Ab dem 24.12.: 272 Seiten ÷ 98 Tage = nur 3 Seiten am Tag.');
+    expect(plan(new Date(2026, 11, 24, 18))).toBe('Ab heute: 272 Seiten ÷ 98 Tage = nur 3 Seiten am Tag.');
+    expect(plan(new Date(2027, 2, 21))).toBe('Lesetag 88 von 98: Mit 3 Seiten am Tag seid ihr heute etwa auf Seite 245.');
+    expect(plan(new Date(2027, 2, 31, 20))).toMatch(/^Letzter Lesetag! .*Seite 272/);
+    expect(plan(new Date(2027, 3, 1, 8))).toBeNull();
+  });
+
+  it('ist zufrieden, wenn beide schon gespielt haben', () => {
+    expect(plan(new Date(2027, 2, 21), true)).toMatch(/Quiz gemacht/);
   });
 });
 

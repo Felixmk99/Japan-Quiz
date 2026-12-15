@@ -13,8 +13,11 @@ GitHub Pages.
 ## Was das Quiz kann
 
 - **Countdown bis zum Abflug** mit tickender Uhr und einem Torii-Pfad für die Lesezeit seit der
-  Bescherung („272 Seiten ÷ 139 Tage = nur 2 Seiten am Tag“). Dazu kommt ein **Namahage**, der
-  Dämon aus Oga, der nach Faulpelzen sucht. Anklicken lohnt sich, er grummelt zurück.
+  Bescherung („272 Seiten ÷ 139 Tage = nur 2 Seiten am Tag“). Ab Heiligabend steht darunter, auf
+  welcher Seite man nach Plan heute sein sollte („Lesetag 54 von 139: … etwa auf Seite 106“).
+  Dazu kommt ein **Namahage**, der Dämon aus Oga, der nach Faulpelzen sucht. Er hat für jede
+  Phase einen eigenen Spruch, auch für Heiligabend, Silvester, Neujahr, den Abflugtag und die
+  Rückkehr. Anklicken lohnt sich, er grummelt zurück.
 - **Japan zum Aufwärmen:** täglich wechselndes „Bohnenwissen“ (Mame-chishiki), ein Reise-Orakel
   (Omikuji) zum Ziehen und nützliche Sätze für die Reise.
 - **Spielerwahl:** Mama (Geisha) oder Papa (Samurai). Jede:r spielt das Quiz einmal, nach einem

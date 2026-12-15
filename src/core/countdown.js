@@ -32,6 +32,8 @@ export function shortDate(date) {
 /**
  * Alles, was die Startseite für den Countdown braucht – oder null ohne Abflugdatum.
  * phase: 'counting' (noch Tage hin) | 'today' (Abflugtag) | 'over' (schon unterwegs)
+ * Leseplan: readingDays Tage à pagesPerDay Seiten; nach der Bescherung ist heute Lesetag
+ * readingDay, und nach Plan ist man heute bis Seite targetPage gekommen.
  */
 export function countdown(now, { departureDate, giftDate = null, pages = null } = {}) {
   const departure = parseLocalDate(departureDate);
@@ -44,16 +46,22 @@ export function countdown(now, { departureDate, giftDate = null, pages = null } 
   const totalSeconds = Math.floor(remaining / 1000);
 
   const hasSpan = gift && gift < departure;
+  const beforeGift = Boolean(hasSpan && now < gift);
   const progress = hasSpan ? Math.min(1, Math.max(0, (now - gift) / (departure - gift))) : null;
-  const readingStart = hasSpan && now < gift ? gift : now;
-  const readingDays = Math.max(0, calendarDaysBetween(readingStart, departure));
+  // Mit Bescherung gilt ein fester Leseplan von der Bescherung bis zum Abend vor dem Abflug.
+  // Ohne Bescherung werden die Seiten auf die restlichen Tage verteilt.
+  const readingDays = Math.max(0, calendarDaysBetween(hasSpan ? gift : now, departure));
   const pagesPerDay = pages && readingDays > 0 ? Math.ceil(pages / readingDays) : null;
+  // Der wievielte Lesetag heute ist (1 = Bescherung) und bis zu welcher Seite man nach Plan heute kommt.
+  const readingDay = hasSpan && !beforeGift && phase === 'counting' ? calendarDaysBetween(gift, now) + 1 : null;
+  const targetPage = readingDay && pages ? Math.min(pages, Math.ceil((pages * readingDay) / readingDays)) : null;
 
   return {
     phase,
+    date: startOfDay(now),
     departure,
     gift: hasSpan ? gift : null,
-    beforeGift: Boolean(hasSpan && now < gift),
+    beforeGift,
     calendarDays,
     days: Math.floor(totalSeconds / 86400),
     hours: Math.floor(totalSeconds / 3600) % 24,
@@ -62,5 +70,7 @@ export function countdown(now, { departureDate, giftDate = null, pages = null } 
     progress,
     readingDays,
     pagesPerDay,
+    readingDay,
+    targetPage,
   };
 }

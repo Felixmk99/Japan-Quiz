@@ -183,9 +183,12 @@ export const NAMAHAGE = {
   call: { ja: '怠け者はいねがー！', romaji: 'Namakemono wa inee ga?', de: 'Gibt’s hier Faulpelze?!' },
   about:
     'Der Namahage kommt aus Oga im Norden Japans. An Silvester ziehen dort Männer mit Dämonenmasken und Strohmänteln von Haus zu Haus und suchen nach Faulpelzen. Wer fleißig war, bekommt Glück fürs neue Jahr. Seit 2018 gehört der Brauch zum UNESCO-Kulturerbe.',
-  // {days}, {pages} und {date} werden automatisch ersetzt.
+  // {days}, {pages}, {date} und {page} (Seite nach Leseplan) werden automatisch ersetzt.
   lines: {
     beforeGift: 'Psst! Das Buch liegt noch unterm Weihnachtsbaum. Ab dem {date} wird gelesen, und ich schau nach!',
+    giftDay: 'Merii Kurisumasu! In Japan gibt’s heute Brathähnchen, bei euch ein Buch. Ab jetzt wird gelesen, ich schau nach!',
+    newYearsEve: 'Heute ist Omisoka, Silvester! Meine große Nacht: In Oga poltere ich von Haus zu Haus. Und bei euch frag ich: Bis Seite {page} geschafft?',
+    newYear: 'Akemashite omedeto, frohes neues Jahr! Guter Vorsatz: jeden Tag ein paar Seiten Japan. Ich kontrolliere!',
     far: 'Noch {days} Tage? Klingt nach viel. Das sagen alle Faulpelze! {pages} am Tag, dann bleibe ich friedlich.',
     mid: 'Nur noch {days} Tage! Liegt das Buch etwa als Untersetzer unter dem Teebecher?!',
     near: '{days} Tage!! Wer dann noch nicht fertig ist, liest im Flugzeug. Und ich sitze daneben!',

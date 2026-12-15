@@ -57,6 +57,8 @@ function duelTeaser(summaries, secret) {
 
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
+const isDay = (date, month, day) => date.getMonth() === month - 1 && date.getDate() === day;
+
 /** Was der Namahage gerade zu sagen hat. */
 export function namahageSays(cd, bothDone, grumble = null) {
   if (grumble !== null) return NAMAHAGE.grumbles[grumble % NAMAHAGE.grumbles.length];
@@ -66,6 +68,9 @@ export function namahageSays(cd, bothDone, grumble = null) {
   else if (cd.phase === 'over') key = 'over';
   else if (cd.phase === 'today') key = 'today';
   else if (cd.beforeGift) key = 'beforeGift';
+  else if (cd.readingDay === 1) key = 'giftDay';
+  else if (isDay(cd.date, 12, 31) && cd.targetPage) key = 'newYearsEve';
+  else if (isDay(cd.date, 1, 1)) key = 'newYear';
   else if (cd.calendarDays === 1) key = 'tomorrow';
   else if (cd.calendarDays <= 14) key = 'near';
   else if (cd.calendarDays <= 60 || !cd.pagesPerDay) key = 'mid';
@@ -74,6 +79,7 @@ export function namahageSays(cd, bothDone, grumble = null) {
     days: Math.max(cd.days, 1),
     pages: cd.pagesPerDay ? plural(cd.pagesPerDay, 'Seite', 'Seiten').replace(/^(\d+)/, 'Nur $1') : '',
     date: cd.gift ? shortDate(cd.gift) : '',
+    page: cd.targetPage ?? '',
   });
 }
 
@@ -97,11 +103,29 @@ function clock(cd) {
     </div>`;
 }
 
-function readingPath(quiz, cd) {
+/** Der Leseplan unter den Torii: vor Weihnachten das Pensum, danach wie weit man heute sein sollte. */
+function readingPlan(pages, cd, bothDone) {
+  if (cd.phase !== 'counting') return '';
+  if (bothDone) return 'Buch gelesen, Quiz gemacht. Jetzt fehlt nur noch Japan!';
+  if (!pages || !cd.pagesPerDay) return '';
+  const perDay = plural(cd.pagesPerDay, 'Seite', 'Seiten');
+  if (cd.readingDay === cd.readingDays) {
+    return html`Letzter Lesetag! Heute geht’s bis <strong>Seite ${pages}</strong>, dann ist das Buch geschafft.`;
+  }
+  if (cd.readingDay > 1) {
+    return html`Lesetag ${cd.readingDay} von ${cd.readingDays}: Mit ${perDay} am Tag
+      seid ihr heute etwa auf <strong>Seite ${cd.targetPage}</strong>.`;
+  }
+  const start = cd.beforeGift ? `Ab dem ${shortDate(cd.gift)}: ` : cd.readingDay === 1 ? 'Ab heute: ' : '';
+  return html`${start}${pages} Seiten ÷ ${plural(cd.readingDays, 'Tag', 'Tage')}
+    = nur <strong>${perDay}</strong> am Tag.`;
+}
+
+function readingPath(quiz, cd, bothDone) {
   if (cd.progress === null) return '';
   const lit = Math.round(cd.progress * TORII_COUNT);
   const percent = Math.round(cd.progress * 100);
-  const pages = quiz.book.pages;
+  const plan = readingPlan(quiz.book.pages, cd, bothDone);
   return html`
     <div class="reading-path">
       <ol class="torii-path" aria-label="Lesezeit: ${percent} % sind schon vorbei" data-testid="torii-path">
@@ -110,21 +134,26 @@ function readingPath(quiz, cd) {
       <p class="torii-path__labels" aria-hidden="true">
         <span>${shortDate(cd.gift)} Buch</span><span>${shortDate(cd.departure)} Abflug</span>
       </p>
-      ${pages && cd.pagesPerDay && cd.phase === 'counting' ? html`
-        <p class="reading-path__pages" data-testid="pages-per-day">
-          ${cd.beforeGift ? `Ab dem ${shortDate(cd.gift)}: ` : ''}${pages} Seiten ÷ ${plural(cd.readingDays, 'Tag', 'Tage')}
-          = nur <strong>${plural(cd.pagesPerDay, 'Seite', 'Seiten')}</strong> am Tag.
-        </p>` : ''}
+      ${plan ? html`<p class="reading-path__pages" data-testid="pages-per-day">${plan}</p>` : ''}
     </div>`;
 }
+
+// ただいま Tadaima sagt, wer heimkommt. Okaeri(nasai) antwortet der Namahage.
+const COUNTDOWN_HEADINGS = {
+  counting: { ja: '出発まで', de: 'Bis zum Abflug', title: 'Noch so lange habt ihr Zeit zum Lesen' },
+  today: { ja: '出発', de: 'Abflug', title: 'Japan, wir kommen!' },
+  over: { ja: 'ただいま', de: 'Tadaima, wieder da', title: 'Japan, wir waren da!' },
+};
 
 function countdownBand(ctx, bothDone) {
   const { quiz } = ctx;
   const cd = countdown(ctx.now, { departureDate: quiz.departureDate, giftDate: quiz.giftDate, pages: quiz.book.pages });
   if (!cd) return '';
   const grumble = ctx.culture?.grumble ?? null;
+  const heading = COUNTDOWN_HEADINGS[cd.phase];
   return html`
-    <section class="countdown" aria-labelledby="countdown-title" data-testid="countdown" data-phase="${cd.phase}">
+    <section class="countdown" aria-labelledby="countdown-title" data-testid="countdown" data-phase="${cd.phase}"
+      data-days="${cd.calendarDays}">
       <div class="countdown__demon">
         <button type="button" class="namahage ${grumble !== null ? 'is-growling' : ''}" data-action="namahage"
           aria-label="Den Namahage anstupsen" data-testid="namahage">
@@ -137,10 +166,10 @@ function countdownBand(ctx, bothDone) {
         </div>
       </div>
       <div class="countdown__clock">
-        <p class="eyebrow"><span lang="ja">出発まで</span> · Bis zum Abflug</p>
-        <h2 id="countdown-title" class="countdown__title">${cd.phase === 'counting' ? 'Noch so lange habt ihr Zeit zum Lesen' : 'Japan, wir kommen!'}</h2>
+        <p class="eyebrow"><span lang="ja">${heading.ja}</span> · ${heading.de}</p>
+        <h2 id="countdown-title" class="countdown__title">${heading.title}</h2>
         ${clock(cd)}
-        ${readingPath(quiz, cd)}
+        ${readingPath(quiz, cd, bothDone)}
       </div>
       <details class="countdown__about">
         <summary>Wer ist dieser Kerl?</summary>

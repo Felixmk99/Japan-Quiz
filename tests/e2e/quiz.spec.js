@@ -46,6 +46,19 @@ test('die Weihnachtskarte zeigt Welle, Namen, Lesepensum und einen QR-Code', asy
   expect(errors).toEqual([]);
 });
 
+test('an Heiligabend wünscht der Namahage frohe Weihnachten, um Mitternacht ohne Neuladen', async ({ page }) => {
+  const gift = parseLocalDate(quiz.giftDate);
+  test.skip(!gift || !parseLocalDate(quiz.departureDate), 'Kein Bescherungs- oder Abflugdatum eingetragen');
+  // Fünf Sekunden vor Mitternacht am Abend vor der Bescherung
+  await page.clock.install({ time: new Date(gift.getTime() - 5000) });
+  await page.goto('./');
+  await expect(page.getByTestId('namahage-line')).toContainText('Weihnachtsbaum');
+  await expect(page.getByTestId('pages-per-day')).toContainText(`Ab dem ${gift.getDate()}.${gift.getMonth() + 1}.:`);
+  await page.clock.runFor(10_000);
+  await expect(page.getByTestId('namahage-line')).toContainText('Merii Kurisumasu');
+  await expect(page.getByTestId('pages-per-day')).toContainText('Ab heute:');
+});
+
 test('Countdown bis zum Abflug: Uhr läuft, Torii zeigen die Lesezeit, der Namahage grummelt', async ({ page }) => {
   const departure = parseLocalDate(quiz.departureDate);
   test.skip(!departure, 'Kein Abflugdatum eingetragen');

@@ -478,7 +478,8 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     const clockElement = root.querySelector('[data-testid="countdown"]');
     if (!clockElement) return;
     const cd = countdown(now(), { departureDate: quiz.departureDate, giftDate: quiz.giftDate, pages: quiz.book.pages });
-    if (!cd || cd.phase !== clockElement.dataset.phase) {
+    // Neuer Abschnitt oder neuer Tag (z. B. Mitternacht an Heiligabend): alles neu zeichnen.
+    if (!cd || cd.phase !== clockElement.dataset.phase || String(cd.calendarDays) !== clockElement.dataset.days) {
       render();
       return;
     }

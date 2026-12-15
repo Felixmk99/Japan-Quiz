@@ -26,25 +26,33 @@ describe('countdown', () => {
 
   it('vor der Bescherung: noch kein Fortschritt, Seiten ab dem 24.12. gerechnet', () => {
     const cd = countdown(new Date(2026, 11, 15, 12), settings);
-    expect(cd).toMatchObject({ beforeGift: true, progress: 0, readingDays: 98, pagesPerDay: 3 });
+    expect(cd).toMatchObject({ beforeGift: true, progress: 0, readingDays: 98, pagesPerDay: 3, readingDay: null, targetPage: null });
   });
 
-  it('nach der Bescherung wächst der Fortschritt und die Seiten pro Tag', () => {
+  it('an Heiligabend beginnt Lesetag 1', () => {
+    const cd = countdown(new Date(2026, 11, 24, 18), settings);
+    expect(cd).toMatchObject({ beforeGift: false, readingDays: 98, pagesPerDay: 3, readingDay: 1, targetPage: 3 });
+  });
+
+  it('nach der Bescherung bleibt der Plan gleich, nur die Zielseite wandert', () => {
     const cd = countdown(new Date(2027, 2, 21), settings);
-    expect(cd.beforeGift).toBe(false);
     expect(cd.progress).toBeGreaterThan(0.85);
     expect(cd.progress).toBeLessThan(1);
-    expect(cd).toMatchObject({ readingDays: 11, pagesPerDay: 25 });
+    expect(cd).toMatchObject({ readingDays: 98, pagesPerDay: 3, readingDay: 88, targetPage: 245 });
+    // Am Abend vor dem Abflug ist das Buch nach Plan geschafft.
+    expect(countdown(new Date(2027, 2, 31, 22), settings)).toMatchObject({ readingDay: 98, targetPage: 272 });
   });
 
   it('am Abflugtag und danach', () => {
-    expect(countdown(new Date(2027, 3, 1, 9), settings)).toMatchObject({ phase: 'today', progress: 1, days: 0, seconds: 0 });
+    expect(countdown(new Date(2027, 3, 1, 9), settings)).toMatchObject({ phase: 'today', progress: 1, days: 0, seconds: 0, readingDay: null });
     expect(countdown(new Date(2027, 3, 2), settings).phase).toBe('over');
   });
 
   it('funktioniert auch ohne Bescherungsdatum und Seitenzahl', () => {
     const cd = countdown(new Date(2027, 2, 1), { departureDate: '2027-04-01' });
-    expect(cd).toMatchObject({ phase: 'counting', progress: null, gift: null, pagesPerDay: null });
+    expect(cd).toMatchObject({ phase: 'counting', progress: null, gift: null, pagesPerDay: null, readingDay: null });
+    // Ohne Bescherung werden die Seiten auf die restlichen Tage verteilt.
+    expect(countdown(new Date(2027, 2, 21), { departureDate: '2027-04-01', pages: 272 })).toMatchObject({ readingDays: 11, pagesPerDay: 25 });
   });
 
   it('Hilfsfunktionen', () => {
