@@ -2,6 +2,8 @@
 // damit die Tests auch nach dem Austausch der Beispielfragen funktionieren.
 import { expect } from '@playwright/test';
 import quiz from '../../src/content/quiz.js';
+import { maxScore, questionPoints } from '../../src/core/game.js';
+import { encodeResult, quizFingerprint } from '../../src/core/share.js';
 
 export { quiz };
 
@@ -52,11 +54,32 @@ export async function startQuiz(page, player, base = '') {
 }
 
 /** Spielt das komplette Quiz; correct(index) entscheidet, ob richtig geantwortet wird. */
-export async function playQuiz(page, player, correct) {
-  await startQuiz(page, player);
+export async function playQuiz(page, player, correct, base = '') {
+  await startQuiz(page, player, base);
   for (const [index, question] of quiz.questions.entries()) {
     await answer(page, question, correct(index));
     await page.getByTestId('next').click();
   }
   await expect(page).toHaveURL(new RegExp(`#/ergebnis/${player.id}$`));
+}
+
+/** Ergebnis-Code, wie ihn ein anderes Handy hochladen würde (fingerprint: z. B. alte Fragen). */
+export function resultCode(player, { correct = () => true, fingerprint = quizFingerprint(quiz) } = {}) {
+  const perQuestion = quiz.questions.map((question, index) => (correct(index) ? 'correct' : 'wrong'));
+  const score = quiz.questions.reduce((sum, question, index) => sum + (correct(index) ? questionPoints(quiz, question) : 0), 0);
+  return encodeResult(player.id, {
+    score,
+    maxScore: maxScore(quiz),
+    correctCount: perQuestion.filter((mark) => mark === 'correct').length,
+    total: quiz.questions.length,
+    jokersUsed: 0,
+    perQuestion,
+    durationMs: 15 * 60_000,
+    finishedAt: Date.now(),
+  }, fingerprint);
+}
+
+/** Der Code aus dem Ergebnis-Link auf der Ergebnisseite. */
+export async function ownCode(page) {
+  return (await page.getByTestId('share-url').inputValue()).split('#/import/')[1];
 }

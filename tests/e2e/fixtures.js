@@ -18,6 +18,10 @@ export class FakeFirebase {
   data = {};
   /** true = kein Internet: alle Anfragen schlagen fehl. */
   offline = false;
+  /** true = die Datenbank verweigert alles (z. B. weil die Regeln fehlen). */
+  denied = false;
+  /** Alle Anfragen als 'GET duell', 'PUT duell/mama' usw. */
+  requests = [];
 
   /** Hängt die Attrappe an ein Browserfenster (Kontext = ein Handy). */
   async attach(context) {
@@ -36,6 +40,10 @@ export class FakeFirebase {
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
     if (this.offline) return route.abort('internetdisconnected');
     const [, area, player] = new URL(request.url()).pathname.replace(/\.json$/, '').split('/').filter(Boolean);
+    this.requests.push(`${request.method()} ${[area, player].filter(Boolean).join('/')}`);
+    if (this.denied) {
+      return route.fulfill({ status: 401, headers: CORS, contentType: 'application/json', body: '{"error":"Permission denied"}' });
+    }
     const bucket = (this.data[area] ??= {});
     let body = null;
     if (request.method() === 'GET') {

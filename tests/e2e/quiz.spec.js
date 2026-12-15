@@ -280,35 +280,6 @@ test('zwei Handys ohne Internet: Wer den Link des anderen öffnet, bekommt die S
   await expect(page.getByTestId('prize-winner')).toContainText('Maneki-neko');
 });
 
-test('zwei Handys mit Internet: Die Siegerehrung kommt von selbst', async ({ page, browser, firebase }) => {
-  // Handy 1: Mama spielt (alles richtig) – ihr Ergebnis landet online.
-  await playQuiz(page, mama, () => true);
-  await expect(page.getByTestId('result-next')).toContainText('egal auf welchem Handy');
-  await expect.poll(() => firebase.data.duell?.[mama.id]).toBeTruthy();
-
-  // Handy 2: Papa öffnet die Seite und sieht schon, dass Mama fertig ist.
-  const phone2 = await browser.newContext({ baseURL: page.url().split('#')[0] });
-  await firebase.attach(phone2);
-  const papaPhone = await phone2.newPage();
-  await papaPhone.goto('./');
-  await expect(papaPhone.locator('.toast')).toContainText(`Das Ergebnis von ${mama.name} ist angekommen`);
-  await playQuiz(papaPhone, papa, () => false);
-  await papaPhone.getByTestId('to-duel').click();
-  await expect(papaPhone.getByTestId('winner')).toHaveText(`${mama.name} gewinnt das Duell!`);
-  await phone2.close();
-
-  // Handy 1 schaut regelmäßig nach – und springt von selbst zur Siegerehrung.
-  await expect(page.locator('.toast')).toContainText(`${papa.name} ist fertig – Zeit für die Siegerehrung!`, { timeout: 15_000 });
-  await expect(page).toHaveURL(/#\/duell$/);
-  await expect(page.getByTestId('winner')).toHaveText(`${mama.name} gewinnt das Duell!`);
-
-  // Zurücksetzen löscht auch online, sonst käme das alte Ergebnis zurück.
-  await page.goto('#/verwalten');
-  await page.getByTestId('reset-all').click();
-  await page.getByTestId('reset-confirm').click();
-  await expect.poll(() => Object.keys(firebase.data.duell)).toEqual([]);
-});
-
 test('ein kaputter Link wird freundlich abgelehnt', async ({ page }) => {
   await page.goto('#/import/kaputt');
   await expect(page.locator('.toast')).toContainText('ungültig');

@@ -76,28 +76,14 @@ Ergebnis wieder da.
    (z. B. „japan-quiz“, Google Analytics braucht es nicht) – oder ein vorhandenes nehmen.
 2. Links **Build → Realtime Database → Datenbank erstellen**, Standort **Belgien (europe-west1)**,
    „Im gesperrten Modus starten“.
-3. Im Tab **Regeln** Folgendes einfügen und **Veröffentlichen** (hat die Datenbank schon Regeln,
-   nur den Block `"japanQuiz"` dazunehmen; heißen die Spieler anders, `mama`/`papa` anpassen):
-
-   ```json
-   {
-     "rules": {
-       "japanQuiz": {
-         "$bereich": {
-           ".read": "$bereich === 'duell' || $bereich === 'test'",
-           "$spieler": {
-             ".write": "($bereich === 'duell' || $bereich === 'test') && ($spieler === 'mama' || $spieler === 'papa')",
-             ".validate": "newData.isString() && newData.val().length < 20000"
-           }
-         }
-       }
-     }
-   }
-   ```
-
+3. Im Tab **Regeln** den Inhalt von [`firebase.rules.json`](firebase.rules.json) einfügen und
+   **Veröffentlichen** (hat die Datenbank schon Regeln, nur den Block `"japanQuiz"` dazunehmen).
+   Heißen die Spieler anders als `mama`/`papa`, dort anpassen – ein Test passt darauf auf.
 4. Die Adresse der Datenbank (steht über den Daten, z. B.
    `https://japan-quiz-default-rtdb.europe-west1.firebasedatabase.app`) in `src/content/quiz.js`
    bei `onlineDuel` eintragen. Die Adresse ist nicht geheim.
+5. Prüfen: `npm run check:firebase` testet gegen die echte Datenbank, ob Lesen und Schreiben
+   klappen und alles andere abgewiesen wird (nur im Bereich des Testmodus).
 
 Gut zu wissen:
 

@@ -3,14 +3,16 @@
 // Database. Jedes Handy schaut dort nach und übernimmt das Ergebnis des anderen.
 // Es wird die REST-Schnittstelle benutzt, also kein Firebase-Paket nötig.
 
-const ROOT = 'japanQuiz';
+export const ROOT = 'japanQuiz';
+/** Bereiche in der Datenbank: echte Spielstände und Testmodus (siehe firebase.rules.json). */
+export const AREAS = { real: 'duell', test: 'test' };
 const TIMEOUT_MS = 8000;
 
 /**
  * url:  Adresse der Datenbank, z. B. https://japan-quiz-default-rtdb.europe-west1.firebasedatabase.app
  * area: 'duell' für die echten Spielstände, 'test' für den Testmodus.
  */
-export function createSync({ url, area = 'duell', fetch = globalThis.fetch?.bind(globalThis) }) {
+export function createSync({ url, area = AREAS.real, fetch = globalThis.fetch?.bind(globalThis) }) {
   const base = `${String(url).replace(/\/+$/, '')}/${ROOT}/${area}`;
   const at = (playerId) => `${base}/${encodeURIComponent(playerId)}.json`;
 

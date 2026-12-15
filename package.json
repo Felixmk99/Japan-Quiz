@@ -8,7 +8,8 @@
     "start": "node scripts/serve.mjs",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check:firebase": "node scripts/check-firebase.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

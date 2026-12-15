@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "japanQuiz": {
+      "$bereich": {
+        ".read": "$bereich === 'duell' || $bereich === 'test'",
+        "$spieler": {
+          ".write": "($bereich === 'duell' || $bereich === 'test') && ($spieler === 'mama' || $spieler === 'papa')",
+          ".validate": "newData.isString() && newData.val().length < 20000"
+        }
+      }
+    }
+  }
+}
