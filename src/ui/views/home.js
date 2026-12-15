@@ -198,11 +198,7 @@ function bookNote(quiz) {
   return html`
     <div class="hero__book" data-testid="hero-book">
       ${book.cover ? html`<img class="hero__cover" src="${book.cover}" width="90" height="142" alt="Buchcover: „${book.title}“ von ${book.author}">` : ''}
-      <p class="hero__book-text">
-        <span class="hero__book-label">Zum Buch</span>
-        <span class="hero__book-title">„${book.title}“</span>
-        <span class="hero__book-author">von ${book.author}</span>
-      </p>
+      <p class="hero__book-title">„${book.title}“</p>
     </div>`;
 }
 
