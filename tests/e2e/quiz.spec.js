@@ -22,6 +22,15 @@ test('Startseite zeigt Titel, beide Spieler und das Duell', async ({ page }) => 
   await expect(page.getByTestId('duel-waiting')).toContainText('Noch hat niemand gespielt');
 });
 
+test('Links zeigen eine Vorschau, und es gibt ein Symbol für den Home-Bildschirm', async ({ page, request }) => {
+  const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+  expect(image).toMatch(/^https:\/\/.+\/assets\/og\.jpg$/);
+  expect((await request.get('./assets/og.jpg')).ok()).toBe(true);
+  const icon = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');
+  expect((await request.get(`./${icon}`)).ok()).toBe(true);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', quiz.title);
+});
+
 test('Countdown bis zum Abflug: Uhr läuft, Torii zeigen die Lesezeit, der Namahage grummelt', async ({ page }) => {
   const departure = parseLocalDate(quiz.departureDate);
   test.skip(!departure, 'Kein Abflugdatum eingetragen');
