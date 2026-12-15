@@ -1,43 +1,61 @@
 # 🌊 Das große Japan-Quiz
 
-Ein Weihnachtsgeschenk zum Buch **„Japan: Einblicke in ein faszinierendes Land“** von Françoise Hauser:
-Mama und Papa lesen das Buch zur Vorbereitung auf ihre Japan-Reise – und beweisen danach im Quiz,
+Ein Weihnachtsgeschenk zum Buch **„Japan: Einblicke in ein faszinierendes Land“** von Françoise Hauser.
+Mama und Papa lesen das Buch zur Vorbereitung auf ihre Japan-Reise. Danach zeigen sie im Quiz,
 wer es wirklich gelesen (und verstanden) hat. Am Ende entscheidet das große Duell, wer die
 goldene Glückskatze bekommt.
 
-Gestaltet im Stil klassischer japanischer Holzschnitte (Ukiyo-e) – inspiriert von Hokusais
-„Die große Welle vor Kanagawa“. Alle Grafiken sind selbst gezeichnete SVGs, es gibt keine
-externen Abhängigkeiten im Browser und keinen Server: Die Seite läuft komplett statisch,
-z. B. auf GitHub Pages.
+Gestaltet ist alles im Stil klassischer japanischer Holzschnitte (Ukiyo-e), angelehnt an Hokusais
+„Die große Welle vor Kanagawa“. Alle Grafiken sind selbst gezeichnete SVGs. Im Browser gibt es
+keine externen Abhängigkeiten und keinen Server: Die Seite läuft komplett statisch, z. B. auf
+GitHub Pages.
 
 ## Was das Quiz kann
 
-- **Countdown bis zum Abflug** mit tickender Uhr, einem Torii-Pfad für die Lesezeit seit der
-  Bescherung („272 Seiten ÷ 98 Tage = nur 3 Seiten am Tag“) – und einem **Namahage**, dem
-  Dämon aus Oga, der nach Faulpelzen sucht. Anklicken lohnt sich (er grummelt zurück).
+- **Countdown bis zum Abflug** mit tickender Uhr und einem Torii-Pfad für die Lesezeit seit der
+  Bescherung („272 Seiten ÷ 139 Tage = nur 2 Seiten am Tag“). Dazu kommt ein **Namahage**, der
+  Dämon aus Oga, der nach Faulpelzen sucht. Anklicken lohnt sich, er grummelt zurück.
 - **Japan zum Aufwärmen:** täglich wechselndes „Bohnenwissen“ (Mame-chishiki), ein Reise-Orakel
   (Omikuji) zum Ziehen und nützliche Sätze für die Reise.
-- **Spielerwahl:** Mama (Geisha) oder Papa (Samurai) – jede:r spielt das Quiz einmal,
-  nach einem Ehrenwort: Buch und Internet bleiben zu.
+- **Spielerwahl:** Mama (Geisha) oder Papa (Samurai). Jede:r spielt das Quiz einmal, nach einem
+  Ehrenwort: Buch und Internet bleiben zu.
 - **Vier Fragetypen:** eine richtige Antwort, mehrere richtige Antworten (mit Teilpunkten),
   Zahl eingeben (mit Toleranz, z. B. ± 50 m; „ca. 3.700 m“ wird auch verstanden) und Wort
   eingeben (Groß-/Kleinschreibung egal, kleine Tippfehler werden verziehen).
 - **Drei Joker, jeder einmal pro Quiz:**
-  - **Katana** (50 : 50) – streicht die Hälfte der falschen Antworten.
-  - **Omikuji** (Orakel) – zeigt einen Tipp (eigener `hint` oder automatisch erzeugt).
-  - **Daruma** (zweite Chance) – nach einer falschen Antwort darf man nochmal; es zählt der
+  - **Katana** (50 : 50) streicht die Hälfte der falschen Antworten.
+  - **Omikuji** (Orakel) zeigt einen Tipp (eigener `hint` oder automatisch erzeugt). Bei
+    Jahreszahlen ist der Tipp ein Zeitraum von etwa 60 Jahren, bei kleinen Zahlen und
+    Kommazahlen passt er sich der Größenordnung an.
+  - **Daruma** (zweite Chance): Nach einer falschen Antwort darf man nochmal, es zählt der
     bessere der beiden Versuche.
 - **Pausieren jederzeit:** Der Fortschritt wird im Browser gespeichert.
-- **Titel nach Punkten:** vom „Tourist mit Selfie-Stick“ bis zum „Großmeister“ – jeweils mit
+- **Titel nach Punkten:** vom „Tourist mit Selfie-Stick“ bis zum „Großmeister“, jeweils mit
   kleiner Geschichte dazu (Shogune, die 47 Ronin, …).
 - **Japanische Reaktionen:** „すごい！ Sugoi!“ bei richtigen Antworten, „惜しい！ Oshii!“ bei
   Teilpunkten und ein tröstendes Sprichwort (Kotowaza) bei falschen.
 - **Das große Duell:** Wer mehr Punkte hat, gewinnt den *Goldenen Maneki-neko*, die andere
   Person bekommt einen *Daruma mit nur einem Auge*. Bei Gleichstand gewinnt, wer weniger Joker
-  gebraucht hat – sonst gibt es zwei Papierkraniche für beide.
-- **Auflösung:** Erst wenn beide fertig sind, wird angezeigt, wer welche Frage richtig hatte.
-- **Für Handy und Computer:** große Tippflächen, Aktionsleiste immer erreichbar, Tastatur-
-  bedienung am Computer (1–4 bzw. A–D wählen, Enter bestätigt).
+  gebraucht hat. Ist auch das gleich, gibt es zwei Papierkraniche für beide.
+- **Siegerehrung mit Trommelwirbel:** Sind beide fertig, bleiben Punkte und Sieger erst einmal
+  verdeckt, auch auf der Startseite. Man tippt gemeinsam auf „Ergebnis enthüllen“, eine
+  Taiko-Trommel wirbelt (der Ton wird im Browser erzeugt, Android-Handys brummen mit), dann
+  zählen die Punkte hoch und Sieger und Preise erscheinen. Jedes Gerät merkt sich, dass schon
+  enthüllt wurde. Spielt jemand neu, gibt es eine neue Enthüllung. Wer am Handy „Bewegung
+  reduzieren“ eingestellt hat, sieht das Ergebnis sofort.
+- **Wer wusste was?** Nach der Siegerehrung: Welche Fragen wussten beide, welche nur Mama, nur
+  Papa oder keiner? Dazu Balken nach Themen (`category`) und für jeden das Spezialgebiet, in dem
+  der Vorsprung am größten war.
+- **Urkunde (表彰状):** eine Ehrenurkunde zum Ausdrucken mit Name, Titel, Punkten, Preis, Datum
+  und dem Stempel des Namahage. Bei Gleichstand gibt es eine gemeinsame. Sie liegt unter
+  `#/urkunde` und lässt sich erst nach der Enthüllung öffnen.
+- **Auflösung:** Erst wenn beide fertig sind (und die Siegerehrung enthüllt ist), wird
+  angezeigt, wer welche Frage richtig hatte.
+- **Für Handy und Computer:** große Tippflächen, die Aktionsleiste ist immer erreichbar, am
+  Computer geht auch die Tastatur (1–4 bzw. A–D wählen, Enter bestätigt). Auch mit 50 Fragen
+  passt die Fortschrittsleiste noch aufs kleinste iPhone.
+- **Vorschau in WhatsApp:** Wird der Link verschickt, erscheint ein Bild mit der Welle und dem
+  Titel. Auf dem Home-Bildschirm des iPhones bekommt die Seite ein eigenes Symbol.
 
 ### Punkte im Detail
 
@@ -54,18 +72,19 @@ z. B. auf GitHub Pages.
 - Die Bewertung wird beim Antworten gespeichert. Korrigiert man später eine Lösung, ändern sich
   fertige Ergebnisse nicht mehr.
 
-### Spielen Mama und Papa auf verschiedenen Handys – gleichzeitig?
+### Spielen Mama und Papa auf verschiedenen Handys, sogar gleichzeitig?
 
 Geht! Jede:r spielt im eigenen Browser. Ist die **automatische Siegerehrung** eingerichtet (siehe
 unten), landet jedes fertige Ergebnis in einer kleinen Online-Datenbank. Jedes Handy schaut dort
-beim Öffnen und – solange das Duell noch offen ist – alle paar Sekunden nach. Sobald beide fertig
-sind, erscheint die **Siegerehrung** (Hauptpreis, Trostpreis – oder bei Gleichstand für beide) auf
-beiden Handys von selbst. Die einzelnen Antworten bleiben dabei geheim: Übertragen wird nur, was
-auch im Ergebnis-Link steckt (Punkte, richtig/falsch pro Frage, Joker, Dauer).
+beim Öffnen nach und, solange das Duell noch offen ist, alle paar Sekunden noch einmal. Sobald
+beide fertig sind, erscheint die **Siegerehrung** (Hauptpreis, Trostpreis oder bei Gleichstand
+etwas für beide) auf beiden Handys von selbst. Die einzelnen Antworten bleiben dabei geheim:
+Übertragen wird nur, was auch im Ergebnis-Link steckt (Punkte, richtig/falsch pro Frage, Joker,
+Dauer).
 
 Ohne Datenbank (oder ohne Internet) geht es per Link: Auf der Ergebnisseite gibt es den Kasten
 **„Ergebnis verschicken“** mit „Per WhatsApp senden“ und „Link kopieren“. Wer den Link des anderen
-öffnet, hat beide Ergebnisse – und damit die Siegerehrung.
+öffnet, hat beide Ergebnisse und damit die Siegerehrung.
 
 Der Link ist außerdem die **Sicherung**: Browser (vor allem Safari) räumen Daten von Seiten, die
 lange nicht besucht wurden, manchmal auf. Öffnet man dann den eigenen Link aus dem Chat, ist das
@@ -74,12 +93,12 @@ Ergebnis wieder da.
 ### Automatische Siegerehrung einrichten (Firebase, kostenlos)
 
 1. Auf [console.firebase.google.com](https://console.firebase.google.com) ein Projekt anlegen
-   (z. B. „japan-quiz“, Google Analytics braucht es nicht) – oder ein vorhandenes nehmen.
+   (z. B. „japan-quiz“, Google Analytics braucht es nicht) oder ein vorhandenes nehmen.
 2. Links **Build → Realtime Database → Datenbank erstellen**, Standort **Belgien (europe-west1)**,
    „Im gesperrten Modus starten“.
 3. Im Tab **Regeln** den Inhalt von [`firebase.rules.json`](firebase.rules.json) einfügen und
    **Veröffentlichen** (hat die Datenbank schon Regeln, nur den Block `"japanQuiz"` dazunehmen).
-   Heißen die Spieler anders als `mama`/`papa`, dort anpassen – ein Test passt darauf auf.
+   Heißen die Spieler anders als `mama`/`papa`, dort anpassen. Ein Test passt darauf auf.
 4. Die Adresse der Datenbank (steht über den Daten, z. B.
    `https://japan-quiz-default-rtdb.europe-west1.firebasedatabase.app`) in `src/content/quiz.js`
    bei `onlineDuel` eintragen. Die Adresse ist nicht geheim.
@@ -90,21 +109,27 @@ Gut zu wissen:
 
 - Der **Testmodus** nutzt online einen eigenen Bereich (`japanQuiz/test`). Dort kann man den
   Abgleich mit zwei Handys gefahrlos ausprobieren.
+- `npm run check:firebase -- --duell` zeigt, was im Bereich der **echten** Spielstände liegt
+  (wer, wie viele Punkte, wann, und ob es zu den aktuellen Fragen passt).
+  `npm run check:firebase -- --leeren` leert diesen Bereich. Das ist vor der Übergabe wichtig,
+  falls man selbst einmal ohne Testmodus gespielt hat: Sonst sähe das Handy von Mama oder Papa
+  beim ersten Öffnen schon ein „fertiges“ Ergebnis.
 - **Zurücksetzen** löscht das Ergebnis auch online. Hat jemand auf mehreren Geräten gespielt,
-  dort jeweils zurücksetzen – sonst lädt das andere Gerät sein Ergebnis wieder hoch.
+  dort jeweils zurücksetzen, sonst lädt das andere Gerät sein Ergebnis wieder hoch.
 - Ändert sich der Fragenkatalog, passen alte Ergebnisse nicht mehr und werden ignoriert.
 - Zwei Geräte überschreiben sich nie gegenseitig: Hochgeladen wird beim Beenden des Quiz und
   sonst nur, wenn online noch nichts oder nur ein älteres Ergebnis liegt (z. B. nach einem
   Zurücksetzen ohne Internet). Und wer gerade selbst spielt, wird nicht überschrieben.
 
-Spielen beide nacheinander auf **einem** Gerät, ist auch das kein Problem – selbst wenn die Seite
+Spielen beide nacheinander auf **einem** Gerät, ist auch das kein Problem, selbst wenn die Seite
 in zwei Tabs offen ist: Jeder Tab übernimmt den neuesten Spielstand, sobald man zu ihm zurückkehrt.
 
 ## Fragen eintragen
 
-Alle Inhalte stehen in **[`src/content/quiz.js`](src/content/quiz.js)** – Einstellungen
+Alle Inhalte stehen in **[`src/content/quiz.js`](src/content/quiz.js)**: Einstellungen
 (Spielernamen, Wappen, Widmung, Punkte) und die Fragen. Dort sind zehn Beispielfragen drin,
-die alle Fragetypen zeigen; sie werden durch die Fragen zum Buch ersetzt.
+die alle Fragetypen zeigen. Sie werden durch die Fragen zum Buch ersetzt (gedacht sind etwa 25,
+höchstens 50).
 
 **Countdown:** `departureDate: '2027-05-12'` ist der Abflug (gern auch mit Uhrzeit:
 `'2027-05-12T10:30'`), `giftDate` die Bescherung, ab der die Lesezeit läuft, `book.pages`
@@ -112,13 +137,13 @@ die Seitenzahl für „X Seiten am Tag“. `book.cover` ist das kleine Buchbild 
 (`assets/book-cover.jpg`, weglassen geht auch).
 
 Häppchen, Orakel, Reisesätze, Sprichwörter und die Sprüche des Namahage stehen in
-**[`src/content/culture.js`](src/content/culture.js)** – dort darf man nach Herzenslust ergänzen.
+**[`src/content/culture.js`](src/content/culture.js)**. Dort darf man nach Herzenslust ergänzen.
 
 ```js
 {
   id: 'fuji-hoehe',          // eindeutig, nur a–z, 0–9 und -
   type: 'number',            // single | multiple | number | text
-  category: 'Natur',         // optional, z. B. das Kapitel im Buch
+  category: 'Natur',         // optional, z. B. das Kapitel im Buch (für „Wer wusste was?“)
   question: 'Wie hoch ist der Fuji?',
   answer: 3776,
   tolerance: 50,             // nur bei number: ± 50 zählt als richtig
@@ -133,7 +158,7 @@ Bei `single` ist `answer` der Text der richtigen Antwort, bei `multiple` eine Li
 Alle Felder sind oben in der Datei ausführlich erklärt.
 
 **Tippfehler fallen sofort auf:** Stimmt etwas nicht (z. B. die richtige Antwort fehlt in den
-Optionen), zeigt die Webseite statt des Quiz eine Liste der Probleme – und die automatischen
+Optionen), zeigt die Webseite statt des Quiz eine Liste der Probleme, und die automatischen
 Tests auf GitHub schlagen fehl.
 
 > Wichtig: Nachdem Mama oder Papa angefangen haben, die `id`s der Fragen nicht mehr ändern und
@@ -146,6 +171,20 @@ Tests auf GitHub schlagen fehl.
 Werden in den Fragen japanische Schriftzeichen verwendet, zeigt der Browser sie mit der
 Systemschrift an. Wer sie in der Quiz-Schrift haben möchte, führt
 `python3 scripts/subset-fonts.py <Ordner mit den Original-Schriften>` aus (Anleitung im Skript).
+Das Skript liest auch die Weihnachtskarte mit.
+
+## Weihnachtskarte
+
+[`karte.html`](karte.html) ist eine Karte im selben Stil (DIN A5, mit Schnittmarken auf A4): die
+Welle, „Mama gegen Papa“, ein QR-Code zur Seite und drei Schritte zum Mitlesen. Das Lesepensum
+(„nur 2 Seiten am Tag“) rechnet sie selbst aus `quiz.js` aus. Veröffentlicht liegt sie unter
+`…/karte.html`, dort hilft ein Knopf beim Drucken.
+
+- `npm run images` erzeugt `Weihnachtskarte.pdf` (druckfertig, wird nicht ins Repository
+  übernommen) und dazu die Vorschau `assets/og.jpg` für WhatsApp und das iPhone-Symbol
+  `assets/apple-touch-icon.png`.
+- Der QR-Code `assets/qr.svg` entsteht mit `python3 scripts/make-qr.py` (vorher
+  `pip install segno`). Ändert sich die Adresse der Seite, einfach neu erzeugen.
 
 ## Lokal starten
 
@@ -161,7 +200,7 @@ npm start          # → http://localhost:4173
 Zum Ausprobieren ganz unten auf der Seite auf den kleinen Link **„試 Testmodus“** tippen
 (oder **`?test`** an die Adresse hängen, z. B. `https://<benutzername>.github.io/<repository>/?test`). Dann
 
-- gibt es eigene Probe-Spielstände – die echten von Mama und Papa bleiben unberührt,
+- gibt es eigene Probe-Spielstände, die echten von Mama und Papa bleiben unberührt,
 - lassen sich über den gelben Balken oben die **Lösungen einblenden**,
 - führt „Spielstände“ zum Zurücksetzen und „Testmodus beenden“ zurück zur normalen Seite.
 
@@ -172,13 +211,13 @@ Daneben führt der kleine Link **„Spielstände“** zum Zurücksetzen der echt
 
 ```bash
 npm test             # alles
-npm run test:unit    # Spiellogik, Auswertung, Joker, Speichern, Fragenkatalog (Vitest)
+npm run test:unit    # Spiellogik, Auswertung, Joker, Duell, Speichern, Fragenkatalog (Vitest)
 npm run test:e2e     # Durchspielen im echten Browser, Desktop + Handy (Playwright)
 ```
 
 Beim ersten Mal braucht Playwright einen Browser: `npx playwright install chromium`.
 
-Die E2E-Tests lesen den echten Fragenkatalog und spielen ihn durch – sie funktionieren also
+Die E2E-Tests lesen den echten Fragenkatalog und spielen ihn durch. Sie funktionieren also
 auch, nachdem die Beispielfragen ersetzt wurden. Bei jedem Push laufen alle Tests automatisch
 auf GitHub (siehe `.github/workflows/ci.yml`).
 
@@ -189,8 +228,8 @@ auf GitHub (siehe `.github/workflows/ci.yml`).
 2. **Settings → General → Default branch** auf `main` stellen. (GitHub Pages darf nur vom
    Standard-Branch aus veröffentlichen.)
 3. Die Änderungen in den Branch `main` bringen (z. B. per Pull Request).
-4. Bei jedem Push auf `main` laufen zuerst die Tests; sind sie grün, wird die Seite automatisch
-   veröffentlicht – unter `https://<benutzername>.github.io/<repository>/`.
+4. Bei jedem Push auf `main` laufen zuerst die Tests. Sind sie grün, wird die Seite automatisch
+   veröffentlicht, unter `https://<benutzername>.github.io/<repository>/`.
 
 Die Seite ist für Suchmaschinen auf `noindex` gestellt. Der Link ist trotzdem für alle
 erreichbar, die ihn kennen.
@@ -199,16 +238,19 @@ erreichbar, die ihn kennen.
 
 ```
 index.html               Einstiegsseite
+karte.html               Weihnachtskarte mit QR-Code (src/karte.js, src/styles/karte.css)
 src/content/quiz.js      ← Einstellungen und Fragen
 src/content/culture.js   ← Häppchen, Orakel, Sprüche, Namahage
 src/core/                Spiellogik ohne Oberfläche (Auswertung, Joker, Duell, Speichern, Teilen, Abgleich)
-src/ui/                  Ansichten und SVG-Illustrationen
+src/ui/                  Ansichten, SVG-Illustrationen und der Trommelwirbel
 src/styles/main.css      Gestaltung
 src/app.js               Navigation (#/…) und Bedienung
-assets/fonts/            Schriften (Shippori Mincho B1, Zen Kaku Gothic New – SIL Open Font License)
+assets/                  Schriften (Shippori Mincho B1, Zen Kaku Gothic New, SIL Open Font License),
+                         Buchbild, Vorschaubild, iPhone-Symbol, QR-Code
 tests/unit/              Vitest
 tests/e2e/               Playwright
-scripts/                 lokaler Webserver, Schriften verkleinern
+scripts/                 lokaler Webserver, Schriften verkleinern, Firebase prüfen,
+                         Bilder und Karte erzeugen, QR-Code erzeugen
 ```
 
-Frohe Weihnachten – und eine unvergessliche Reise nach Japan! 🗾
+Frohe Weihnachten und eine unvergessliche Reise nach Japan! 🗾
