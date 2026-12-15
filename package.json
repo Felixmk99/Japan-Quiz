@@ -2,7 +2,7 @@
   "name": "japan-quiz",
   "version": "1.0.0",
   "private": true,
-  "description": "Das große Japan-Quiz – ein Weihnachtsgeschenk zum Buch „Japan. Einblicke in ein faszinierendes Land“.",
+  "description": "Das große Japan-Quiz – ein Weihnachtsgeschenk zum Buch „Japan: Einblicke in ein faszinierendes Land“.",
   "type": "module",
   "scripts": {
     "start": "node scripts/serve.mjs",
