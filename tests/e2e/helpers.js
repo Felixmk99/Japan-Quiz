@@ -64,7 +64,7 @@ export async function playQuiz(page, player, correct, base = '') {
 }
 
 /** Ergebnis-Code, wie ihn ein anderes Handy hochladen würde (fingerprint: z. B. alte Fragen). */
-export function resultCode(player, { correct = () => true, fingerprint = quizFingerprint(quiz) } = {}) {
+export function resultCode(player, { correct = () => true, fingerprint = quizFingerprint(quiz), finishedAt = Date.now() } = {}) {
   const perQuestion = quiz.questions.map((question, index) => (correct(index) ? 'correct' : 'wrong'));
   const score = quiz.questions.reduce((sum, question, index) => sum + (correct(index) ? questionPoints(quiz, question) : 0), 0);
   return encodeResult(player.id, {
@@ -75,7 +75,7 @@ export function resultCode(player, { correct = () => true, fingerprint = quizFin
     jokersUsed: 0,
     perQuestion,
     durationMs: 15 * 60_000,
-    finishedAt: Date.now(),
+    finishedAt,
   }, fingerprint);
 }
 

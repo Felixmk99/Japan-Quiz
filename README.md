@@ -94,7 +94,8 @@ Gut zu wissen:
   dort jeweils zurücksetzen – sonst lädt das andere Gerät sein Ergebnis wieder hoch.
 - Ändert sich der Fragenkatalog, passen alte Ergebnisse nicht mehr und werden ignoriert.
 - Zwei Geräte überschreiben sich nie gegenseitig: Hochgeladen wird beim Beenden des Quiz und
-  sonst nur, wenn online noch nichts liegt. Und wer gerade selbst spielt, wird nicht überschrieben.
+  sonst nur, wenn online noch nichts oder nur ein älteres Ergebnis liegt (z. B. nach einem
+  Zurücksetzen ohne Internet). Und wer gerade selbst spielt, wird nicht überschrieben.
 
 Spielen beide nacheinander auf **einem** Gerät, ist auch das kein Problem – selbst wenn die Seite
 in zwei Tabs offen ist: Jeder Tab übernimmt den neuesten Spielstand, sobald man zu ihm zurückkehrt.

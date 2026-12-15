@@ -99,10 +99,24 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
   let syncsRunning = 0;
   let syncQueue = Promise.resolve();
 
-  /** Ein Code, den dieses Quiz übernehmen kann (richtiger Fragenkatalog). */
-  function usableCode(code) {
+  /** Ein Code, den dieses Quiz übernehmen kann (richtiger Fragenkatalog) – oder null. */
+  function usableCode(code, playerId) {
     const decoded = typeof code === 'string' ? decodeResult(code) : null;
-    return Boolean(decoded && decoded.fingerprint === quizFingerprint(quiz));
+    return decoded && decoded.fingerprint === quizFingerprint(quiz) && decoded.playerId === playerId ? decoded : null;
+  }
+
+  /**
+   * Muss das eigene Ergebnis hoch? Ja, wenn online keins (Passendes) liegt oder ein älteres,
+   * z. B. weil ohne Internet zurückgesetzt und neu gespielt wurde.
+   * Ein neueres Ergebnis von einem anderen Gerät wird nie überschrieben.
+   */
+  function needsUpload(playerId, remoteCode) {
+    const code = ownCode(playerId);
+    if (!code || code === remoteCode) return null;
+    const remote = usableCode(remoteCode, playerId);
+    if (!remote) return code;
+    const mine = decodeResult(code).summary.finishedAt ?? 0;
+    return mine > (remote.summary.finishedAt ?? 0) ? code : null;
   }
 
   /** Eigenes, auf diesem Gerät erspieltes Ergebnis (nicht übernommen). */
@@ -113,8 +127,8 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
   /**
    * Lädt eigene Ergebnisse hoch und übernimmt die vom anderen Handy.
    * finished: Wer gerade fertig geworden ist – dessen Ergebnis wird auf jeden Fall hochgeladen.
-   * Sonst nur, wenn online noch keins liegt (z. B. weil es ohne Internet beendet wurde) –
-   * so überschreiben sich zwei Geräte nie gegenseitig.
+   * Sonst nur, wenn online keins oder ein älteres liegt (z. B. weil es ohne Internet beendet
+   * wurde). So überschreiben sich zwei Geräte nie hin und her.
    */
   function syncNow(finished = null) {
     if (!sync || (syncsRunning > 0 && !finished)) return syncQueue;
@@ -124,8 +138,8 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
         if (finished && ownCode(finished)) await sync.push(finished, ownCode(finished));
         const remote = await sync.pull();
         for (const player of quiz.players) {
-          const code = ownCode(player.id);
-          if (code && !usableCode(remote[player.id])) await sync.push(player.id, code);
+          const code = needsUpload(player.id, remote[player.id]);
+          if (code) await sync.push(player.id, code);
         }
         takeOver(remote);
       })

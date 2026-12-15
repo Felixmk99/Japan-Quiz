@@ -42,7 +42,7 @@ test('zwei Handys mit Internet: Die Siegerehrung kommt von selbst', async ({ pag
   await expect.poll(() => Object.keys(firebase.data.duell)).toEqual([]);
 });
 
-test('ohne Internet beendet: wird nachgeladen – aber nie über ein Ergebnis von einem anderen Gerät geschrieben', async ({ page, firebase }) => {
+test('ohne Internet beendet: wird nachgeladen – aber nie über ein neueres Ergebnis von einem anderen Gerät geschrieben', async ({ page, firebase }) => {
   firebase.offline = true;
   await playQuiz(page, mama, () => true);
   const mine = await ownCode(page);
@@ -62,6 +62,22 @@ test('ohne Internet beendet: wird nachgeladen – aber nie über ein Ergebnis vo
   await expect(page.getByTestId('winner')).toHaveText(`${mama.name} gewinnt das Duell!`);
   // Mamas eigenes Ergebnis bleibt hier, das fremde bleibt online – kein gegenseitiges Überschreiben.
   expect(firebase.data.duell[mama.id]).toBe(foreign);
+  expect(firebase.requests.filter((request) => request === `PUT duell/${mama.id}`)).toHaveLength(1);
+});
+
+test('ohne Internet zurückgesetzt und neu gespielt: Das neue Ergebnis ersetzt das alte online', async ({ page, firebase }) => {
+  const yesterday = resultCode(mama, { correct: () => false, finishedAt: Date.now() - 86_400_000 });
+  firebase.data.duell = { [mama.id]: yesterday };
+  firebase.offline = true;
+  await playQuiz(page, mama, () => true);
+  const mine = await ownCode(page);
+
+  firebase.offline = false;
+  await syncNow(page);
+  await expect.poll(() => firebase.data.duell[mama.id]).toBe(mine);
+  // Beim nächsten Abgleich bleibt es dabei, kein Hin und Her.
+  await syncNow(page);
+  await page.waitForTimeout(300);
   expect(firebase.requests.filter((request) => request === `PUT duell/${mama.id}`)).toHaveLength(1);
 });
 
