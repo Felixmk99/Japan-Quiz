@@ -496,6 +496,22 @@ p {
   font-weight: 800;
 }
 
+.art-label {
+  font-family: var(--font-body);
+  font-weight: 700;
+}
+
+.wave-hero .boat {
+  animation: rock 6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+@keyframes rock {
+  0%, 100% { rotate: 0deg; translate: 0 0; }
+  50% { rotate: 2deg; translate: 0 -4px; }
+}
+
 .wave-hero .foreground-waves {
   animation: bob 7s ease-in-out infinite;
   transform-origin: center bottom;

@@ -114,6 +114,105 @@ function cartouche() {
 }
 
 /** Die große Heldengrafik der Startseite. */
+
+// ─── Mama und Papa im Boot (Karikatur) ────────────────────────────────────
+// Die beiden reiten auf der Welle nach Japan – natürlich mit Selfie.
+// Das Segel ist das Buch, der Koffer ist schon gepackt.
+
+const TRAVELERS = {
+  skin: '#f1c39c',
+  skinShade: '#e0a57d',
+  cheek: '#e98a7a',
+  papaHair: '#dcd5c6',
+  mamaHair: '#7b4a2b',
+  headband: '#cf3f7c',
+};
+
+function parentsInBoat() {
+  const freckles = (points) => points.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.9" fill="#b9784f" opacity="0.7"/>`).join('');
+  return `
+  <g class="parents">
+    <path d="M 338 150 L 340 18" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>
+    <g class="book-sail">
+      <path d="M 346 30 C 368 34 390 30 410 22 C 406 52 408 84 416 114 C 394 122 370 124 346 120 Z" fill="${C.foam}" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M 408 40 C 406 64 408 90 413 110 M 404 34 C 402 60 404 88 410 112" fill="none" stroke="${C.ink}" stroke-width="0.9" opacity="0.5"/>
+      <path d="M 340 26 C 362 30 384 26 404 18 C 400 48 402 80 410 110 C 388 118 364 120 340 116 Z" fill="${C.shu}" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M 346 30 C 366 34 384 30 398 24" fill="none" stroke="${C.kinLight}" stroke-width="2"/>
+      <path d="M 346 110 C 366 113 386 111 402 105" fill="none" stroke="${C.kinLight}" stroke-width="2"/>
+      <text x="373" y="78" text-anchor="middle" class="art-kanji" font-size="27" fill="${C.foam}" transform="rotate(-4 373 70)">日本</text>
+      <text x="373" y="98" text-anchor="middle" class="art-label" font-weight="700" font-size="10" letter-spacing="2" fill="${C.kinLight}" transform="rotate(-4 373 94)">JAPAN</text>
+    </g>
+    <path d="M 340 18 C 352 12 362 22 376 15 L 377 33 C 364 40 352 30 341 36 Z" fill="${C.foam}" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="358" cy="25" r="5.2" fill="${C.shu}"/>
+    <g class="suitcase">
+      <rect x="40" y="104" width="46" height="40" rx="6" fill="${C.ai500}" stroke="${C.ink}" stroke-width="2.5"/>
+      <path d="M 54 104 L 54 96 Q 63 90 72 96 L 72 104" fill="none" stroke="${C.ink}" stroke-width="3"/>
+      <path d="M 50 104 L 50 144 M 76 104 L 76 144" stroke="${C.ai900}" stroke-width="2"/>
+      <circle cx="63" cy="122" r="8" fill="${C.foam}" stroke="${C.ink}" stroke-width="1.5"/>
+      <circle cx="63" cy="122" r="3.6" fill="${C.shu}"/>
+    </g>
+    <path d="M 104 156 C 104 124 122 106 150 104 C 176 106 192 122 196 156 Z" fill="${C.ink}"/>
+    <path d="M 116 124 L 84 70" stroke="${C.ink}" stroke-width="15" stroke-linecap="round"/>
+    <path d="M 86 74 L 78 60" stroke="${TRAVELERS.skin}" stroke-width="11" stroke-linecap="round"/>
+    <g transform="rotate(-24 72 46)">
+      <rect x="62" y="28" width="20" height="34" rx="4" fill="${C.ink}"/>
+      <circle cx="68" cy="34" r="2.6" fill="${C.ai300}" stroke="${C.foam}" stroke-width="0.8"/>
+      <circle cx="75" cy="34" r="1.4" fill="${C.kinLight}"/>
+    </g>
+    <circle cx="80" cy="60" r="7" fill="${TRAVELERS.skin}" stroke="${C.ink}" stroke-width="1.5"/>
+    <g class="flash" fill="${C.kinLight}" stroke="${C.kin}" stroke-width="1">
+      <path d="M 52 22 L 55 30 L 63 33 L 55 36 L 52 44 L 49 36 L 41 33 L 49 30 Z"/>
+    </g>
+    <path d="M 186 158 C 186 128 204 112 226 110 C 250 112 266 128 270 158 Z" fill="${C.shu}" stroke="${C.ink}" stroke-width="2"/>
+    <g fill="none" stroke="#8f2a21" stroke-width="1.6" stroke-linecap="round">
+      <path d="M 194 132 C 214 128 240 128 262 134"/>
+      <path d="M 190 146 C 214 142 242 142 266 148"/>
+    </g>
+    <path d="M 226 112 L 226 158" stroke="#8f2a21" stroke-width="1.6"/>
+    <path d="M 258 130 L 280 96" stroke="${C.shu}" stroke-width="13" stroke-linecap="round"/>
+    <g transform="rotate(14 284 88)">
+      <rect x="277" y="62" width="6.5" height="22" rx="3.2" fill="${TRAVELERS.skin}" stroke="${C.ink}" stroke-width="1.5" transform="rotate(-12 280 84)"/>
+      <rect x="286" y="62" width="6.5" height="22" rx="3.2" fill="${TRAVELERS.skin}" stroke="${C.ink}" stroke-width="1.5" transform="rotate(12 289 84)"/>
+      <ellipse cx="285" cy="90" rx="10" ry="9" fill="${TRAVELERS.skin}" stroke="${C.ink}" stroke-width="1.5"/>
+    </g>
+    <g transform="rotate(-10 224 84)">
+      <path d="M 198 76 C 194 50 212 38 232 40 C 252 42 262 52 272 56 C 280 58 288 56 296 52 C 290 60 284 64 276 66 C 286 68 294 70 302 68 C 294 78 280 80 268 80 C 270 96 266 112 256 120 L 204 118 C 196 106 197 90 198 76 Z" fill="${TRAVELERS.mamaHair}" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M 262 54 C 274 60 284 60 292 56 M 266 72 C 278 74 290 74 298 70" fill="none" stroke="${C.ink}" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+      <ellipse cx="226" cy="84" rx="23" ry="27" fill="${TRAVELERS.skin}" stroke="${C.ink}" stroke-width="2"/>
+      <circle cx="248" cy="92" r="1.8" fill="${C.foam}" stroke="${C.ink}" stroke-width="0.8"/>
+      <path d="M 203 78 C 204 58 222 50 246 60 C 236 60 226 66 220 74 C 214 70 208 72 203 78 Z" fill="${TRAVELERS.mamaHair}" stroke="${C.ink}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M 201 70 C 214 52 238 48 252 62 L 250 72 C 236 60 216 62 204 80 Z" fill="${TRAVELERS.headband}" stroke="${C.ink}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M 206 82 C 214 78 222 80 226 84 C 230 80 240 78 248 82 C 248 90 242 94 236 93 C 230 92 228 89 226 88 C 224 89 220 93 214 93 C 208 93 205 88 206 82 Z" fill="${C.ink}"/>
+      <path d="M 211 84 L 218 84 M 233 84 L 240 84" stroke="${C.ai300}" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M 213 99 Q 226 114 240 99 Q 226 104 213 99 Z" fill="${C.foam}" stroke="${C.ink}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M 225 98.5 L 225 102.5" stroke="${C.ink}" stroke-width="0.8" opacity="0.5"/>
+      <circle cx="210" cy="98" r="4.5" fill="${TRAVELERS.cheek}" opacity="0.45"/>
+      <circle cx="243" cy="98" r="4.5" fill="${TRAVELERS.cheek}" opacity="0.45"/>
+      ${freckles([[214, 95], [217, 97], [236, 95], [239, 97], [227, 93]])}
+    </g>
+    <g transform="rotate(6 152 74)">
+      <ellipse cx="127" cy="78" rx="5" ry="8" fill="${TRAVELERS.skinShade}" stroke="${C.ink}" stroke-width="1.6"/>
+      <ellipse cx="152" cy="76" rx="26" ry="30" fill="${TRAVELERS.skin}" stroke="${C.ink}" stroke-width="2"/>
+      <path d="M 128 82 C 130 98 140 106 152 106 C 164 106 174 98 176 82 C 170 92 162 94 152 93 C 142 94 134 92 128 82 Z" fill="${TRAVELERS.papaHair}" opacity="0.85"/>
+      <path d="M 128 64 C 126 52 130 44 136 42 L 134 34 L 144 39 L 146 28 L 154 37 L 160 27 L 164 38 L 174 32 L 172 44 L 184 43 L 176 52 C 178 56 178 60 176 64 C 168 54 150 50 128 64 Z" fill="${TRAVELERS.papaHair}" stroke="${C.ink}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M 128 70 L 176 70" stroke="${C.ink}" stroke-width="1.4"/>
+      <rect x="133" y="67" width="17" height="11" rx="3.5" fill="${C.ink}"/>
+      <rect x="155" y="67" width="17" height="11" rx="3.5" fill="${C.ink}"/>
+      <path d="M 136 70 L 141 70 M 158 70 L 163 70" stroke="${C.ai300}" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M 153 79 C 156 84 156 87 151 88" fill="none" stroke="${C.ink}" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M 138 92 Q 152 105 167 91 Q 152 97 138 92 Z" fill="${C.foam}" stroke="${C.ink}" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="136" cy="86" r="4.5" fill="${TRAVELERS.cheek}" opacity="0.5"/>
+      <circle cx="169" cy="86" r="4.5" fill="${TRAVELERS.cheek}" opacity="0.5"/>
+      ${freckles([[140, 82], [143, 84], [162, 82], [165, 84], [150, 60], [157, 62]])}
+    </g>
+    <path d="M 14 138 C 120 158 262 160 346 142 C 368 136 382 122 392 102 C 396 112 394 124 388 132 C 372 160 340 176 300 182 C 220 192 108 188 42 172 C 26 166 16 154 14 138 Z" fill="${C.foam}" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M 16 146 C 120 166 262 168 350 150 C 368 146 380 134 390 118" fill="none" stroke="${C.shu}" stroke-width="5"/>
+    <g fill="none" stroke="${C.ink}" stroke-width="1.4" opacity="0.45">
+      <path d="M 40 164 C 120 178 250 180 330 166"/>
+    </g>
+  </g>`;
+}
+
 export function waveHero() {
   const foregroundWaves = Array.from({ length: 9 }, (_, i) => {
     const x = -60 + i * 130;
@@ -126,7 +225,7 @@ export function waveHero() {
 
   return raw(`
   <svg class="wave-hero" viewBox="0 0 1000 560" role="img" aria-labelledby="wave-title" preserveAspectRatio="xMidYMid meet">
-    <title id="wave-title">Eine riesige Welle im Stil japanischer Holzschnitte, dahinter der Berg Fuji und eine rote Sonne</title>
+    <title id="wave-title">Eine riesige Welle im Stil japanischer Holzschnitte, dahinter der Berg Fuji und eine rote Sonne. Vorne reiten Mama und Papa im Boot nach Japan – mit Koffer, dem Buch als Segel und einem Selfie.</title>
     <defs>
       <linearGradient id="sky-band" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="${C.ai700}" stop-opacity="0.9"/>
@@ -207,11 +306,8 @@ export function waveHero() {
       ${spray('spray', 46, { x: 430, y: 70, w: 230, h: 250 })}
     </g>
 
-    <g class="boat" transform="rotate(-5 620 480)">
-      <path d="M 486 470 C 560 488 680 490 770 466 L 764 480 C 680 506 560 504 492 486 Z" fill="${C.foam}" stroke="${C.ink}" stroke-width="2"/>
-      <g fill="${C.ink}">
-        ${[530, 566, 602, 638, 674, 710].map((x, i) => `<ellipse cx="${x}" cy="${471 + Math.sin(i * 1.3) * 1.5}" rx="6.5" ry="5.5"/>`).join('')}
-      </g>
+    <g class="boat">
+      <g transform="translate(398 288) rotate(-4 215 150) scale(1.08)">${parentsInBoat()}</g>
     </g>
 
     <g class="foreground-waves">
