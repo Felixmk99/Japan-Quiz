@@ -2638,6 +2638,24 @@ fieldset:disabled .option:not(.is-correct, .is-wrong, .is-missed) {
   color: var(--ink-soft);
 }
 
+.site-footer__tools {
+  margin-top: 0.6rem;
+  font-size: 0.78rem;
+}
+
+.site-footer .site-footer__tools a {
+  color: var(--ai-300);
+  text-decoration: none;
+  opacity: 0.75;
+}
+
+.site-footer .site-footer__tools a:hover,
+.site-footer .site-footer__tools a:focus-visible {
+  color: var(--kin-light);
+  text-decoration: underline;
+  opacity: 1;
+}
+
 .site-footer__farewell {
   color: var(--washi-light);
   font-size: 0.95rem;

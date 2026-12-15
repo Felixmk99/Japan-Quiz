@@ -74,8 +74,12 @@ test('Testmodus: eigene Spielstände und Lösungen auf Knopfdruck', async ({ pag
   await startQuiz(page, mama);
   await answer(page, quiz.questions[0], true);
 
-  await startQuiz(page, papa, './?test');
+  // Der Testmodus versteckt sich als kleiner Link ganz unten.
+  await page.goto('./');
+  await page.getByTestId('footer-test').click();
   await expect(page.getByTestId('test-banner')).toBeVisible();
+  await expect(page.getByTestId('footer-test')).toHaveCount(0);
+  await startQuiz(page, papa, './?test');
   await expect(page.getByTestId('solution')).toHaveCount(0);
   await page.getByTestId('toggle-solutions').click();
   await expect(page.getByTestId('solution')).toContainText(describeCorrectAnswer(quiz.questions[0]));

@@ -74,8 +74,8 @@ Alle Inhalte stehen in **[`src/content/quiz.js`](src/content/quiz.js)** – Eins
 (Spielernamen, Wappen, Widmung, Punkte) und die Fragen. Dort sind zehn Beispielfragen drin,
 die alle Fragetypen zeigen; sie werden durch die Fragen zum Buch ersetzt.
 
-**Countdown:** `departureDate: '2027-04-01'` ist der Abflug (gern auch mit Uhrzeit:
-`'2027-04-01T10:30'`), `giftDate` die Bescherung, ab der die Lesezeit läuft, `book.pages`
+**Countdown:** `departureDate: '2027-05-12'` ist der Abflug (gern auch mit Uhrzeit:
+`'2027-05-12T10:30'`), `giftDate` die Bescherung, ab der die Lesezeit läuft, `book.pages`
 die Seitenzahl für „X Seiten am Tag“.
 
 Häppchen, Orakel, Reisesätze, Sprichwörter und die Sprüche des Namahage stehen in
@@ -123,8 +123,8 @@ npm start          # → http://localhost:4173
 
 ### Testmodus
 
-Zum Ausprobieren einfach **`?test`** an die Adresse hängen, z. B.
-`https://<benutzername>.github.io/<repository>/?test`. Dann
+Zum Ausprobieren ganz unten auf der Seite auf den kleinen Link **„試 Testmodus“** tippen
+(oder **`?test`** an die Adresse hängen, z. B. `https://<benutzername>.github.io/<repository>/?test`). Dann
 
 - gibt es eigene Probe-Spielstände – die echten von Mama und Papa bleiben unberührt,
 - lassen sich über den gelben Balken oben die **Lösungen einblenden**,

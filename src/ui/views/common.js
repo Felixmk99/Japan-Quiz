@@ -85,6 +85,10 @@ export function layout(content, ctx) {
         <p class="site-footer__farewell"><span lang="ja">${FAREWELL.ja}</span> ${FAREWELL.romaji} – ${FAREWELL.de}</p>
         ${quiz.dedication ? html`<p class="site-footer__dedication">${quiz.dedication}</p>` : ''}
         <p>Ein Quiz zum Buch <cite>„${quiz.book.title}“</cite> von ${quiz.book.author}.</p>
+        ${ctx.testMode ? '' : html`
+          <p class="site-footer__tools">
+            <a href="${ctx.urls?.test ?? '?test#/'}" data-testid="footer-test"><span lang="ja" aria-hidden="true">試</span> Testmodus</a>
+          </p>`}
       </div>
     </footer>`;
 }
