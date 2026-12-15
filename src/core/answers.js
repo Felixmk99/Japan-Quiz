@@ -15,13 +15,28 @@ export function normalizeText(value) {
     .trim();
 }
 
+// Zahlwörter hinter der Zahl: "14 Millionen" ist 14.000.000.
+const MULTIPLIERS = [
+  { pattern: /^(?:tsd|tausend)$/, factor: 1e3 },
+  { pattern: /^(?:mio|mill|millionen?)$/, factor: 1e6 },
+  { pattern: /^(?:mrd|milliarden?)$/, factor: 1e9 },
+];
+
+/** Das Zahlwort am Anfang eines Textes ("Mio. Einwohner" → 1e6) oder null. */
+function multiplierOf(text) {
+  const word = normalizeText(text).split(' ')[0];
+  return MULTIPLIERS.find(({ pattern }) => pattern.test(word)) ?? null;
+}
+
 /**
  * Liest eine Zahl so, wie man sie in Deutschland eintippt:
- * "3776", "3.776", "3 776", "1,5" und auch "1.5" funktionieren –
- * genauso "ca. 3.700 m" oder "47 Präfekturen".
+ * "3776", "3.776", "3 776", "1,5" und auch "1.5" funktionieren,
+ * genauso "ca. 3.700 m", "47 Präfekturen" oder "14 Millionen".
+ * unit: die Einheit der Frage. Ist sie selbst ein Zahlwort (z. B. "Mio."),
+ * zählt die Antwort schon in dieser Einheit und "14 Mio." bleibt 14.
  * Gibt NaN zurück, wenn die Eingabe keine Zahl ist.
  */
-export function parseNumber(input) {
+export function parseNumber(input, unit = null) {
   if (typeof input === 'number') return input;
   const text = String(input ?? '')
     .trim()
@@ -42,7 +57,11 @@ export function parseNumber(input) {
   } else if (hasDot && /^-?\d{1,3}(\.\d{3})+$/.test(number)) {
     number = number.replace(/\./g, '');
   }
-  return /^-?\d+(\.\d+)?$/.test(number) ? Number(number) : NaN;
+  if (!/^-?\d+(\.\d+)?$/.test(number)) return NaN;
+  const multiplier = multiplierOf(rest);
+  if (!multiplier || (unit && multiplierOf(unit) === multiplier)) return Number(number);
+  // toPrecision gegen Rundungsreste wie 1.4 × 1e6 = 1399999.9999999998
+  return Number((Number(number) * multiplier.factor).toPrecision(12));
 }
 
 /** Positionen der richtigen Antwortmöglichkeiten (bei Auswahlfragen). */
@@ -63,7 +82,7 @@ export function isResponseComplete(question, response) {
     case 'multiple':
       return Array.isArray(response) && response.length > 0;
     case 'number':
-      return Number.isFinite(parseNumber(response));
+      return Number.isFinite(parseNumber(response, question.unit));
     case 'text':
       return normalizeText(response) !== '';
     default:
@@ -115,7 +134,7 @@ export function evaluate(question, response) {
       return { credit: correct ? 1 : Math.max(0, hits - misses) / expected.size, correct, typo: false };
     }
     case 'number': {
-      const value = parseNumber(response);
+      const value = parseNumber(response, question.unit);
       const correct = Number.isFinite(value) && Math.abs(value - question.answer) <= (question.tolerance ?? 0) + 1e-9;
       return correct ? { credit: 1, correct, typo: false } : NO_CREDIT;
     }
@@ -140,7 +159,7 @@ export function isCorrect(question, response) {
 
 /** Bei Zahlenfragen: Ist der Tipp zu hoch oder zu niedrig? */
 export function numberDirection(question, response) {
-  const value = parseNumber(response);
+  const value = parseNumber(response, question.unit);
   if (!Number.isFinite(value) || isCorrect(question, value)) return null;
   return value > question.answer ? 'high' : 'low';
 }
@@ -185,7 +204,7 @@ export function describeResponse(question, response) {
         ? joinGerman([...response].sort((a, b) => a - b).map((index) => question.options[index]))
         : '–';
     case 'number': {
-      const value = parseNumber(response);
+      const value = parseNumber(response, question.unit);
       return Number.isFinite(value) ? `${formatNumber(value)}${question.unit ? ` ${question.unit}` : ''}` : '–';
     }
     case 'text':

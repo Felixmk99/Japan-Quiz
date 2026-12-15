@@ -27,7 +27,9 @@
 //           typos: false schaltet die Tippfehler-Toleranz für diese Frage ab.
 //
 // Zahlen dürfen wie gewohnt eingetippt werden: "3776", "3.776",
-// "ca. 3.700 m" – alles wird verstanden.
+// "ca. 3.700 m" oder "14 Millionen", alles wird verstanden.
+// Große Zahlen also einfach ausschreiben (answer: 14000000). Oder in der
+// Einheit fragen: unit: 'Mio.' mit answer: 14, dann zählt "14" als richtig.
 //
 // OPTIONALE FELDER (für alle Typen)
 // ─────────────────────────────────

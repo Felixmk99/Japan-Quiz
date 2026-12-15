@@ -29,9 +29,35 @@ describe('parseNumber', () => {
     ['ca. 3.700 m', 3700],
     ['~ 3 776 m', 3776],
     ['47 Präfekturen', 47],
-    ['etwa 1,5 Mio.', 1.5],
+    ['etwa 1,5 Mio.', 1_500_000],
+    ['14 Millionen', 14_000_000],
+    ['1,4 Mio Einwohner', 1_400_000],
+    ['eine Million', NaN],
+    ['2 Mrd.', 2_000_000_000],
+    ['12 Tausend', 12_000],
+    ['3,5 Tsd. Yen', 3_500],
+    ['1868 n. Chr.', 1868],
   ])('liest %s als %s', (input, expected) => {
     expect(parseNumber(input)).toBe(expected);
+  });
+
+  it('rechnet nicht um, wenn die Frage schon in Millionen fragt', () => {
+    expect(parseNumber('14 Mio.', 'Mio.')).toBe(14);
+    expect(parseNumber('14 Millionen', 'Mio. Einwohner')).toBe(14);
+    expect(parseNumber('14', 'Mio.')).toBe(14);
+    expect(parseNumber('2 Mrd.', 'Mio.')).toBe(2_000_000_000);
+    expect(parseNumber('14 Millionen', 'Einwohner')).toBe(14_000_000);
+  });
+
+  it('wertet Zahlwörter bei Zahlenfragen richtig', () => {
+    const tokyo = { id: 'tokio', type: 'number', question: 'Einwohner?', answer: 14_000_000, tolerance: 1_000_000 };
+    expect(isCorrect(tokyo, 'ca. 14 Millionen')).toBe(true);
+    expect(isCorrect(tokyo, '14')).toBe(false);
+    expect(numberDirection(tokyo, '20 Mio.')).toBe('high');
+    expect(describeResponse(tokyo, '14 Mio')).toBe('14.000.000');
+    const inMillions = { ...tokyo, answer: 14, tolerance: 1, unit: 'Mio.' };
+    expect(isCorrect(inMillions, '14 Millionen')).toBe(true);
+    expect(describeResponse(inMillions, '14 Mio.')).toBe('14 Mio.');
   });
 
   it.each(['', 'abc', 'zwölf', '3 oder 4', '1,2,3', '1e3'])('lehnt "%s" ab', (input) => {

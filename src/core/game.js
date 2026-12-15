@@ -87,7 +87,7 @@ export function submitAnswer(progress, quiz, response) {
   if (!question || !turn || turn.answered || !isResponseComplete(question, response)) {
     return { progress, outcome: null };
   }
-  const stored = question.type === 'number' ? parseNumber(response)
+  const stored = question.type === 'number' ? parseNumber(response, question.unit)
     : question.type === 'text' ? String(response).trim()
       : question.type === 'multiple' ? [...response].sort((a, b) => a - b)
         : response;
