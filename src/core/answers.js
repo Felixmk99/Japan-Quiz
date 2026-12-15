@@ -145,8 +145,10 @@ export function numberDirection(question, response) {
   return value > question.answer ? 'high' : 'low';
 }
 
+/** Zahl auf Deutsch. Vierstellige Zahlen ohne Punkt, damit Jahreszahlen wie 1868 richtig aussehen. */
 export function formatNumber(value) {
-  return Number(value).toLocaleString('de-DE', { maximumFractionDigits: 4 });
+  const number = Number(value);
+  return number.toLocaleString('de-DE', { maximumFractionDigits: 4, useGrouping: Math.abs(number) >= 10000 });
 }
 
 /** Zählt Elemente auf: "A", "A und B", "A, B und C". */

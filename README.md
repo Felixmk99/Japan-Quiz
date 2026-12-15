@@ -25,7 +25,8 @@ z. B. auf GitHub Pages.
 - **Drei Joker, jeder einmal pro Quiz:**
   - **Katana** (50 : 50) – streicht die Hälfte der falschen Antworten.
   - **Omikuji** (Orakel) – zeigt einen Tipp (eigener `hint` oder automatisch erzeugt).
-  - **Daruma** (zweite Chance) – nach einer falschen Antwort darf man nochmal.
+  - **Daruma** (zweite Chance) – nach einer falschen Antwort darf man nochmal; es zählt der
+    bessere der beiden Versuche.
 - **Pausieren jederzeit:** Der Fortschritt wird im Browser gespeichert.
 - **Titel nach Punkten:** vom „Tourist mit Selfie-Stick“ bis zum „Großmeister“ – jeweils mit
   kleiner Geschichte dazu (Shogune, die 47 Ronin, …).
@@ -46,6 +47,9 @@ z. B. auf GitHub Pages.
   ankreuzt, bekommt also kaum etwas.
 - **Text:** ab 5 Buchstaben ist 1 Tippfehler erlaubt, ab 9 Buchstaben 2 („Shinkasen“ zählt).
   Mit `typos: false` an der Frage lässt sich das abschalten.
+- **Zahlen:** „ca. 3.700 m“ oder „1,5“ werden verstanden. Kann die Eingabe nicht als Zahl gelesen
+  werden („zwölf“, „3 oder 4“), erklärt ein Hinweis, warum der Knopf noch nicht geht.
+  Vierstellige Zahlen werden ohne Punkt angezeigt, damit Jahreszahlen wie 1868 richtig aussehen.
 - Die Bewertung wird beim Antworten gespeichert. Korrigiert man später eine Lösung, ändern sich
   fertige Ergebnisse nicht mehr.
 
@@ -60,6 +64,9 @@ Das ist auch die **Sicherung**: Browser (vor allem Safari) räumen Daten von Sei
 nicht besucht wurden, manchmal auf. Öffnet man dann den eigenen Link aus dem Chat, ist das
 Ergebnis wieder da. Eine echte Live-Verbindung zwischen den Geräten bräuchte einen Server mit
 Datenbank – das ist hier bewusst nicht nötig.
+
+Spielen beide nacheinander auf **einem** Gerät, ist auch das kein Problem – selbst wenn die Seite
+in zwei Tabs offen ist: Jeder Tab übernimmt den neuesten Spielstand, sobald man zu ihm zurückkehrt.
 
 ## Fragen eintragen
 

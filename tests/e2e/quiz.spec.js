@@ -108,6 +108,46 @@ test('kompletter Durchlauf: Mama alles richtig, Papa alles falsch – Mama gewin
   await expect(page.getByTestId('review').locator('.review__item')).toHaveCount(quiz.questions.length);
 });
 
+test('zwei offene Tabs auf einem Gerät überschreiben sich nicht gegenseitig', async ({ page, context }) => {
+  // Passiert schnell, wenn man den Link aus WhatsApp zweimal öffnet.
+  const other = await context.newPage();
+  await other.goto('./');
+  await expect(other.getByTestId(`player-${mama.id}`)).toContainText('Quiz starten');
+
+  await playQuiz(page, mama, () => true);
+
+  // Zurück im anderen Tab, ohne Neuladen: Er kennt Mamas Ergebnis, und Papas Spiel löscht es nicht.
+  await other.bringToFront();
+  await expect(other.getByTestId(`player-${mama.id}`)).toContainText(`Fertig · ${maxScore(quiz)} Punkte`);
+  await other.getByTestId(`player-${papa.id}`).click();
+  await other.getByTestId('pledge').check();
+  await other.getByTestId('start').click();
+  await answer(other, quiz.questions[0], false);
+
+  await page.goto('./');
+  await page.reload();
+  await expect(page.getByTestId(`player-${mama.id}`)).toContainText(`Fertig · ${maxScore(quiz)} Punkte`);
+  await expect(page.getByTestId(`player-${papa.id}`)).toContainText('Weiterspielen');
+});
+
+test('bei Zahlenfragen erklärt ein Hinweis, warum der Knopf nicht geht', async ({ page }) => {
+  const index = quiz.questions.findIndex((question) => question.type === 'number');
+  test.skip(index < 0, 'Keine Zahlenfrage im Katalog');
+  await startQuiz(page, mama);
+  for (const question of quiz.questions.slice(0, index)) {
+    await answer(page, question, true);
+    await page.getByTestId('next').click();
+  }
+  const help = page.getByTestId('number-help');
+  await expect(help).toBeHidden();
+  await page.locator('#answer-input').fill('zwölf');
+  await expect(help).toBeVisible();
+  await expect(page.getByTestId('submit')).toBeDisabled();
+  await page.locator('#answer-input').fill('ca. 12');
+  await expect(help).toBeHidden();
+  await expect(page.getByTestId('submit')).toBeEnabled();
+});
+
 test('Punkte und Fortschritt bleiben nach dem Neuladen erhalten', async ({ page }) => {
   await startQuiz(page, mama);
   await answer(page, quiz.questions[0], true);

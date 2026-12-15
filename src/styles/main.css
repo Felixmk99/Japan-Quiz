@@ -1620,6 +1620,17 @@ fieldset:disabled .option:not(.is-correct, .is-wrong, .is-missed) {
   font-weight: 700;
 }
 
+.answer-input__help {
+  margin-top: 0.6rem;
+  color: var(--shu);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.answer-input__help[hidden] {
+  display: none;
+}
+
 .answer-input.is-correct {
   border-color: var(--matcha-dark);
   background: var(--matcha-light);

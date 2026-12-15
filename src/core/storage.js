@@ -28,6 +28,15 @@ function usableStorage(storage) {
 export function createStore(storage = globalThis.localStorage, key = STORAGE_KEY) {
   const target = storage ? usableStorage(storage) : memoryStorage();
   return {
+    key,
+    /** Der gespeicherte Text (oder null) – um Änderungen aus anderen Tabs zu erkennen. */
+    read() {
+      try {
+        return target.getItem(key);
+      } catch {
+        return null;
+      }
+    },
     load(quiz) {
       try {
         const text = target.getItem(key);

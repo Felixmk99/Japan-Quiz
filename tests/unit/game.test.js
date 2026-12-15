@@ -157,6 +157,8 @@ describe('Joker', () => {
     expect(hintFor(quiz.questions[0])).toMatch(/^„(Pagode|Tatami|Shoji)“ ist es jedenfalls nicht\.$/);
     expect(hintFor(quiz.questions[1])).toBe('Genau 2 Antworten sind richtig.');
     expect(hintFor(quiz.questions[3])).toBe('Die Antwort beginnt mit „S“ und hat 10 Buchstaben.');
+    expect(hintFor({ ...quiz.questions[3], answer: 'Mount Fuji' }))
+      .toBe('Die Antwort beginnt mit „M“ und hat 9 Buchstaben in 2 Wörtern.');
     expect(hintFor(quiz.questions[2])).toMatch(/^Die Antwort liegt zwischen [\d.]+ und [\d.]+ m\.$/);
   });
 
@@ -181,6 +183,15 @@ describe('Joker', () => {
     const first = submitAnswer(progress, quiz, [0]);
     expect(first.outcome).toBe('retry');
     expect(submitAnswer(first.progress, quiz, [0, 1]).outcome).toBe('correct');
+  });
+
+  it('beim Daruma zählt der bessere Versuch – der zweite kann nichts verschlechtern', () => {
+    let progress = answer(startQuiz(newProgress(), quiz, T0), 0).progress;
+    progress = useJoker(progress, quiz, 'mama', 'daruma');
+    const first = submitAnswer(progress, quiz, [0]); // halb richtig
+    const second = submitAnswer(first.progress, quiz, [2, 3]); // ganz falsch
+    expect(second.outcome).toBe('partial');
+    expect(second.progress.answers['q-multi']).toMatchObject({ response: [0], credit: 0.5, tries: 2 });
   });
 
   it('der Zahlenbereich enthält immer die Antwort', () => {

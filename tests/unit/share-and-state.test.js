@@ -121,7 +121,10 @@ describe('Spielstand', () => {
     expect(store.save(state)).toBe(true);
     expect(JSON.parse(storage.data[STORAGE_KEY]).players.mama.status).toBe('done');
     expect(createStore(storage).load(quiz)).toEqual(sanitizeState(state, quiz));
+    expect(store.key).toBe(STORAGE_KEY);
+    expect(store.read()).toBe(storage.data[STORAGE_KEY]);
     store.clear();
+    expect(store.read()).toBeNull();
     expect(store.load(quiz)).toEqual(createState(quiz));
   });
 

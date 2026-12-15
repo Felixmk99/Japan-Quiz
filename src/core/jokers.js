@@ -71,7 +71,9 @@ export function hintFor(question, seed = question.id, eliminated = []) {
     case 'text': {
       const word = acceptedTexts(question)[0].trim();
       const letters = word.match(/\p{L}|\p{N}/gu)?.length ?? word.length;
-      return `Die Antwort beginnt mit „${word[0].toUpperCase()}“ und hat ${letters} Buchstaben.`;
+      const words = word.split(/[\s-]+/).filter(Boolean).length;
+      const split = words > 1 ? ` in ${words} Wörtern` : '';
+      return `Die Antwort beginnt mit „${word[0].toUpperCase()}“ und hat ${letters} Buchstaben${split}.`;
     }
     case 'multiple': {
       const count = correctIndices(question).length;

@@ -1,7 +1,7 @@
 // Verbindet Spiellogik und Oberfläche: Routing über den URL-Hash (#/…),
 // Klicks und Eingaben, Speichern des Spielstands.
 import { FACTS, FORTUNES, PHRASES } from './content/culture.js';
-import { isResponseComplete } from './core/answers.js';
+import { isResponseComplete, normalizeText } from './core/answers.js';
 import { countdown } from './core/countdown.js';
 import {
   currentQuestion, finalSummary, nextQuestion, startQuiz, submitAnswer, useJoker,
@@ -31,6 +31,7 @@ const DAY = 86400000;
  */
 export function createApp({ root, quiz, store, win = window, testMode = false, now = () => new Date() }) {
   let state = store.load(quiz);
+  let savedText = store.read();
   let ui = freshUi();
   let toastTimer = null;
   let lastRouteKey = null;
@@ -68,6 +69,20 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
   function commit(next) {
     state = next;
     store.save(state);
+    savedText = store.read();
+  }
+
+  /**
+   * Hat ein anderer Tab auf diesem Gerät inzwischen gespeichert (z. B. weil der Link
+   * zweimal geöffnet wurde), übernehmen wir dessen Stand – sonst würde dieser Tab
+   * beim nächsten Speichern ein fertiges Ergebnis mit einem alten Stand überschreiben.
+   */
+  function reloadIfChanged() {
+    const text = store.read();
+    if (text === savedText) return;
+    savedText = text;
+    state = store.load(quiz);
+    render();
   }
 
   function parseRoute() {
@@ -178,6 +193,9 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     ui.canSubmit = Boolean(question && isResponseComplete(question, response(question)));
     const button = root.querySelector('[data-testid="submit"]');
     if (button) button.disabled = !ui.canSubmit;
+    // Bei Zahlenfragen erklären, warum der Knopf nicht geht (z. B. bei „zwölf“ oder „3 oder 4“).
+    const help = root.querySelector('[data-testid="number-help"]');
+    if (help) help.hidden = ui.canSubmit || normalizeText(ui.text) === '';
   }
 
   function readSelection() {
@@ -429,6 +447,13 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
   });
 
   win.addEventListener('hashchange', render);
+  win.addEventListener('storage', (event) => {
+    if (event.key === null || event.key === store.key) reloadIfChanged();
+  });
+  win.addEventListener('pageshow', reloadIfChanged);
+  win.document.addEventListener('visibilitychange', () => {
+    if (win.document.visibilityState === 'visible') reloadIfChanged();
+  });
   const timer = win.setInterval(tick, 1000);
   render();
 

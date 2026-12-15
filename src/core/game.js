@@ -102,8 +102,14 @@ export function submitAnswer(progress, quiz, response) {
     return { progress: { ...progress, turn: { ...turn, retry, eliminated } }, outcome: 'retry' };
   }
 
+  // Beim Daruma zählt der bessere der beiden Versuche – der zweite Versuch kann also nichts kaputt machen.
+  let best = { response: stored, credit, correct, typo };
+  if (turn.retry) {
+    const first = evaluate(question, turn.retry.response);
+    if (first.credit > best.credit) best = { response: turn.retry.response, ...first };
+  }
   const jokers = Object.keys(progress.jokers).filter((id) => progress.jokers[id] === question.id);
-  const answer = { response: stored, correct, credit, typo, jokers, tries: turn.retry ? 2 : 1 };
+  const answer = { ...best, jokers, tries: turn.retry ? 2 : 1 };
   return {
     progress: { ...progress, answers: { ...progress.answers, [question.id]: answer }, turn: { ...turn, answered: true } },
     outcome: markFor(answer),

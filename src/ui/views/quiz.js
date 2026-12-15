@@ -73,7 +73,8 @@ function answerInput(ctx, question, answer) {
         spellcheck="false" ${raw(isNumber ? 'inputmode="decimal"' : '')} placeholder="${isNumber ? 'Zahl eingeben' : 'Antwort eingeben'}"
         ${raw(answer ? 'disabled' : '')}>
       ${question.unit ? html`<span class="answer-input__unit">${question.unit}</span>` : ''}
-    </div>`;
+    </div>
+    ${isNumber && !answer ? html`<p class="answer-input__help" data-testid="number-help" hidden>Bitte nur eine Zahl eintippen, zum Beispiel 1500 oder 3,5.</p>` : ''}`;
 }
 
 function hintBox(turn) {
@@ -95,7 +96,7 @@ function darumaBox(question, turn, answer) {
       <aside class="notice notice--retry" role="alert" data-testid="retry">
         ${jokerIcon('daruma')}
         <p><strong>Nanakorobi yaoki!</strong> Siebenmal hinfallen, achtmal aufstehen: ${what}${direction}
-        Daruma schenkt dir einen zweiten Versuch.</p>
+        Daruma schenkt dir einen zweiten Versuch.${question.type === 'multiple' ? ' Keine Sorge: Es zählt der bessere deiner beiden Versuche.' : ''}</p>
       </aside>`;
   }
   if (turn.darumaArmed) {

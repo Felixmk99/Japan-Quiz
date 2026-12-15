@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  describeCorrectAnswer, describeResponse, editDistance, evaluate, isCorrect, isResponseComplete, joinGerman,
+  describeCorrectAnswer, describeResponse, editDistance, evaluate, formatNumber, isCorrect, isResponseComplete, joinGerman,
   normalizeText, numberDirection, parseNumber, typoAllowance,
 } from '../../src/core/answers.js';
 import { makeQuiz } from './fixtures.js';
@@ -118,15 +118,22 @@ describe('Texte für die Anzeige', () => {
   it('beschreibt die richtige Antwort', () => {
     expect(describeCorrectAnswer(single)).toBe('Torii');
     expect(describeCorrectAnswer(multi)).toBe('Kyoto und Nara');
-    expect(describeCorrectAnswer(number)).toBe('3.776 m (± 50 m zählt als richtig)');
+    expect(describeCorrectAnswer(number)).toBe('3776 m (± 50 m zählt als richtig)');
     expect(describeCorrectAnswer(text)).toBe('Shinkansen');
   });
 
   it('beschreibt die gegebene Antwort', () => {
     expect(describeResponse(single, 1)).toBe('Pagode');
     expect(describeResponse(multi, [1, 0])).toBe('Kyoto und Nara');
-    expect(describeResponse(number, 4000)).toBe('4.000 m');
+    expect(describeResponse(number, 4000)).toBe('4000 m');
     expect(describeResponse(text, '')).toBe('–');
+  });
+
+  it('schreibt Jahreszahlen ohne Punkt, große Zahlen mit', () => {
+    expect(formatNumber(1868)).toBe('1868');
+    expect(formatNumber(14125)).toBe('14.125');
+    expect(formatNumber(1.5)).toBe('1,5');
+    expect(formatNumber(-660)).toBe('-660');
   });
 
   it('zählt auf Deutsch auf', () => {
