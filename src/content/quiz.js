@@ -68,7 +68,7 @@ export default {
   // Automatische Siegerehrung, wenn Mama und Papa auf verschiedenen Handys spielen:
   // Adresse der Firebase Realtime Database (Einrichtung siehe README).
   // null = aus – dann schickt man sich die Ergebnisse per Link.
-  onlineDuel: null,
+  onlineDuel: 'https://japan-quiz-81c57-default-rtdb.europe-west1.firebasedatabase.app',
 
   pointsPerQuestion: 10,
   shuffleOptions: true,
