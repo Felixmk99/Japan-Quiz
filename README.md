@@ -149,12 +149,14 @@ Häppchen, Orakel, Reisesätze, Sprichwörter und die Sprüche des Namahage steh
   tolerance: 50,             // nur bei number: ± 50 zählt als richtig
   unit: 'm',                 // nur bei number
   hint: 'Knapp unter 4.000 Metern.',       // optional, für den Omikuji-Joker
-  explanation: 'Siehe Seite 42 im Buch …', // optional, wird nach dem Antworten gezeigt
+  explanation: 'Der Fuji ist ein Vulkan …', // optional, wird nach dem Antworten gezeigt
+  page: 42,                  // optional, Seite im Buch („Nachzulesen im Buch auf Seite 42“)
 }
 ```
 
 Bei `single` ist `answer` der Text der richtigen Antwort, bei `multiple` eine Liste
-(`['Kyoto', 'Nara']`), bei `text` ein Wort oder eine Liste erlaubter Schreibweisen.
+(`['Kyoto', 'Nara']`, mindestens zwei richtige und eine falsche), bei `text` ein Wort oder eine
+Liste erlaubter Schreibweisen.
 Alle Felder sind oben in der Datei ausführlich erklärt.
 
 **Tippfehler fallen sofort auf:** Stimmt etwas nicht (z. B. die richtige Antwort fehlt in den
@@ -168,10 +170,14 @@ Tests auf GitHub schlagen fehl.
 > Ergebnis zu den Beispielfragen hängen. Texte, Tipps und Erklärungen dürfen jederzeit
 > korrigiert werden.
 
-Werden in den Fragen japanische Schriftzeichen verwendet, zeigt der Browser sie mit der
-Systemschrift an. Wer sie in der Quiz-Schrift haben möchte, führt
-`python3 scripts/subset-fonts.py <Ordner mit den Original-Schriften>` aus (Anleitung im Skript).
-Das Skript liest auch die Weihnachtskarte mit.
+Werden in den Fragen neue japanische Schriftzeichen verwendet, zeigt der Browser sie mit der
+Systemschrift an, und ein Test meldet die fehlenden Zeichen. Dann einmal
+`python3 scripts/subset-fonts.py` ausführen (Anleitung im Skript). Es lädt die
+Original-Schriften beim ersten Mal selbst und liest auch die Weihnachtskarte mit.
+
+**Fragen aus Fotos vom Buch:** Wie Claude aus Fotos der Buchseiten Fragen macht (Ablauf,
+Mischung der Fragetypen, gute falsche Antworten, Erklärungen mit Kultur-Häppchen), steht in
+[`CLAUDE.md`](CLAUDE.md).
 
 ## Weihnachtskarte
 
