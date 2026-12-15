@@ -249,6 +249,33 @@ test('Ergebnis per Link teilen und auf einem anderen Gerät übernehmen', async 
   await otherDevice.close();
 });
 
+test('zwei Handys: Wer den Link des anderen öffnet, bekommt die Siegerehrung', async ({ page, browser }) => {
+  // Handy 1: Mama spielt (alles richtig) und weiß noch nichts von Papa.
+  await playQuiz(page, mama, () => true);
+  await expect(page.getByTestId('result-next')).toContainText(`Jetzt fehlt nur noch ${papa.name}`);
+  const mamaLink = await page.getByTestId('share-url').inputValue();
+
+  // Handy 2: Papa spielt zur selben Zeit (alles falsch).
+  const phone2 = await browser.newContext({ baseURL: page.url().split('#')[0] });
+  const papaPhone = await phone2.newPage();
+  await playQuiz(papaPhone, papa, () => false);
+  await expect(papaPhone.getByTestId('result-next')).toContainText(`Jetzt fehlt nur noch ${mama.name}`);
+
+  // Papa öffnet Mamas Link → Siegerehrung auf Handy 2 und Bitte, das eigene Ergebnis zurückzuschicken.
+  await papaPhone.goto(mamaLink);
+  await expect(papaPhone.locator('.toast')).toContainText('Zeit für die Siegerehrung');
+  await expect(papaPhone.getByTestId('winner')).toHaveText(`${mama.name} gewinnt das Duell!`);
+  await expect(papaPhone.getByTestId('prize-runner-up')).toContainText(`Trostpreis für ${papa.name}`);
+  await expect(papaPhone.getByTestId('share-intro')).toContainText(`${mama.name} hat das Ergebnis schon geschickt`);
+  const papaLink = await papaPhone.getByTestId('share-url').inputValue();
+  await phone2.close();
+
+  // Mama öffnet Papas Link → Siegerehrung auch auf Handy 1.
+  await page.goto(papaLink);
+  await expect(page.getByTestId('winner')).toHaveText(`${mama.name} gewinnt das Duell!`);
+  await expect(page.getByTestId('prize-winner')).toContainText('Maneki-neko');
+});
+
 test('ein kaputter Link wird freundlich abgelehnt', async ({ page }) => {
   await page.goto('#/import/kaputt');
   await expect(page.locator('.toast')).toContainText('ungültig');
@@ -258,7 +285,10 @@ test('ein kaputter Link wird freundlich abgelehnt', async ({ page }) => {
 test('Spielstände lassen sich zurücksetzen', async ({ page }) => {
   await startQuiz(page, mama);
   await answer(page, quiz.questions[0], true);
-  await page.goto('#/verwalten');
+  // Klein verlinkt ganz unten auf der Seite
+  await page.goto('./');
+  await page.getByTestId('footer-manage').click();
+  await expect(page).toHaveURL(/#\/verwalten$/);
   await page.getByTestId(`reset-${mama.id}`).click();
   await page.getByTestId('reset-confirm').click();
   await page.goto('./');

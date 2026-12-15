@@ -78,10 +78,19 @@ export function shareBox(ctx, player) {
   if (!summary || !url) return '';
   const message = `${player.name} hat beim Japan-Quiz ${points(summary.score)} von ${summary.maxScore} geholt! Hier ist das Ergebnis fürs Duell:`;
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${message} ${url}`)}`;
+  const otherRecord = ctx.state.players[other.id];
+  let intro;
+  if (otherRecord.imported) {
+    intro = `${other.name} hat das Ergebnis schon geschickt. Schick deins zurück – dann erscheint die Siegerehrung auch auf dem Handy von ${other.name}.`;
+  } else if (otherRecord.status === 'done') {
+    intro = 'Ihr habt beide auf diesem Gerät gespielt – die Siegerehrung ist schon freigeschaltet. Den Link braucht ihr nur noch als Sicherung.';
+  } else {
+    intro = `Spielt ${other.name} auf einem anderen Handy? Dann schickt euch gegenseitig eure Ergebnis-Links. Auf jedem Handy, das beide Ergebnisse kennt, gibt’s die Siegerehrung. Die Antworten bleiben dabei geheim.`;
+  }
   return html`
     <section class="card share" aria-labelledby="share-title-${player.id}">
       <h2 id="share-title-${player.id}" class="subheading">Ergebnis von ${player.name} verschicken</h2>
-      <p>Spielt ${other.name} auf einem anderen Gerät? Dann schick das Ergebnis per Link – wer ihn öffnet, sieht die Punkte im Duell. Die Antworten bleiben geheim.</p>
+      <p data-testid="share-intro">${intro}</p>
       <p class="share__tip"><strong>Tipp:</strong> Schickt es gleich in den Familienchat. Dort ist es sicher aufgehoben, falls der Browser mal aufräumt – einfach den eigenen Link wieder öffnen, und das Ergebnis ist zurück.</p>
       <div class="share__actions">
         <a class="button button--whatsapp" href="${whatsapp}" target="_blank" rel="noopener" data-testid="share-whatsapp">Per WhatsApp senden</a>
@@ -134,8 +143,10 @@ export function resultView(ctx, player) {
         </div>
         <div class="result__actions">
           ${otherDone
-            ? html`<a class="button button--primary button--large" href="#/duell" data-testid="to-duel">Zum großen Duell</a>`
-            : html`<a class="button button--primary button--large" href="#/">Jetzt ist ${other.name} dran!</a>`}
+            ? html`<a class="button button--primary button--large" href="#/duell" data-testid="to-duel">Ihr seid beide fertig – zur Siegerehrung!</a>`
+            : html`
+              <p class="result__next" data-testid="result-next">Jetzt fehlt nur noch ${other.name}. Sobald beide fertig sind, gibt’s die Siegerehrung – mit Hauptpreis und Trostpreis.</p>
+              <a class="button button--primary button--large" href="#/">Jetzt ist ${other.name} dran!</a>`}
         </div>
       </div>
       ${record.imported ? '' : shareBox(ctx, player)}

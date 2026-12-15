@@ -60,6 +60,11 @@ Geht! Jede:r spielt im eigenen Browser. Nach dem Quiz gibt es auf der Ergebnisse
 hat das Ergebnis im Duell – die einzelnen Antworten bleiben dabei geheim. Damit beide die
 Siegerehrung sehen, schickt am besten jede:r den Link in den Familienchat.
 
+Die **Siegerehrung** (Hauptpreis, Trostpreis – oder bei Gleichstand für beide) erscheint auf jedem
+Gerät, das beide Ergebnisse kennt: automatisch, wenn beide dort gespielt haben, sonst sobald der
+Link des anderen geöffnet wurde. Schicken sich beide ihren Link, gibt’s die Siegerehrung also auf
+beiden Handys.
+
 Das ist auch die **Sicherung**: Browser (vor allem Safari) räumen Daten von Seiten, die lange
 nicht besucht wurden, manchmal auf. Öffnet man dann den eigenen Link aus dem Chat, ist das
 Ergebnis wieder da. Eine echte Live-Verbindung zwischen den Geräten bräuchte einen Server mit
@@ -130,8 +135,8 @@ Zum Ausprobieren ganz unten auf der Seite auf den kleinen Link **„試 Testmodu
 - lassen sich über den gelben Balken oben die **Lösungen einblenden**,
 - führt „Spielstände“ zum Zurücksetzen und „Testmodus beenden“ zurück zur normalen Seite.
 
-Die Seite zum Zurücksetzen der echten Spielstände ist absichtlich nicht verlinkt (damit niemand
-aus Versehen neu startet), aber direkt erreichbar: **`#/verwalten`** an die Adresse hängen.
+Daneben führt der kleine Link **„Spielstände“** zum Zurücksetzen der echten Spielstände
+(mit Sicherheitsabfrage). Direkt geht es auch mit **`#/verwalten`** hinter der Adresse.
 
 ## Tests
 

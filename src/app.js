@@ -140,7 +140,9 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     const result = importResult(state, quiz, decoded);
     if (result.status === 'imported') commit(result.state);
     const name = playerById(quiz, decoded.playerId)?.name ?? '';
-    showToast(IMPORT_MESSAGES[result.status](name));
+    const bothDone = quiz.players.every((player) => finalSummary(state.players[player.id], quiz));
+    const ceremony = result.status === 'imported' && bothDone ? ' Ihr seid beide fertig – Zeit für die Siegerehrung!' : '';
+    showToast(IMPORT_MESSAGES[result.status](name) + ceremony);
     return redirect('#/duell');
   }
 

@@ -88,6 +88,8 @@ export function layout(content, ctx) {
         ${ctx.testMode ? '' : html`
           <p class="site-footer__tools">
             <a href="${ctx.urls?.test ?? '?test#/'}" data-testid="footer-test"><span lang="ja" aria-hidden="true">試</span> Testmodus</a>
+            <span aria-hidden="true">·</span>
+            <a href="#/verwalten" data-testid="footer-manage">Spielstände</a>
           </p>`}
       </div>
     </footer>`;
