@@ -43,8 +43,10 @@ export async function answer(page, question, correct) {
   await expect(page.getByTestId('feedback')).toBeVisible();
 }
 
-export async function startQuiz(page, player) {
-  await page.goto(`#/spieler/${player.id}`);
+/** base: z. B. './?test' für den Testmodus. */
+export async function startQuiz(page, player, base = '') {
+  await page.goto(`${base}#/spieler/${player.id}`);
+  await page.getByTestId('pledge').check();
   await page.getByTestId('start').click();
   await expect(page.getByTestId('question')).toHaveText(quiz.questions[0].question);
 }

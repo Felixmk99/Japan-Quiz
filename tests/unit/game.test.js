@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  currentQuestion, finalSummary, jokerState, maxScore, newProgress, nextQuestion, optionOrder,
+  answerCredit, currentQuestion, finalSummary, jokerState, markFor, maxScore, newProgress, nextQuestion, optionOrder,
   startQuiz, submitAnswer, summarize, useJoker,
 } from '../../src/core/game.js';
 import { hintFor, katanaCuts, numberHintRange } from '../../src/core/jokers.js';
@@ -32,14 +32,46 @@ describe('Spielablauf', () => {
     const progress = play([0, [0, 1], '3.800', 'Shinkansen']);
     expect(progress.status).toBe('done');
     const summary = summarize(progress, quiz);
-    expect(summary).toMatchObject({ score: 50, maxScore: 50, correctCount: 4, total: 4, jokersUsed: 0, durationMs: 60_000 });
-    expect(summary.perQuestion).toEqual([true, true, true, true]);
+    expect(summary).toMatchObject({
+      score: 50, maxScore: 50, correctCount: 4, partialCount: 0, total: 4, jokersUsed: 0, durationMs: 60_000,
+    });
+    expect(summary.perQuestion).toEqual(['correct', 'correct', 'correct', 'correct']);
   });
 
   it('gibt für falsche Antworten keine Punkte', () => {
-    const summary = summarize(play([1, [0], 100, 'ICE']), quiz);
+    const summary = summarize(play([1, [2], 100, 'ICE']), quiz);
     expect(summary.score).toBe(0);
-    expect(summary.perQuestion).toEqual([false, false, false, false]);
+    expect(summary.perQuestion).toEqual(['wrong', 'wrong', 'wrong', 'wrong']);
+  });
+
+  it('vergibt Teilpunkte bei multiple und verzeiht Tippfehler', () => {
+    const progress = play([0, [0], 3776, 'Shinkasen']);
+    const summary = summarize(progress, quiz);
+    expect(summary).toMatchObject({ score: 45, correctCount: 3, partialCount: 1 });
+    expect(summary.perQuestion).toEqual(['correct', 'partial', 'correct', 'correct']);
+    expect(progress.answers['q-multi']).toMatchObject({ correct: false, credit: 0.5 });
+    expect(progress.answers['q-text']).toMatchObject({ correct: true, typo: true });
+  });
+
+  it('meldet das Ergebnis jeder Antwort', () => {
+    const progress = startQuiz(newProgress(), quiz, T0);
+    expect(submitAnswer(progress, quiz, 0).outcome).toBe('correct');
+    const second = answer(progress, 0).progress;
+    expect(submitAnswer(second, quiz, [0]).outcome).toBe('partial');
+    expect(submitAnswer(second, quiz, [2]).outcome).toBe('wrong');
+  });
+
+  it('ein fertiges Ergebnis ändert sich nicht, wenn später die Lösung korrigiert wird', () => {
+    const progress = play([0, [0, 1], 3776, 'Shinkansen']);
+    const fixed = { ...quiz, questions: quiz.questions.map((q) => (q.id === 'q-single' ? { ...q, answer: 'Pagode' } : q)) };
+    expect(summarize(progress, fixed).score).toBe(50);
+  });
+
+  it('kommt mit alten Antworten ohne credit zurecht', () => {
+    expect(answerCredit({ correct: true })).toBe(1);
+    expect(answerCredit({ correct: false })).toBe(0);
+    expect(markFor({ correct: false, credit: 0.5 })).toBe('partial');
+    expect(markFor(undefined)).toBeNull();
   });
 
   it('nimmt pro Frage nur eine Antwort an', () => {
@@ -122,10 +154,33 @@ describe('Joker', () => {
 
   it('Omikuji zeigt den Tipp der Frage oder erzeugt einen', () => {
     expect(hintFor({ ...quiz.questions[0], hint: 'Rot!' })).toBe('Rot!');
-    expect(hintFor(quiz.questions[0])).toBeNull();
+    expect(hintFor(quiz.questions[0])).toMatch(/^„(Pagode|Tatami|Shoji)“ ist es jedenfalls nicht\.$/);
     expect(hintFor(quiz.questions[1])).toBe('Genau 2 Antworten sind richtig.');
     expect(hintFor(quiz.questions[3])).toBe('Die Antwort beginnt mit „S“ und hat 10 Buchstaben.');
     expect(hintFor(quiz.questions[2])).toMatch(/^Die Antwort liegt zwischen [\d.]+ und [\d.]+ m\.$/);
+  });
+
+  it('Omikuji nennt bei single nie eine schon weggeschnittene Antwort', () => {
+    const single = quiz.questions[0];
+    for (const seed of ['a', 'b', 'c', 'd']) {
+      expect(hintFor(single, seed, [1, 2])).toBe('„Shoji“ ist es jedenfalls nicht.');
+    }
+    expect(hintFor(single, 'a', [1, 2, 3])).toBeNull();
+  });
+
+  it('Omikuji ist bei single nicht mehr möglich, wenn nur noch die richtige Antwort übrig ist', () => {
+    let progress = useJoker(startQuiz(newProgress(), quiz, T0), quiz, 'mama', 'daruma');
+    progress = submitAnswer(progress, quiz, 1).progress;
+    progress = { ...progress, turn: { ...progress.turn, eliminated: [1, 2, 3] } };
+    expect(jokerState(progress, quiz, 'omikuji').available).toBe(false);
+  });
+
+  it('Daruma schenkt auch bei Teilpunkten einen zweiten Versuch', () => {
+    let progress = answer(startQuiz(newProgress(), quiz, T0), 0).progress;
+    progress = useJoker(progress, quiz, 'mama', 'daruma');
+    const first = submitAnswer(progress, quiz, [0]);
+    expect(first.outcome).toBe('retry');
+    expect(submitAnswer(first.progress, quiz, [0, 1]).outcome).toBe('correct');
   });
 
   it('der Zahlenbereich enthält immer die Antwort', () => {

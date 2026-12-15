@@ -17,26 +17,32 @@ export function normalizeText(value) {
 
 /**
  * Liest eine Zahl so, wie man sie in Deutschland eintippt:
- * "3776", "3.776", "3 776", "1,5" und auch "1.5" funktionieren.
+ * "3776", "3.776", "3 776", "1,5" und auch "1.5" funktionieren –
+ * genauso "ca. 3.700 m" oder "47 Präfekturen".
  * Gibt NaN zurück, wenn die Eingabe keine Zahl ist.
  */
 export function parseNumber(input) {
   if (typeof input === 'number') return input;
-  let text = String(input ?? '')
+  const text = String(input ?? '')
     .trim()
-    .replace(/[\s  '’]/g, '')
-    .replace(/^−/, '-');
-  if (text === '') return NaN;
-  const hasDot = text.includes('.');
-  const hasComma = text.includes(',');
+    .toLowerCase()
+    .replace(/[−–]/g, '-')
+    .replace(/^(?:ca\.?|circa|zirka|etwa|ungefähr|ungefaehr|rund|knapp|fast|über|ueber|~|≈)\s*/u, '');
+  const match = text.match(/^(-?[\d\s\u00a0\u202f'’.,]*\d)\s*([^\d]*)$/u);
+  if (!match) return NaN;
+  const rest = match[2].trim();
+  if (rest && !/^[\p{L}%°²³.\s/]+$/u.test(rest)) return NaN;
+  let number = match[1].replace(/[\s\u00a0\u202f'’]/g, '');
+  const hasDot = number.includes('.');
+  const hasComma = number.includes(',');
   if (hasDot && hasComma) {
-    text = text.replace(/\./g, '').replace(',', '.');
+    number = number.replace(/\./g, '').replace(',', '.');
   } else if (hasComma) {
-    text = text.replace(',', '.');
-  } else if (hasDot && /^-?\d{1,3}(\.\d{3})+$/.test(text)) {
-    text = text.replace(/\./g, '');
+    number = number.replace(',', '.');
+  } else if (hasDot && /^-?\d{1,3}(\.\d{3})+$/.test(number)) {
+    number = number.replace(/\./g, '');
   }
-  return /^-?\d+(\.\d+)?$/.test(text) ? Number(text) : NaN;
+  return /^-?\d+(\.\d+)?$/.test(number) ? Number(number) : NaN;
 }
 
 /** Positionen der richtigen Antwortmöglichkeiten (bei Auswahlfragen). */
@@ -65,28 +71,71 @@ export function isResponseComplete(question, response) {
   }
 }
 
-/** Prüft, ob eine Antwort richtig ist. */
-export function isCorrect(question, response) {
+/** Wie viele Tippfehler bei einer Textantwort noch durchgehen (nach Länge des Worts). */
+export function typoAllowance(text) {
+  const length = normalizeText(text).length;
+  if (length <= 4) return 0;
+  return length <= 8 ? 1 : 2;
+}
+
+/** Wie viele Buchstaben muss man ändern, damit aus a b wird? (Levenshtein-Distanz) */
+export function editDistance(a, b) {
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= a.length; i += 1) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      current[j] = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    previous = current;
+  }
+  return previous[b.length];
+}
+
+const NO_CREDIT = { credit: 0, correct: false, typo: false };
+
+/**
+ * Bewertet eine Antwort.
+ * credit: Anteil der Punkte (0 bis 1). Teilpunkte gibt es nur bei "multiple":
+ *         (richtig gewählte − falsch gewählte) ÷ Anzahl richtiger Antworten, mindestens 0.
+ * correct: ganz richtig? typo: richtig, aber mit kleinem Tippfehler (nur bei "text").
+ */
+export function evaluate(question, response) {
   switch (question.type) {
-    case 'single':
-      return Number.isInteger(response) && correctIndices(question)[0] === response;
+    case 'single': {
+      const correct = Number.isInteger(response) && correctIndices(question)[0] === response;
+      return correct ? { credit: 1, correct, typo: false } : NO_CREDIT;
+    }
     case 'multiple': {
-      if (!Array.isArray(response)) return false;
+      if (!Array.isArray(response) || response.length === 0) return NO_CREDIT;
       const expected = new Set(correctIndices(question));
       const given = new Set(response);
-      return expected.size === given.size && [...expected].every((index) => given.has(index));
+      const hits = [...given].filter((index) => expected.has(index)).length;
+      const misses = given.size - hits;
+      const correct = hits === expected.size && misses === 0;
+      return { credit: correct ? 1 : Math.max(0, hits - misses) / expected.size, correct, typo: false };
     }
     case 'number': {
       const value = parseNumber(response);
-      return Number.isFinite(value) && Math.abs(value - question.answer) <= (question.tolerance ?? 0) + 1e-9;
+      const correct = Number.isFinite(value) && Math.abs(value - question.answer) <= (question.tolerance ?? 0) + 1e-9;
+      return correct ? { credit: 1, correct, typo: false } : NO_CREDIT;
     }
     case 'text': {
       const given = normalizeText(response);
-      return given !== '' && acceptedTexts(question).some((text) => normalizeText(text) === given);
+      if (given === '') return NO_CREDIT;
+      const accepted = acceptedTexts(question).map(normalizeText);
+      if (accepted.includes(given)) return { credit: 1, correct: true, typo: false };
+      const typo = question.typos !== false
+        && accepted.some((text) => editDistance(text, given) <= typoAllowance(text));
+      return typo ? { credit: 1, correct: true, typo: true } : NO_CREDIT;
     }
     default:
-      return false;
+      return NO_CREDIT;
   }
+}
+
+/** Ist die Antwort ganz richtig? */
+export function isCorrect(question, response) {
+  return evaluate(question, response).correct;
 }
 
 /** Bei Zahlenfragen: Ist der Tipp zu hoch oder zu niedrig? */

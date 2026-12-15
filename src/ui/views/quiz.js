@@ -1,5 +1,6 @@
+import { CHEERS, NEARLY, PROVERBS } from '../../content/culture.js';
 import {
-  correctOptionSet, currentQuestion, enabledJokers, jokerState, optionOrder, questionPoints, summarize,
+  answerPoints, correctOptionSet, currentQuestion, enabledJokers, jokerState, markFor, optionOrder, questionPoints, summarize,
 } from '../../core/game.js';
 import { describeCorrectAnswer, describeResponse } from '../../core/answers.js';
 import { JOKERS } from '../../core/jokers.js';
@@ -12,13 +13,14 @@ const LETTERS = 'ABCDEFGHIJ';
 
 const HELP = {
   single: 'Eine Antwort ist richtig.',
-  multiple: 'Mehrere Antworten sind richtig – wähle alle aus.',
+  multiple: 'Mehrere Antworten sind richtig – wähle alle aus. Teilpunkte gibt’s, falsche Kreuze kosten.',
   number: 'Tippe eine Zahl ein.',
   text: 'Tippe deine Antwort ein.',
 };
 
-const PRAISE = ['Sugoi – richtig!', 'Richtig, sehr gut!', 'Hervorragend!', 'Genau so ist es!', 'Banzai – richtig!'];
 const COMFORT = ['Leider daneben.', 'Schade, das war nicht richtig.', 'Knapp vorbei ist auch daneben.', 'Leider falsch.'];
+const MARK_LABEL = { correct: 'richtig', partial: 'teilweise richtig', wrong: 'falsch' };
+const VERDICT = { correct: '◯ Richtig', partial: '△ Teilweise', wrong: '✕ Falsch' };
 
 const pick = (list, seed) => list[hashString(seed) % list.length];
 
@@ -26,9 +28,9 @@ function progressDots(quiz, record) {
   return html`
     <ol class="progress" aria-label="Fortschritt: Frage ${Math.min(record.index + 1, quiz.questions.length)} von ${quiz.questions.length}">
       ${quiz.questions.map((question, index) => {
-        const answer = record.answers[question.id];
-        const state = answer ? (answer.correct ? 'is-correct' : 'is-wrong') : index === record.index ? 'is-current' : '';
-        const label = answer ? (answer.correct ? 'richtig' : 'falsch') : index === record.index ? 'aktuell' : 'offen';
+        const mark = markFor(record.answers[question.id]);
+        const state = mark ? `is-${mark}` : index === record.index ? 'is-current' : '';
+        const label = mark ? MARK_LABEL[mark] : index === record.index ? 'aktuell' : 'offen';
         return html`<li class="progress__dot ${state}"><span class="visually-hidden">Frage ${index + 1}: ${label}</span></li>`;
       })}
     </ol>`;
@@ -83,15 +85,16 @@ function hintBox(turn) {
     </aside>`;
 }
 
-function darumaBox(turn, answer) {
+function darumaBox(question, turn, answer) {
   if (answer) return '';
   if (turn.retry) {
     const direction = turn.retry.direction === 'high' ? ' Deine Zahl war zu hoch.'
       : turn.retry.direction === 'low' ? ' Deine Zahl war zu niedrig.' : '';
+    const what = question.type === 'multiple' ? 'Das war noch nicht ganz richtig.' : 'Das war leider falsch.';
     return html`
       <aside class="notice notice--retry" role="alert" data-testid="retry">
         ${jokerIcon('daruma')}
-        <p><strong>Nanakorobi yaoki!</strong> Siebenmal hinfallen, achtmal aufstehen: Das war leider falsch.${direction}
+        <p><strong>Nanakorobi yaoki!</strong> Siebenmal hinfallen, achtmal aufstehen: ${what}${direction}
         Daruma schenkt dir einen zweiten Versuch.</p>
       </aside>`;
   }
@@ -105,17 +108,37 @@ function darumaBox(turn, answer) {
   return '';
 }
 
+function solution(ctx, question, answer) {
+  if (!ctx.testMode || !ctx.showSolutions || answer) return '';
+  return html`<p class="solution" data-testid="solution"><span>Testmodus · Lösung:</span> <strong>${describeCorrectAnswer(question)}</strong></p>`;
+}
+
+function verdictLine(phrase) {
+  return html`<span class="feedback__ja" lang="ja">${phrase.ja}</span> <span class="feedback__romaji">${phrase.romaji}</span> ${phrase.de}`;
+}
+
 function feedback(ctx, player, question, answer) {
   const seed = `${player.id}:${question.id}`;
+  const mark = markFor(answer);
+  const earned = answerPoints(ctx.quiz, question, answer);
   const exact = question.type === 'number' && answer.correct && answer.response !== question.answer;
+  const proverb = mark === 'wrong' ? pick(PROVERBS, seed) : null;
+  const showAnswer = mark !== 'correct' || exact || question.type === 'text';
   return html`
-    <section class="feedback ${answer.correct ? 'feedback--correct' : 'feedback--wrong'}" tabindex="-1" data-testid="feedback">
+    <section class="feedback feedback--${mark}" tabindex="-1" data-testid="feedback">
       <h2 class="feedback__verdict">
-        ${answer.correct ? pick(PRAISE, seed) : pick(COMFORT, seed)}
-        <span class="feedback__points">${answer.correct ? `+${points(questionPoints(ctx.quiz, question))}` : '0 Punkte'}</span>
+        ${mark === 'correct' ? verdictLine(pick(CHEERS, seed))
+          : mark === 'partial' ? verdictLine(pick(NEARLY, seed))
+            : pick(COMFORT, seed)}
+        <span class="feedback__points">${earned > 0 ? `+${points(earned)}` : '0 Punkte'}</span>
       </h2>
-      ${!answer.correct || exact || question.type === 'text'
-        ? html`<p class="feedback__answer">Richtige Antwort: <strong>${describeCorrectAnswer(question)}</strong></p>` : ''}
+      ${answer.typo ? html`<p class="feedback__typo">Kleiner Tippfehler – zählt trotzdem.</p>` : ''}
+      ${showAnswer ? html`<p class="feedback__answer">Richtige Antwort: <strong>${describeCorrectAnswer(question)}</strong></p>` : ''}
+      ${proverb ? html`
+        <p class="feedback__proverb">
+          <span class="feedback__proverb-ja" lang="ja">${proverb.ja}</span>
+          <span><em>${proverb.romaji}</em> – ${proverb.de}</span>
+        </p>` : ''}
       ${question.explanation ? html`<p class="feedback__explanation"><span class="feedback__label">Wusstest du?</span> ${question.explanation}</p>` : ''}
     </section>`;
 }
@@ -143,7 +166,8 @@ function jokerBar(ctx, record) {
       </div>
       ${pending ? html`
         <div class="joker-confirm" role="dialog" aria-labelledby="joker-confirm-text" data-testid="joker-confirm">
-          <p id="joker-confirm-text"><strong>${JOKERS[pending].name} jetzt einsetzen?</strong> ${JOKERS[pending].description} Jeder Joker gilt nur einmal.</p>
+          <p id="joker-confirm-text"><strong>${JOKERS[pending].name} jetzt einsetzen?</strong> ${JOKERS[pending].description}
+            ${JOKERS[pending].confirm ?? 'Jeder Joker gilt nur einmal.'}</p>
           <div class="joker-confirm__actions">
             <button type="button" class="button button--primary" data-action="joker-confirm" data-testid="joker-confirm-yes">Einsetzen</button>
             <button type="button" class="button button--ghost" data-action="joker-cancel">Abbrechen</button>
@@ -175,7 +199,7 @@ export function quizView(ctx, player) {
       ${progressDots(quiz, record)}
 
       <form id="answer-form" class="card question ${answer ? 'is-answered' : ''}" data-form="answer" novalidate>
-        ${answer ? html`<div class="question__mark ${ui.justAnswered === question.id ? 'animate' : ''}">${brushMark(answer.correct)}</div>` : ''}
+        ${answer ? html`<div class="question__mark ${ui.justAnswered === question.id ? 'animate' : ''}">${brushMark(markFor(answer))}</div>` : ''}
         <p class="question__meta">
           <span class="question__number">Frage ${number} von ${quiz.questions.length}
             <span class="question__kanji" lang="ja" aria-hidden="true">第${kanjiNumber(number)}問</span></span>
@@ -184,9 +208,10 @@ export function quizView(ctx, player) {
         <h1 class="question__text" tabindex="-1" data-testid="question">${question.question}</h1>
         <p class="question__help">${HELP[question.type]} <span class="question__points">${points(questionPoints(quiz, question))}</span></p>
         ${question.image ? html`<img class="question__image" src="${question.image}" alt="">` : ''}
+        ${solution(ctx, question, answer)}
         ${choice ? optionList(ctx, player, question, turn, answer) : answerInput(ctx, question, answer)}
         ${hintBox(turn)}
-        ${darumaBox(turn, answer)}
+        ${darumaBox(question, turn, answer)}
         ${answer ? feedback(ctx, player, question, answer) : ''}
       </form>
 
@@ -196,9 +221,7 @@ export function quizView(ctx, player) {
         <div class="action-bar__inner">
           ${answer
             ? html`
-              <p class="action-bar__verdict ${answer.correct ? 'is-correct' : 'is-wrong'}" aria-hidden="true">
-                ${answer.correct ? '◯ Richtig' : '✕ Falsch'}
-              </p>
+              <p class="action-bar__verdict is-${markFor(answer)}" aria-hidden="true">${VERDICT[markFor(answer)]}</p>
               <button type="button" class="button button--primary button--large" data-action="next" data-player="${player.id}" data-testid="next">
                 ${last ? 'Zum Ergebnis' : 'Nächste Frage'} <span aria-hidden="true">→</span>
               </button>`
@@ -210,5 +233,5 @@ export function quizView(ctx, player) {
         </div>
       </div>
     </div>
-  `, { ...ctx, plain: false });
+  `, ctx);
 }

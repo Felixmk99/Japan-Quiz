@@ -1,6 +1,6 @@
 // Der gesamte Spielstand: ein Eintrag pro Spieler.
 import { newProgress, newTurn } from './game.js';
-import { quizFingerprint } from './share.js';
+import { normalizeMark, quizFingerprint } from './share.js';
 
 export function createState(quiz) {
   return { players: Object.fromEntries(quiz.players.map((player) => [player.id, newProgress()])) };
@@ -20,7 +20,11 @@ export function sanitizeState(raw, quiz) {
     const record = raw.players[player.id];
     if (!isObject(record)) continue;
     if (record.imported) {
-      if (record.status === 'done' && isObject(record.summary)) state.players[player.id] = record;
+      if (record.status === 'done' && isObject(record.summary) && Array.isArray(record.summary.perQuestion)) {
+        const perQuestion = record.summary.perQuestion.map(normalizeMark);
+        const partialCount = perQuestion.filter((mark) => mark === 'partial').length;
+        state.players[player.id] = { ...record, summary: { ...record.summary, perQuestion, partialCount } };
+      }
       continue;
     }
     state.players[player.id] = sanitizeProgress(record, quiz);
@@ -34,7 +38,10 @@ function sanitizeProgress(record, quiz) {
   const answers = {};
   if (isObject(record.answers)) {
     for (const [id, answer] of Object.entries(record.answers)) {
-      if (ids.has(id) && isObject(answer) && typeof answer.correct === 'boolean') answers[id] = answer;
+      if (!ids.has(id) || !isObject(answer) || typeof answer.correct !== 'boolean') continue;
+      const credit = typeof answer.credit === 'number' && answer.credit >= 0 && answer.credit <= 1
+        ? answer.credit : (answer.correct ? 1 : 0);
+      answers[id] = { ...answer, credit };
     }
   }
   const jokers = {};

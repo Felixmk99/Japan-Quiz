@@ -24,12 +24,13 @@ function usableStorage(storage) {
   }
 }
 
-export function createStore(storage = globalThis.localStorage) {
+/** key: Speicherplatz – der Testmodus nutzt einen eigenen, damit echte Spielstände unberührt bleiben. */
+export function createStore(storage = globalThis.localStorage, key = STORAGE_KEY) {
   const target = storage ? usableStorage(storage) : memoryStorage();
   return {
     load(quiz) {
       try {
-        const text = target.getItem(STORAGE_KEY);
+        const text = target.getItem(key);
         return text ? sanitizeState(JSON.parse(text), quiz) : createState(quiz);
       } catch {
         return createState(quiz);
@@ -37,14 +38,14 @@ export function createStore(storage = globalThis.localStorage) {
     },
     save(state) {
       try {
-        target.setItem(STORAGE_KEY, JSON.stringify(state));
+        target.setItem(key, JSON.stringify(state));
         return true;
       } catch {
         return false;
       }
     },
     clear() {
-      target.removeItem(STORAGE_KEY);
+      target.removeItem(key);
     },
   };
 }

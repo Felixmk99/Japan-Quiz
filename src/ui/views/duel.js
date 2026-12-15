@@ -1,3 +1,4 @@
+import { PRIZE_LORE } from '../../content/culture.js';
 import { finalSummary } from '../../core/game.js';
 import { describeCorrectAnswer } from '../../core/answers.js';
 import { PRIZES, decideDuel, rankFor } from '../../core/ranking.js';
@@ -16,7 +17,7 @@ function banner(quiz, entry, record, outcome) {
       ${entry.summary
         ? html`
           <p class="banner__score"><strong>${entry.summary.score}</strong> <span>${entry.summary.score === 1 ? 'Punkt' : 'Punkte'}</span></p>
-          <p class="banner__detail"><span>${entry.summary.correctCount} von ${entry.summary.total} richtig</span> <span>${entry.summary.jokersUsed} Joker eingesetzt</span></p>
+          <p class="banner__detail"><span>${entry.summary.correctCount} von ${entry.summary.total} richtig${entry.summary.partialCount ? `, ${entry.summary.partialCount} teilweise` : ''}</span> <span>${entry.summary.jokersUsed} Joker eingesetzt</span></p>
           <p class="banner__rank"><span lang="ja" aria-hidden="true">${rank.kanji}</span> ${rank.title}</p>`
         : html`
           <p class="banner__waiting">${status.key === 'playing' ? status.text : 'Hat noch nicht gespielt'}</p>
@@ -32,6 +33,7 @@ function prize(kind, heading, name, text, testid) {
         <p class="prize__heading">${heading}</p>
         <p class="prize__name">${name}</p>
         <p class="prize__text">${text}</p>
+        ${PRIZE_LORE[kind] ? html`<p class="prize__lore">${PRIZE_LORE[kind]}</p>` : ''}
       </figcaption>
     </figure>`;
 }
@@ -60,9 +62,11 @@ function ceremony(duel) {
 }
 
 function review(quiz, entries) {
-  const mark = (value) => (value === true ? html`<span class="mark mark--correct" title="richtig">◯<span class="visually-hidden">richtig</span></span>`
-    : value === false ? html`<span class="mark mark--wrong" title="falsch">✕<span class="visually-hidden">falsch</span></span>`
-      : html`<span class="mark">–</span>`);
+  const MARKS = { correct: ['◯', 'richtig'], partial: ['△', 'teilweise'], wrong: ['✕', 'falsch'] };
+  const mark = (value) => {
+    const [symbol, label] = MARKS[value] ?? ['–', 'nicht beantwortet'];
+    return html`<span class="mark mark--${value ?? 'none'}" title="${label}">${symbol}<span class="visually-hidden">${label}</span></span>`;
+  };
   return html`
     <details class="card review" data-testid="review">
       <summary>Die Auflösung: alle Fragen im Vergleich</summary>

@@ -1,4 +1,5 @@
 import { finalSummary, maxScore, summarize } from '../../core/game.js';
+import { FAREWELL } from '../../content/culture.js';
 import { crest, seal } from '../art.js';
 import { html } from '../html.js';
 
@@ -19,12 +20,6 @@ export function formatDuration(ms) {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   return `${hours} Std.${rest ? ` ${rest} Min.` : ''}`;
-}
-
-export function daysUntil(date, now = new Date()) {
-  const target = new Date(`${date}T00:00:00`);
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round((target - today) / 86400000);
 }
 
 export const points = (value) => (value === 1 ? '1 Punkt' : `${value} Punkte`);
@@ -55,10 +50,26 @@ export function playerStatus(quiz, record) {
   return { key: 'ready', text: 'Bereit, wenn du es bist', cta: 'Quiz starten' };
 }
 
-export function layout(content, { quiz, ui, wide = false, plain = false }) {
+function testBanner(ctx) {
+  if (!ctx.testMode) return '';
+  return html`
+    <aside class="test-banner" data-testid="test-banner">
+      <p><strong>Testmodus</strong> – hier wird nur geprobt, die echten Spielstände bleiben unberührt.</p>
+      <p class="test-banner__actions">
+        <button type="button" class="test-banner__link" data-action="toggle-solutions" data-testid="toggle-solutions"
+          aria-pressed="${ctx.showSolutions ? 'true' : 'false'}">${ctx.showSolutions ? 'Lösungen verbergen' : 'Lösungen zeigen'}</button>
+        <a class="test-banner__link" href="#/verwalten">Spielstände</a>
+        <a class="test-banner__link" href="${ctx.urls?.exitTest ?? './'}">Testmodus beenden</a>
+      </p>
+    </aside>`;
+}
+
+export function layout(content, ctx) {
+  const { quiz, ui, wide = false, plain = false } = ctx;
   const toast = ui?.toast;
   return html`
     <a class="skip-link" href="#main" data-action="skip">Zum Inhalt springen</a>
+    ${testBanner(ctx)}
     ${plain ? '' : html`
       <header class="topbar">
         <a class="brand" href="#/">${seal('日本')}<span class="brand__name">Japan-Quiz</span></a>
@@ -71,9 +82,9 @@ export function layout(content, { quiz, ui, wide = false, plain = false }) {
     <footer class="site-footer">
       <div class="site-footer__wave" aria-hidden="true"></div>
       <div class="site-footer__inner">
-        <p>Ein Quiz zum Buch <cite>„${quiz.book.title}“</cite> von ${quiz.book.author}.</p>
+        <p class="site-footer__farewell"><span lang="ja">${FAREWELL.ja}</span> ${FAREWELL.romaji} – ${FAREWELL.de}</p>
         ${quiz.dedication ? html`<p class="site-footer__dedication">${quiz.dedication}</p>` : ''}
-        <p><a href="#/verwalten">Spielstände verwalten</a></p>
+        <p>Ein Quiz zum Buch <cite>„${quiz.book.title}“</cite> von ${quiz.book.author}.</p>
       </div>
     </footer>`;
 }

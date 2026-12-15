@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { daysUntil, formatDuration, kanjiNumber } from '../../src/ui/views/common.js';
+import { formatDuration, kanjiNumber } from '../../src/ui/views/common.js';
+import { namahageSays } from '../../src/ui/views/home.js';
 import { html, raw } from '../../src/ui/html.js';
+import { countdown } from '../../src/core/countdown.js';
 
 describe('html', () => {
   it('maskiert Inhalte, damit Fragen kein HTML einschleusen können', () => {
@@ -27,11 +29,26 @@ describe('Anzeige-Helfer', () => {
     expect(formatDuration(14 * 60_000)).toBe('14 Minuten');
     expect(formatDuration(75 * 60_000)).toBe('1 Std. 15 Min.');
   });
+});
 
-  it('zählt die Tage bis zur Reise', () => {
-    const today = new Date(2026, 11, 24, 18, 0);
-    expect(daysUntil('2026-12-24', today)).toBe(0);
-    expect(daysUntil('2027-01-01', today)).toBe(8);
-    expect(daysUntil('2026-12-01', today)).toBeLessThan(0);
+describe('Der Namahage', () => {
+  const settings = { departureDate: '2027-04-01', giftDate: '2026-12-24', pages: 272 };
+  const says = (date, bothDone = false) => namahageSays(countdown(date, settings), bothDone);
+
+  it('passt seinen Spruch der Restzeit an', () => {
+    expect(says(new Date(2026, 11, 15))).toMatch(/Weihnachtsbaum.*24\.12\./);
+    expect(says(new Date(2027, 0, 2))).toMatch(/^Noch \d+ Tage\?.*Nur 4 Seiten am Tag/);
+    expect(says(new Date(2027, 1, 20))).toMatch(/Untersetzer/);
+    expect(says(new Date(2027, 2, 25))).toMatch(/^7 Tage!!/);
+    expect(says(new Date(2027, 2, 31, 20))).toMatch(/Morgen/);
+    expect(says(new Date(2027, 3, 1, 8))).toMatch(/Itterasshai/);
+    expect(says(new Date(2027, 4, 1))).toMatch(/Okaerinasai/);
+    expect(says(new Date(2027, 0, 2), true)).toMatch(/zufrieden/);
+  });
+
+  it('grummelt der Reihe nach, wenn man ihn anstupst', () => {
+    const cd = countdown(new Date(2027, 0, 2), settings);
+    expect(namahageSays(cd, false, 0)).toMatch(/Grrr/);
+    expect(namahageSays(cd, false, 1)).not.toBe(namahageSays(cd, false, 0));
   });
 });

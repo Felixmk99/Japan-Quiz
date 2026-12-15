@@ -30,6 +30,7 @@ describe('validateQuiz', () => {
     ['leere Textantwort', { type: 'text', answer: ['  '] }, /erlaubter Schreibweisen/],
     ['ungültige Punkte', { type: 'text', answer: 'a', points: 0 }, /points/],
     ['ungültige id', { type: 'text', answer: 'a', id: 'Mit Leerzeichen' }, /"id"/],
+    ['typos kein Wahrheitswert', { type: 'text', answer: 'a', typos: 'nein' }, /"typos"/],
   ])('meldet: %s', (_, question, message) => {
     expect(errorsFor(question)).toMatch(message);
   });
@@ -44,6 +45,11 @@ describe('validateQuiz', () => {
     expect(validateQuiz(makeQuiz({ players: [{ id: 'mama', name: 'Mama' }] })).join()).toMatch(/genau zwei Spieler/);
     expect(validateQuiz(makeQuiz({ jokers: ['telefon'] })).join()).toMatch(/jokers/);
     expect(validateQuiz(makeQuiz({ departureDate: 'bald' })).join()).toMatch(/departureDate/);
+    expect(validateQuiz(makeQuiz({ departureDate: '2027-02-30' })).join()).toMatch(/departureDate/);
+    expect(validateQuiz(makeQuiz({ giftDate: '24.12.2026' })).join()).toMatch(/giftDate/);
+    expect(validateQuiz(makeQuiz({ departureDate: '2026-12-01', giftDate: '2026-12-24' })).join()).toMatch(/nach departureDate/);
+    expect(validateQuiz(makeQuiz({ book: { title: 'x', author: 'y', pages: -3 } })).join()).toMatch(/book\.pages/);
+    expect(validateQuiz(makeQuiz({ departureDate: '2027-04-01T10:30', giftDate: '2026-12-24' }))).toEqual([]);
     expect(validateQuiz(makeQuiz({ questions: [] })).join()).toMatch(/noch keine Fragen/);
     const crest = makeQuiz();
     crest.players[0].crest = 'drache';

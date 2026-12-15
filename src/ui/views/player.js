@@ -1,12 +1,15 @@
+import { RANK_LORE } from '../../content/culture.js';
 import { enabledJokers, finalSummary, summarize } from '../../core/game.js';
 import { JOKERS } from '../../core/jokers.js';
 import { rankFor } from '../../core/ranking.js';
 import { jokerIcon, seal } from '../art.js';
-import { html } from '../html.js';
+import { html, raw } from '../html.js';
 import { formatDuration, layout, maxPoints, otherPlayer, playerCrest, points } from './common.js';
 
+const THREE_HOURS = 3 * 60 * 60 * 1000;
+
 export function introView(ctx, player) {
-  const { quiz, state } = ctx;
+  const { quiz, state, ui } = ctx;
   const record = state.players[player.id];
   const playing = record.status === 'playing';
   const jokers = enabledJokers(quiz);
@@ -17,7 +20,7 @@ export function introView(ctx, player) {
       <h1 id="intro-title" class="display" tabindex="-1">Hallo ${player.name}!</h1>
       <p class="lead">
         ${playing
-          ? `Schön, dass du wieder da bist. Du warst bei Frage ${record.index + 1} – ${points(summarize(record, quiz).score)} hast du schon.`
+          ? `Okaeri – schön, dass du wieder da bist! Du warst bei Frage ${record.index + 1}, ${points(summarize(record, quiz).score)} hast du schon.`
           : 'Du hast das Buch gelesen? Dann zeig, was hängen geblieben ist!'}
       </p>
 
@@ -34,21 +37,31 @@ export function introView(ctx, player) {
             <li class="joker-list__item ${record.jokers[id] ? 'is-used' : ''}">
               ${jokerIcon(id)}
               <span><strong>${JOKERS[id].name}</strong> <span class="joker-list__tag">${JOKERS[id].tagline}</span><br>
-              ${JOKERS[id].description}${record.jokers[id] ? ' (schon verbraucht)' : ''}</span>
+              ${JOKERS[id].description}${record.jokers[id] ? ' (schon verbraucht)' : ''}
+              <span class="joker-list__lore">${JOKERS[id].lore}</span></span>
             </li>`)}
         </ul>` : ''}
 
       <h2 class="subheading">So geht’s</h2>
       <ol class="rules">
         <li>Jede Frage kannst du nur einmal beantworten – überleg gut, bevor du deine Antwort einloggst.</li>
-        <li>Bei manchen Fragen sind mehrere Antworten richtig, bei anderen tippst du eine Zahl oder ein Wort ein.</li>
+        <li>Bei manchen Fragen sind mehrere Antworten richtig: Dann gibt es auch Teilpunkte, aber falsche Kreuze kosten etwas. Bei anderen tippst du eine Zahl oder ein Wort ein – kleine Tippfehler verzeiht das Quiz.</li>
+        <li>Das Buch bleibt zu, Google auch. Und wer nicht dran ist, schaut nicht zu!</li>
         <li>Du kannst jederzeit Pause machen. Dein Fortschritt bleibt auf diesem Gerät gespeichert.</li>
       </ol>
+
+      ${playing ? '' : html`
+        <label class="pledge">
+          <input type="checkbox" name="pledge" data-testid="pledge" ${raw(ui.pledge ? 'checked' : '')}>
+          ${seal('誓')}
+          <span><strong>Ehrenwort:</strong> Ich bin wirklich ${player.name}, habe das Buch gelesen – und während des Quiz bleiben Buch und Internet zu.</span>
+        </label>`}
 
       <div class="intro__actions">
         ${playing
           ? html`<a class="button button--primary button--large" href="#/quiz/${player.id}" data-testid="continue">Weiter mit Frage ${record.index + 1}</a>`
-          : html`<button class="button button--primary button--large" type="button" data-action="start" data-player="${player.id}" data-testid="start">
+          : html`<button class="button button--primary button--large" type="button" data-action="start" data-player="${player.id}" data-testid="start"
+              ${raw(ui.pledge ? '' : 'disabled')}>
               Quiz starten <span lang="ja" class="button__ja">はじめ!</span>
             </button>`}
         <a class="button button--ghost" href="#/">Zurück</a>
@@ -58,21 +71,29 @@ export function introView(ctx, player) {
 }
 
 export function shareBox(ctx, player) {
-  const other = otherPlayer(ctx.quiz, player.id);
+  const { quiz } = ctx;
+  const other = otherPlayer(quiz, player.id);
+  const summary = finalSummary(ctx.state.players[player.id], quiz);
+  const url = ctx.shareLink?.(player.id);
+  if (!summary || !url) return '';
+  const message = `${player.name} hat beim Japan-Quiz ${points(summary.score)} von ${summary.maxScore} geholt! Hier ist das Ergebnis fürs Duell:`;
+  const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${message} ${url}`)}`;
   return html`
-    <section class="card share" aria-labelledby="share-title">
-      <h2 id="share-title" class="subheading">Spielt ${other.name} auf einem anderen Gerät?</h2>
-      <p>Dann schick ${other.name} dein Ergebnis. Wer den Link öffnet, sieht deine Punkte im Duell – deine Antworten bleiben geheim.</p>
-      <button class="button button--secondary" type="button" data-action="share" data-player="${player.id}" data-testid="share">
-        Ergebnis an ${other.name} senden
-      </button>
-      ${ctx.ui.shareUrl ? html`
-        <label class="share__label" for="share-url">Oder diesen Link kopieren und verschicken:</label>
-        <input id="share-url" class="share__url" type="text" readonly value="${ctx.ui.shareUrl}" data-action="select-all" data-testid="share-url">
-      ` : ''}
+    <section class="card share" aria-labelledby="share-title-${player.id}">
+      <h2 id="share-title-${player.id}" class="subheading">Ergebnis von ${player.name} verschicken</h2>
+      <p>Spielt ${other.name} auf einem anderen Gerät? Dann schick das Ergebnis per Link – wer ihn öffnet, sieht die Punkte im Duell. Die Antworten bleiben geheim.</p>
+      <p class="share__tip"><strong>Tipp:</strong> Schickt es gleich in den Familienchat. Dort ist es sicher aufgehoben, falls der Browser mal aufräumt – einfach den eigenen Link wieder öffnen, und das Ergebnis ist zurück.</p>
+      <div class="share__actions">
+        <a class="button button--whatsapp" href="${whatsapp}" target="_blank" rel="noopener" data-testid="share-whatsapp">Per WhatsApp senden</a>
+        <button class="button button--secondary" type="button" data-action="copy-link" data-player="${player.id}" data-testid="share-copy">Link kopieren</button>
+        ${ctx.canShare ? html`<button class="button button--ghost" type="button" data-action="share" data-player="${player.id}" data-testid="share">Teilen …</button>` : ''}
+      </div>
+      <label class="share__label" for="share-url-${player.id}">Der Link zum Ergebnis:</label>
+      <input id="share-url-${player.id}" class="share__url" type="text" readonly value="${url}" data-action="select-all" data-testid="share-url">
     </section>`;
 }
 
+/** Soll im Duell ein Teilen-Kasten erscheinen? (Nur wenn der andere hier noch nicht selbst gespielt hat.) */
 export function needsShare(ctx, player) {
   const record = ctx.state.players[player.id];
   const otherRecord = ctx.state.players[otherPlayer(ctx.quiz, player.id).id];
@@ -86,7 +107,7 @@ export function resultView(ctx, player) {
   const rank = rankFor(summary.score, summary.maxScore);
   const other = otherPlayer(quiz, player.id);
   const otherDone = state.players[other.id].status === 'done';
-  const duration = formatDuration(summary.durationMs);
+  const duration = summary.durationMs < THREE_HOURS ? formatDuration(summary.durationMs) : null;
   return layout(html`
     <section class="result" aria-labelledby="result-title">
       <div class="card result__card">
@@ -98,6 +119,7 @@ export function resultView(ctx, player) {
         </div>
         <ul class="stats">
           <li><strong>${summary.correctCount}</strong> von ${summary.total} richtig</li>
+          ${summary.partialCount ? html`<li><strong>${summary.partialCount}</strong> teilweise</li>` : ''}
           <li><strong>${summary.jokersUsed}</strong> Joker eingesetzt</li>
           ${duration ? html`<li>in <strong>${duration}</strong></li>` : ''}
         </ul>
@@ -107,6 +129,7 @@ export function resultView(ctx, player) {
             <p class="rank__label">${record.imported ? 'Titel' : 'Dein Titel'}: <span lang="ja-Latn">${rank.reading}</span></p>
             <h2 class="rank__title">${rank.title}</h2>
             <p class="rank__text">${rank.text}</p>
+            ${RANK_LORE[rank.reading] ? html`<p class="rank__lore">${RANK_LORE[rank.reading]}</p>` : ''}
           </div>
         </div>
         <div class="result__actions">
@@ -115,7 +138,7 @@ export function resultView(ctx, player) {
             : html`<a class="button button--primary button--large" href="#/">Jetzt ist ${other.name} dran!</a>`}
         </div>
       </div>
-      ${needsShare(ctx, player) ? shareBox(ctx, player) : ''}
+      ${record.imported ? '' : shareBox(ctx, player)}
     </section>
   `, ctx);
 }

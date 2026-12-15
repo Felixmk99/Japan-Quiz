@@ -12,15 +12,25 @@ z. B. auf GitHub Pages.
 
 ## Was das Quiz kann
 
-- **Spielerwahl:** Mama oder Papa – jede:r spielt das Quiz einmal.
-- **Vier Fragetypen:** eine richtige Antwort, mehrere richtige Antworten, Zahl eingeben
-  (mit Toleranz, z. B. ± 50 m) und Wort eingeben (Groß-/Kleinschreibung egal).
+- **Countdown bis zum Abflug** mit tickender Uhr, einem Torii-Pfad für die Lesezeit seit der
+  Bescherung („272 Seiten ÷ 98 Tage = nur 3 Seiten am Tag“) – und einem **Namahage**, dem
+  Dämon aus Oga, der nach Faulpelzen sucht. Anklicken lohnt sich (er grummelt zurück).
+- **Japan zum Aufwärmen:** täglich wechselndes „Bohnenwissen“ (Mame-chishiki), ein Reise-Orakel
+  (Omikuji) zum Ziehen und nützliche Sätze für die Reise.
+- **Spielerwahl:** Mama (Geisha) oder Papa (Samurai) – jede:r spielt das Quiz einmal,
+  nach einem Ehrenwort: Buch und Internet bleiben zu.
+- **Vier Fragetypen:** eine richtige Antwort, mehrere richtige Antworten (mit Teilpunkten),
+  Zahl eingeben (mit Toleranz, z. B. ± 50 m; „ca. 3.700 m“ wird auch verstanden) und Wort
+  eingeben (Groß-/Kleinschreibung egal, kleine Tippfehler werden verziehen).
 - **Drei Joker, jeder einmal pro Quiz:**
   - **Katana** (50 : 50) – streicht die Hälfte der falschen Antworten.
-  - **Omikuji** (Orakel) – zeigt einen Tipp.
+  - **Omikuji** (Orakel) – zeigt einen Tipp (eigener `hint` oder automatisch erzeugt).
   - **Daruma** (zweite Chance) – nach einer falschen Antwort darf man nochmal.
 - **Pausieren jederzeit:** Der Fortschritt wird im Browser gespeichert.
-- **Titel nach Punkten:** vom „Tourist mit Selfie-Stick“ bis zum „Großmeister“.
+- **Titel nach Punkten:** vom „Tourist mit Selfie-Stick“ bis zum „Großmeister“ – jeweils mit
+  kleiner Geschichte dazu (Shogune, die 47 Ronin, …).
+- **Japanische Reaktionen:** „すごい！ Sugoi!“ bei richtigen Antworten, „惜しい！ Oshii!“ bei
+  Teilpunkten und ein tröstendes Sprichwort (Kotowaza) bei falschen.
 - **Das große Duell:** Wer mehr Punkte hat, gewinnt den *Goldenen Maneki-neko*, die andere
   Person bekommt einen *Daruma mit nur einem Auge*. Bei Gleichstand gewinnt, wer weniger Joker
   gebraucht hat – sonst gibt es zwei Papierkraniche für beide.
@@ -28,18 +38,41 @@ z. B. auf GitHub Pages.
 - **Für Handy und Computer:** große Tippflächen, Aktionsleiste immer erreichbar, Tastatur-
   bedienung am Computer (1–4 bzw. A–D wählen, Enter bestätigt).
 
-### Spielen Mama und Papa auf verschiedenen Handys?
+### Punkte im Detail
 
-Die Spielstände liegen im jeweiligen Browser. Nach dem Quiz gibt es deshalb den Knopf
-**„Ergebnis an … senden“**: Er erzeugt einen Link (per WhatsApp, SMS, E-Mail verschicken).
-Wer ihn öffnet, hat das Ergebnis im Duell – die einzelnen Antworten bleiben dabei geheim.
-Damit beide die Siegerehrung sehen, schickt am besten jede:r dem anderen den Link.
+- Jede Frage bringt `pointsPerQuestion` Punkte (oder `points` an der Frage).
+- **Mehrfachauswahl:** volle Punkte für genau die richtigen Antworten, sonst Teilpunkte:
+  (richtig gewählte − falsch gewählte) ÷ Anzahl richtiger Antworten. Wer einfach alles
+  ankreuzt, bekommt also kaum etwas.
+- **Text:** ab 5 Buchstaben ist 1 Tippfehler erlaubt, ab 9 Buchstaben 2 („Shinkasen“ zählt).
+  Mit `typos: false` an der Frage lässt sich das abschalten.
+- Die Bewertung wird beim Antworten gespeichert. Korrigiert man später eine Lösung, ändern sich
+  fertige Ergebnisse nicht mehr.
+
+### Spielen Mama und Papa auf verschiedenen Handys – gleichzeitig?
+
+Geht! Jede:r spielt im eigenen Browser. Nach dem Quiz gibt es auf der Ergebnisseite den Kasten
+**„Ergebnis verschicken“** mit „Per WhatsApp senden“ und „Link kopieren“. Wer den Link öffnet,
+hat das Ergebnis im Duell – die einzelnen Antworten bleiben dabei geheim. Damit beide die
+Siegerehrung sehen, schickt am besten jede:r den Link in den Familienchat.
+
+Das ist auch die **Sicherung**: Browser (vor allem Safari) räumen Daten von Seiten, die lange
+nicht besucht wurden, manchmal auf. Öffnet man dann den eigenen Link aus dem Chat, ist das
+Ergebnis wieder da. Eine echte Live-Verbindung zwischen den Geräten bräuchte einen Server mit
+Datenbank – das ist hier bewusst nicht nötig.
 
 ## Fragen eintragen
 
 Alle Inhalte stehen in **[`src/content/quiz.js`](src/content/quiz.js)** – Einstellungen
-(Spielernamen, Widmung, Abflugdatum für den Countdown, Punkte) und die Fragen. Dort sind zehn
-Beispielfragen drin, die alle Fragetypen zeigen; sie werden durch die Fragen zum Buch ersetzt.
+(Spielernamen, Wappen, Widmung, Punkte) und die Fragen. Dort sind zehn Beispielfragen drin,
+die alle Fragetypen zeigen; sie werden durch die Fragen zum Buch ersetzt.
+
+**Countdown:** `departureDate: '2027-04-01'` ist der Abflug (gern auch mit Uhrzeit:
+`'2027-04-01T10:30'`), `giftDate` die Bescherung, ab der die Lesezeit läuft, `book.pages`
+die Seitenzahl für „X Seiten am Tag“.
+
+Häppchen, Orakel, Reisesätze, Sprichwörter und die Sprüche des Namahage stehen in
+**[`src/content/culture.js`](src/content/culture.js)** – dort darf man nach Herzenslust ergänzen.
 
 ```js
 {
@@ -63,9 +96,10 @@ Alle Felder sind oben in der Datei ausführlich erklärt.
 Optionen), zeigt die Webseite statt des Quiz eine Liste der Probleme – und die automatischen
 Tests auf GitHub schlagen fehl.
 
-> Wichtig: Nachdem Mama oder Papa angefangen haben, die `id`s der Fragen nicht mehr ändern –
-> darüber werden die Antworten gespeichert. Texte, Tipps und Erklärungen dürfen jederzeit
-> korrigiert werden.
+> Wichtig: Nachdem Mama oder Papa angefangen haben, die `id`s der Fragen nicht mehr ändern und
+> keine Fragen mehr hinzufügen oder löschen – darüber werden die Antworten gespeichert, und die
+> Ergebnisse von Mama und Papa müssen zu denselben Fragen gehören. Texte, Tipps und
+> Erklärungen dürfen jederzeit korrigiert werden.
 
 Werden in den Fragen japanische Schriftzeichen verwendet, zeigt der Browser sie mit der
 Systemschrift an. Wer sie in der Quiz-Schrift haben möchte, führt
@@ -80,8 +114,17 @@ npm install
 npm start          # → http://localhost:4173
 ```
 
-Zum Ausprobieren gibt es unten auf der Seite **„Spielstände verwalten“** – dort lassen sich
-Mama, Papa oder alles zurücksetzen, bevor das Quiz verschenkt wird.
+### Testmodus
+
+Zum Ausprobieren einfach **`?test`** an die Adresse hängen, z. B.
+`https://<benutzername>.github.io/<repository>/?test`. Dann
+
+- gibt es eigene Probe-Spielstände – die echten von Mama und Papa bleiben unberührt,
+- lassen sich über den gelben Balken oben die **Lösungen einblenden**,
+- führt „Spielstände“ zum Zurücksetzen und „Testmodus beenden“ zurück zur normalen Seite.
+
+Die Seite zum Zurücksetzen der echten Spielstände ist absichtlich nicht verlinkt (damit niemand
+aus Versehen neu startet), aber direkt erreichbar: **`#/verwalten`** an die Adresse hängen.
 
 ## Tests
 
@@ -101,8 +144,10 @@ auf GitHub (siehe `.github/workflows/ci.yml`).
 
 1. Auf GitHub im Repository: **Settings → Pages → Build and deployment → Source:
    „GitHub Actions“** auswählen.
-2. Die Änderungen in den Branch `main` bringen (z. B. per Pull Request).
-3. Bei jedem Push auf `main` laufen zuerst die Tests; sind sie grün, wird die Seite automatisch
+2. **Settings → General → Default branch** auf `main` stellen. (GitHub Pages darf nur vom
+   Standard-Branch aus veröffentlichen.)
+3. Die Änderungen in den Branch `main` bringen (z. B. per Pull Request).
+4. Bei jedem Push auf `main` laufen zuerst die Tests; sind sie grün, wird die Seite automatisch
    veröffentlicht – unter `https://<benutzername>.github.io/<repository>/`.
 
 Die Seite ist für Suchmaschinen auf `noindex` gestellt. Der Link ist trotzdem für alle
@@ -113,6 +158,7 @@ erreichbar, die ihn kennen.
 ```
 index.html               Einstiegsseite
 src/content/quiz.js      ← Einstellungen und Fragen
+src/content/culture.js   ← Häppchen, Orakel, Sprüche, Namahage
 src/core/                Spiellogik ohne Oberfläche (Auswertung, Joker, Duell, Speichern, Teilen)
 src/ui/                  Ansichten und SVG-Illustrationen
 src/styles/main.css      Gestaltung

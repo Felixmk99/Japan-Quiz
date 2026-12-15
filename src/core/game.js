@@ -1,6 +1,6 @@
 // Spielablauf eines Spielers als reine Funktionen: Jede Funktion bekommt den
 // bisherigen Fortschritt und gibt einen neuen zurück (nichts wird verändert).
-import { correctIndices, isCorrect, isResponseComplete, numberDirection, parseNumber } from './answers.js';
+import { correctIndices, evaluate, isResponseComplete, numberDirection, parseNumber } from './answers.js';
 import { JOKER_IDS, hintFor, katanaCuts, remainingWrongIndices } from './jokers.js';
 import { shuffle } from './random.js';
 
@@ -52,7 +52,7 @@ export function jokerState(progress, quiz, jokerId) {
     return state;
   }
   if (jokerId === 'katana') state.available = katanaCuts(question, progress.turn.eliminated) > 0;
-  if (jokerId === 'omikuji') state.available = hintFor(question) !== null;
+  if (jokerId === 'omikuji') state.available = hintFor(question, question.id, progress.turn.eliminated) !== null;
   if (jokerId === 'daruma') state.available = true;
   return state;
 }
@@ -67,7 +67,7 @@ export function useJoker(progress, quiz, playerId, jokerId) {
     const cut = shuffle(remainingWrongIndices(question, turn.eliminated), seed).slice(0, cuts);
     turn.eliminated = [...turn.eliminated, ...cut];
   } else if (jokerId === 'omikuji') {
-    turn.hint = hintFor(question, seed);
+    turn.hint = hintFor(question, seed, turn.eliminated);
   } else if (jokerId === 'daruma') {
     turn.darumaArmed = true;
   }
@@ -76,7 +76,10 @@ export function useJoker(progress, quiz, playerId, jokerId) {
 
 /**
  * Wertet eine Antwort aus.
- * outcome: 'correct' | 'wrong' | 'retry' (Daruma schenkt einen zweiten Versuch) | null (nichts passiert)
+ * outcome: 'correct' | 'partial' (Teilpunkte) | 'wrong'
+ *        | 'retry' (Daruma schenkt einen zweiten Versuch) | null (nichts passiert)
+ * Die Bewertung wird mitgespeichert – so ändert sich ein fertiges Ergebnis nicht mehr,
+ * falls später jemand den Fragenkatalog korrigiert.
  */
 export function submitAnswer(progress, quiz, response) {
   const question = currentQuestion(progress, quiz);
@@ -91,7 +94,7 @@ export function submitAnswer(progress, quiz, response) {
   if (question.type !== 'text' && question.type !== 'number' && invalidChoice(question, stored, turn)) {
     return { progress, outcome: null };
   }
-  const correct = isCorrect(question, stored);
+  const { credit, correct, typo } = evaluate(question, stored);
 
   if (!correct && turn.darumaArmed && !turn.retry) {
     const retry = { response: stored, direction: question.type === 'number' ? numberDirection(question, stored) : null };
@@ -100,11 +103,30 @@ export function submitAnswer(progress, quiz, response) {
   }
 
   const jokers = Object.keys(progress.jokers).filter((id) => progress.jokers[id] === question.id);
-  const answer = { response: stored, correct, jokers, tries: turn.retry ? 2 : 1 };
+  const answer = { response: stored, correct, credit, typo, jokers, tries: turn.retry ? 2 : 1 };
   return {
     progress: { ...progress, answers: { ...progress.answers, [question.id]: answer }, turn: { ...turn, answered: true } },
-    outcome: correct ? 'correct' : 'wrong',
+    outcome: markFor(answer),
   };
+}
+
+/** Anteil der Punkte einer gespeicherten Antwort (ältere Spielstände kennen nur richtig/falsch). */
+export function answerCredit(answer) {
+  if (!answer) return 0;
+  if (typeof answer.credit === 'number') return Math.min(1, Math.max(0, answer.credit));
+  return answer.correct ? 1 : 0;
+}
+
+/** 'correct' | 'partial' | 'wrong' – oder null, wenn (noch) nicht beantwortet. */
+export function markFor(answer) {
+  if (!answer) return null;
+  if (answer.correct) return 'correct';
+  return answerCredit(answer) > 0 ? 'partial' : 'wrong';
+}
+
+/** Punkte für eine gespeicherte Antwort (bei Teilpunkten gerundet). */
+export function answerPoints(quiz, question, answer) {
+  return Math.round(answerCredit(answer) * questionPoints(quiz, question));
 }
 
 function invalidChoice(question, response, turn) {
@@ -124,15 +146,16 @@ export function nextQuestion(progress, quiz, now = Date.now()) {
 
 /** Punkte und Statistik eines (lokal gespielten) Fortschritts. */
 export function summarize(progress, quiz) {
-  const perQuestion = quiz.questions.map((question) => progress.answers[question.id]?.correct ?? null);
+  const perQuestion = quiz.questions.map((question) => markFor(progress.answers[question.id]));
   const score = quiz.questions.reduce(
-    (sum, question) => sum + (progress.answers[question.id]?.correct ? questionPoints(quiz, question) : 0),
+    (sum, question) => sum + answerPoints(quiz, question, progress.answers[question.id]),
     0,
   );
   return {
     score,
     maxScore: maxScore(quiz),
-    correctCount: perQuestion.filter((value) => value === true).length,
+    correctCount: perQuestion.filter((mark) => mark === 'correct').length,
+    partialCount: perQuestion.filter((mark) => mark === 'partial').length,
     total: quiz.questions.length,
     jokersUsed: Object.keys(progress.jokers).length,
     perQuestion,

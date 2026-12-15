@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  describeCorrectAnswer, describeResponse, isCorrect, isResponseComplete, joinGerman,
-  normalizeText, numberDirection, parseNumber,
+  describeCorrectAnswer, describeResponse, editDistance, evaluate, isCorrect, isResponseComplete, joinGerman,
+  normalizeText, numberDirection, parseNumber, typoAllowance,
 } from '../../src/core/answers.js';
 import { makeQuiz } from './fixtures.js';
 
@@ -26,11 +26,15 @@ describe('parseNumber', () => {
     ['1.234,5', 1234.5],
     ['-12', -12],
     [42, 42],
+    ['ca. 3.700 m', 3700],
+    ['~ 3 776 m', 3776],
+    ['47 Präfekturen', 47],
+    ['etwa 1,5 Mio.', 1.5],
   ])('liest %s als %s', (input, expected) => {
     expect(parseNumber(input)).toBe(expected);
   });
 
-  it.each(['', 'abc', '12abc', '1,2,3'])('lehnt "%s" ab', (input) => {
+  it.each(['', 'abc', 'zwölf', '3 oder 4', '1,2,3', '1e3'])('lehnt "%s" ab', (input) => {
     expect(parseNumber(input)).toBeNaN();
   });
 });
@@ -61,6 +65,40 @@ describe('isCorrect', () => {
     expect(isCorrect(text, 'bullet-train')).toBe(true);
     expect(isCorrect(text, 'ICE')).toBe(false);
     expect(isCorrect(text, '')).toBe(false);
+  });
+});
+
+describe('evaluate', () => {
+  it('multiple: Teilpunkte, aber falsche Kreuze ziehen ab', () => {
+    const reis = {
+      type: 'multiple', options: ['Sushi', 'Onigiri', 'Mochi', 'Udon', 'Tempura'], answer: ['Sushi', 'Onigiri', 'Mochi'],
+    };
+    expect(evaluate(reis, [0, 1, 2])).toEqual({ credit: 1, correct: true, typo: false });
+    expect(evaluate(reis, [0, 1]).credit).toBeCloseTo(2 / 3);
+    expect(evaluate(reis, [0, 1, 3]).credit).toBeCloseTo(1 / 3);
+    expect(evaluate(reis, [0, 1, 2, 3, 4]).credit).toBeCloseTo(1 / 3);
+    expect(evaluate(reis, [3, 4]).credit).toBe(0);
+    expect(evaluate(multi, [0, 1, 2, 3])).toEqual({ credit: 0, correct: false, typo: false });
+  });
+
+  it('text: kleine Tippfehler zählen als richtig, bei kurzen Wörtern nicht', () => {
+    expect(evaluate(text, 'Shinkasen')).toEqual({ credit: 1, correct: true, typo: true });
+    expect(evaluate(text, 'Shinkanzen').correct).toBe(true);
+    expect(evaluate(text, 'Schnellzug').correct).toBe(false);
+    expect(evaluate({ type: 'text', answer: 'Yen' }, 'Jen').correct).toBe(false);
+    expect(evaluate({ ...text, typos: false }, 'Shinkasen').correct).toBe(false);
+  });
+
+  it('typoAllowance und editDistance', () => {
+    expect([typoAllowance('Yen'), typoAllowance('Kyoto'), typoAllowance('Shinkansen')]).toEqual([0, 1, 2]);
+    expect(editDistance('kyoto', 'tokyo')).toBe(4);
+    expect(editDistance('', 'abc')).toBe(3);
+  });
+
+  it('single und number geben nur ganz oder gar nicht', () => {
+    expect(evaluate(single, 0).credit).toBe(1);
+    expect(evaluate(single, 1).credit).toBe(0);
+    expect(evaluate(number, 'ca. 3.800 m').credit).toBe(1);
   });
 });
 

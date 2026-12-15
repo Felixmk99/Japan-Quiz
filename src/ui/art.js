@@ -246,11 +246,91 @@ const CRESTS = {
       ${[-32, -16, 0, 16, 32].map((angle) => `<line x1="50" y1="64" x2="50" y2="26" stroke="var(--crest-bg, ${C.foam})" stroke-width="2" transform="rotate(${angle} 50 80)"/>`).join('')}`,
 };
 
+// Porträt-Wappen in Farbe: eine kokette Geisha und ein grimmiger Samurai.
+const SKIN = { geisha: '#fffaf2', samurai: '#f0cfa4' };
+
+const sakuraBlossom = (x, y, r, fill) => [0, 72, 144, 216, 288]
+  .map((angle) => `<ellipse cx="${x}" cy="${n(y - r * 0.55)}" rx="${n(r * 0.42)}" ry="${n(r * 0.6)}" fill="${fill}" transform="rotate(${angle} ${x} ${y})"/>`)
+  .join('') + `<circle cx="${x}" cy="${y}" r="${n(r * 0.22)}" fill="${C.kin}"/>`;
+
+CRESTS.geisha = () => `
+  <circle cx="50" cy="50" r="50" fill="#f3d3cf"/>
+  ${sakuraBlossom(17, 30, 6, '#fbe9e6')}${sakuraBlossom(84, 62, 5, '#fbe9e6')}${sakuraBlossom(22, 64, 3.5, '#fbe9e6')}
+  <path d="M 4 100 Q 8 84 33 79 L 50 99 L 67 79 Q 92 84 96 100 Z" fill="${C.shu}"/>
+  ${[[20, 90], [30, 96], [80, 90], [72, 96], [88, 97]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="${C.foam}"/>`).join('')}
+  <path d="M 43 66 L 43 82 L 50 94 L 57 82 L 57 66 Z" fill="${SKIN.geisha}"/>
+  <path d="M 33 79 L 50 99 L 67 79" fill="none" stroke="${C.foam}" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M 36.5 79.5 L 50 95 L 63.5 79.5" fill="none" stroke="${C.kin}" stroke-width="1.4" stroke-linejoin="round"/>
+  <ellipse cx="30" cy="54" rx="10" ry="14" fill="${C.ink}"/>
+  <ellipse cx="70" cy="54" rx="10" ry="14" fill="${C.ink}"/>
+  <ellipse cx="50" cy="36" rx="24" ry="15" fill="${C.ink}"/>
+  <ellipse cx="40" cy="19" rx="10.5" ry="7.5" fill="${C.ink}"/>
+  <ellipse cx="60" cy="19" rx="10.5" ry="7.5" fill="${C.ink}"/>
+  <rect x="45.5" y="12" width="9" height="15" rx="2" fill="${C.shu}"/>
+  ${[[48, 15], [52, 18], [48, 21], [52, 24]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.9" fill="${C.foam}"/>`).join('')}
+  <path d="M 37 29 Q 50 22 63 29" fill="none" stroke="${C.kin}" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="50" cy="56" rx="16" ry="19" fill="${SKIN.geisha}" stroke="#dcc6b4" stroke-width="0.8"/>
+  <path d="M 33.5 52 C 33 38 41 32.5 50 32.5 C 59 32.5 67 38 66.5 52 C 63 44.5 57 41 53 42 L 50 46 L 47 42 C 43 41 37 44.5 33.5 52 Z" fill="${C.ink}"/>
+  <path d="M 66 31 L 79 21" stroke="${C.kin}" stroke-width="1.6" stroke-linecap="round"/>
+  ${sakuraBlossom(79, 21, 6, '#ea8a9c')}
+  ${[70, 73.5, 77].map((x, i) => `<path d="M ${x} 27 V ${36 + i * 2}" stroke="${C.kin}" stroke-width="0.8"/><rect x="${x - 1.1}" y="${36 + i * 2}" width="2.2" height="3" fill="${C.kin}"/>`).join('')}
+  <path d="M 38.5 50.5 Q 42.5 47.5 46.5 49.5" fill="none" stroke="${C.ink}" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 53.5 48.5 Q 57.5 45 61.5 47.5" fill="none" stroke="${C.ink}" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 39 56 Q 42.5 53 46.5 55.5" fill="none" stroke="${C.ink}" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M 38 56.5 L 36.5 57.8 M 39.6 57.2 L 38.8 58.8" stroke="${C.ink}" stroke-width="0.8" stroke-linecap="round"/>
+  <path d="M 53 55 Q 57 51 61.5 54 Q 57 56.8 53 55 Z" fill="${C.ink}"/>
+  <circle cx="56.3" cy="54" r="0.8" fill="#fff"/>
+  <path d="M 61 53.8 L 64 52.3" stroke="${C.shu}" stroke-width="1.2" stroke-linecap="round"/>
+  <ellipse cx="40.5" cy="62" rx="4" ry="2.3" fill="#f2a3a6" opacity="0.75"/>
+  <ellipse cx="59.5" cy="62" rx="4" ry="2.3" fill="#f2a3a6" opacity="0.75"/>
+  <path d="M 50 57.5 q 1.2 2.6 -0.6 3.4" fill="none" stroke="#d8bba6" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 46.8 66.6 Q 48.6 65 50 66.4 Q 51.4 65 53.2 66.6 Q 50 70.4 46.8 66.6 Z" fill="${C.shu}"/>
+  <g transform="rotate(-18 79 95)">
+    <path d="M 79 95 L 59 80 A 25 25 0 0 1 79 70 Z" fill="${C.kinLight}" stroke="${C.ink}" stroke-width="0.9" stroke-linejoin="round"/>
+    ${[0.25, 0.5, 0.75].map((t) => { const a = Math.PI + Math.atan2(-15, -20) * (1 - t) + (Math.PI / 2) * t; return `<path d="M 79 95 L ${n(79 + 25 * Math.cos(a))} ${n(95 + 25 * Math.sin(a))}" stroke="#b08530" stroke-width="0.7"/>`; }).join('')}
+    <circle cx="71" cy="80" r="3.4" fill="${C.shu}"/>
+  </g>`;
+
+CRESTS.samurai = () => `
+  <circle cx="50" cy="50" r="50" fill="${C.ai100}"/>
+  <path d="M 4 100 Q 10 85 30 83 L 70 83 Q 90 85 96 100 Z" fill="${C.ink}"/>
+  ${[88, 94].map((y) => `<path d="M 12 ${y} H 88" stroke="${C.shu}" stroke-width="1.6" stroke-dasharray="3 2"/>`).join('')}
+  <path d="M 25 44 L 75 44 L 89 82 Q 50 90 11 82 Z" fill="${C.ai700}"/>
+  ${[55, 64, 73].map((y) => `<path d="M ${n(25 - (y - 44) * 0.37)} ${y} Q 50 ${y + 5} ${n(75 + (y - 44) * 0.37)} ${y}" fill="none" stroke="${C.kin}" stroke-width="1.3"/>`).join('')}
+  <ellipse cx="50" cy="57" rx="15.5" ry="18" fill="${SKIN.samurai}"/>
+  <path d="M 25 46 C 25 22 36 12 50 12 C 64 12 75 22 75 46 Z" fill="${C.ai900}"/>
+  ${[-16, -8, 0, 8, 16].map((dx) => `<path d="M ${50 + dx} 13.5 Q ${50 + dx * 1.45} 28 ${50 + dx * 1.5} 44" fill="none" stroke="${C.ai500}" stroke-width="1"/>`).join('')}
+  ${[[37, 40], [44, 38.6], [56, 38.6], [63, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="${C.kin}"/>`).join('')}
+  <path d="M 26 38 L 12 31 L 14 49 L 27 47 Z" fill="${C.shu}" stroke="${C.kin}" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M 74 38 L 88 31 L 86 49 L 73 47 Z" fill="${C.shu}" stroke="${C.kin}" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M 24 43 Q 50 35 76 43 L 74 48 Q 50 41.5 26 48 Z" fill="${C.ink}" stroke="${C.kin}" stroke-width="0.9"/>
+  <path d="M 47.5 31 C 38 27 29 18 25 4 C 32 13 41 21 50.5 26 Z" fill="${C.kin}" stroke="#7a5a1c" stroke-width="0.8" stroke-linejoin="round"/>
+  <path d="M 52.5 31 C 62 27 71 18 75 4 C 68 13 59 21 49.5 26 Z" fill="${C.kin}" stroke="#7a5a1c" stroke-width="0.8" stroke-linejoin="round"/>
+  <circle cx="50" cy="30" r="4.6" fill="${C.shu}" stroke="${C.kin}" stroke-width="1.4"/>
+  <path d="M 36.5 48.8 L 47 51.6" stroke="${C.ink}" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M 63.5 48.8 L 53 51.6" stroke="${C.ink}" stroke-width="2.8" stroke-linecap="round"/>
+  <ellipse cx="42.5" cy="54.6" rx="3.9" ry="2.4" fill="#fff" stroke="${C.ink}" stroke-width="0.8"/>
+  <ellipse cx="57.5" cy="54.6" rx="3.9" ry="2.4" fill="#fff" stroke="${C.ink}" stroke-width="0.8"/>
+  <circle cx="44.6" cy="54.8" r="1.5" fill="${C.ink}"/>
+  <circle cx="59.6" cy="54.8" r="1.5" fill="${C.ink}"/>
+  <path d="M 34.5 59.5 C 40 58 45 59.5 50 58.5 C 55 59.5 60 58 65.5 59.5 L 66 68 C 64.5 78 57 83.5 50 83.5 C 43 83.5 35.5 78 34 68 Z" fill="${C.shu}" stroke="${C.ink}" stroke-width="0.9"/>
+  <path d="M 37.5 64 q 2 3 1 6 M 62.5 64 q -2 3 -1 6" fill="none" stroke="#8c241c" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 47 58.5 Q 50 53 53 58.5 Q 54.5 63.5 50 64.5 Q 45.5 63.5 47 58.5 Z" fill="#c9473b" stroke="${C.ink}" stroke-width="0.8"/>
+  <path d="M 42.5 72.5 Q 50 76.5 57.5 72.5 Q 55 79.5 50 79.5 Q 45 79.5 42.5 72.5 Z" fill="${C.ink}"/>
+  ${[44.8, 47.6, 50.4, 53.2].map((x) => `<rect x="${x}" y="73.2" width="2.3" height="2.6" rx="0.4" fill="#fffdf6"/>`).join('')}
+  <path d="M 50 65.5 C 45 63.5 39 64 33.5 68.5 C 30 71 27.5 69.5 27.8 67 C 28.3 71.5 33 73 37.5 70 C 41.5 67.8 46 68.4 50 69.3 C 54 68.4 58.5 67.8 62.5 70 C 67 73 71.7 71.5 72.2 67 C 72.5 69.5 70 71 66.5 68.5 C 61 64 55 63.5 50 65.5 Z" fill="#f7f1e3" stroke="${C.ink}" stroke-width="0.8" stroke-linejoin="round"/>
+  <path d="M 46.5 82 Q 50 92 53.5 82 Z" fill="#f7f1e3" stroke="${C.ink}" stroke-width="0.8"/>
+  <path d="M 70.5 52 q 2.2 3.2 0 4.6 q -2.2 -1.4 0 -4.6 Z" fill="#9fd0ea" stroke="${C.ai500}" stroke-width="0.6"/>`;
+
+export const PORTRAIT_CRESTS = ['geisha', 'samurai'];
+
 export function crest(kind = 'sakura', className = '') {
   const draw = CRESTS[kind] ?? CRESTS.sakura;
-  return raw(`<svg class="crest ${className}" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-    <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="5"/>
+  const portrait = PORTRAIT_CRESTS.includes(kind);
+  return raw(`<svg class="crest ${portrait ? 'crest--portrait' : ''} ${className}" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
     <g clip-path="url(#crest-clip)">${draw()}</g>
+    ${portrait ? `<circle cx="50" cy="50" r="42.6" fill="none" stroke="${C.kin}" stroke-width="1.2"/>` : ''}
+    <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="5"/>
   </svg>`);
 }
 
@@ -284,13 +364,19 @@ export function jokerIcon(id) {
   return raw(`<svg class="joker-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${JOKER_ART[id] ?? ''}</svg>`);
 }
 
-// ─── Bewertung: Ensō-Kreis (richtig) und Pinsel-Kreuz (falsch) ───────────
+// ─── Bewertung: Ensō-Kreis (richtig), Dreieck (teilweise), Pinsel-Kreuz (falsch) ─
 
-export function brushMark(correct) {
-  const paths = correct
-    ? ['M 64 16 C 96 18 112 44 108 70 C 104 98 76 112 52 106 C 26 100 12 76 16 52 C 20 30 38 16 58 15']
-    : ['M 24 24 C 50 48 74 74 100 100', 'M 100 22 C 76 48 50 74 22 102'];
-  return raw(`<svg class="brush-mark ${correct ? 'is-correct' : 'is-wrong'}" viewBox="0 0 124 124" aria-hidden="true" focusable="false">
+const BRUSH_PATHS = {
+  correct: ['M 64 16 C 96 18 112 44 108 70 C 104 98 76 112 52 106 C 26 100 12 76 16 52 C 20 30 38 16 58 15'],
+  partial: ['M 62 18 C 74 40 90 70 104 98 C 78 100 46 101 18 99 C 32 70 46 44 60 21'],
+  wrong: ['M 24 24 C 50 48 74 74 100 100', 'M 100 22 C 76 48 50 74 22 102'],
+};
+
+/** mark: 'correct' | 'partial' | 'wrong' (true/false geht auch). */
+export function brushMark(mark) {
+  const kind = mark === true ? 'correct' : mark === false ? 'wrong' : mark;
+  const paths = BRUSH_PATHS[kind] ?? BRUSH_PATHS.wrong;
+  return raw(`<svg class="brush-mark is-${kind}" viewBox="0 0 124 124" aria-hidden="true" focusable="false">
     ${paths.map((d, i) => `<path class="brush-stroke" style="--i:${i}" d="${d}" pathLength="100"/>`).join('')}
   </svg>`);
 }
@@ -387,4 +473,79 @@ export function sakuraPetals(count = 18) {
     const style = `--x:${n(random() * 100)}%;--delay:${n(random() * 6)}s;--duration:${n(6 + random() * 6)}s;--size:${n(10 + random() * 10)}px;--drift:${n(-60 + random() * 120)}px`;
     return `<span class="petal" style="${style}"></span>`;
   }).join('')}</div>`);
+}
+
+// ─── Namahage: der Dämon, der aufpasst, dass gelesen wird ────────────────
+
+/** Strohmähne als Zacken rund um einen Mittelpunkt. */
+function strawRuff(seed, cx, cy, inner, outer, count, fill) {
+  const random = seededRandom(seed);
+  const points = [];
+  for (let i = 0; i < count * 2; i += 1) {
+    const angle = (i / (count * 2)) * Math.PI * 2 + random() * 0.06;
+    const radius = i % 2 === 0 ? outer * (0.88 + random() * 0.2) : inner * (0.92 + random() * 0.12);
+    points.push(`${n(cx + Math.cos(angle) * radius)},${n(cy + Math.sin(angle) * radius * 1.08)}`);
+  }
+  return `<polygon points="${points.join(' ')}" fill="${fill}" stroke="#7d5f22" stroke-width="1.2" stroke-linejoin="round"/>`;
+}
+
+function strawStrands(seed, cx, cy, from, to, count) {
+  const random = seededRandom(seed);
+  return Array.from({ length: count }, () => {
+    const angle = random() * Math.PI * 2;
+    const start = from + random() * 10;
+    const end = to - random() * 14;
+    return `M ${n(cx + Math.cos(angle) * start)} ${n(cy + Math.sin(angle) * start * 1.08)} L ${n(cx + Math.cos(angle + 0.04) * end)} ${n(cy + Math.sin(angle + 0.04) * end * 1.08)}`;
+  }).join(' ');
+}
+
+export function namahage() {
+  const red = '#c23a2b';
+  const darkRed = '#8e2418';
+  return raw(`<svg class="namahage-art" viewBox="0 0 200 220" aria-hidden="true" focusable="false">
+    <g class="namahage-art__ruff">
+      ${strawRuff('kede-1', 100, 122, 62, 98, 26, '#b8924a')}
+      ${strawRuff('kede-2', 100, 120, 58, 86, 22, '#d6b469')}
+      <path d="${strawStrands('kede-3', 100, 120, 64, 96, 60)}" stroke="#8a6a2a" stroke-width="1.1" stroke-linecap="round"/>
+    </g>
+    <path d="M 60 72 C 52 52 46 32 40 10 C 57 24 71 42 79 62 Z" fill="#f1e4c3" stroke="${C.ink}" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M 140 72 C 148 52 154 32 160 10 C 143 24 129 42 121 62 Z" fill="#f1e4c3" stroke="${C.ink}" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M 52 44 q 8 -3 13 3 M 46 30 q 6 -2 10 2 M 148 44 q -8 -3 -13 3 M 154 30 q -6 -2 -10 2" fill="none" stroke="#b9a479" stroke-width="1.4" stroke-linecap="round"/>
+    <g class="namahage-art__face">
+      <path d="M 100 52 C 131 52 152 66 157 92 C 161 110 159 128 151 143 C 142 163 124 177 100 177 C 76 177 58 163 49 143 C 41 128 39 110 43 92 C 48 66 69 52 100 52 Z" fill="${red}" stroke="${C.ink}" stroke-width="2.6"/>
+      <path d="M 70 62 L 77 44 L 85 57 L 93 40 L 100 55 L 107 40 L 115 57 L 123 44 L 130 62 Q 100 51 70 62 Z" fill="${C.ink}"/>
+      <path d="M 80 74 Q 100 67 120 74 M 85 81 Q 100 76 115 81" fill="none" stroke="${darkRed}" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M 55 124 q 7 7 4 16 M 145 124 q -7 7 -4 16 M 62 112 q 4 -6 10 -6 M 138 112 q -4 -6 -10 -6" fill="none" stroke="${darkRed}" stroke-width="2" stroke-linecap="round"/>
+      <g class="namahage-art__eyes">
+        <ellipse cx="77" cy="104" rx="14" ry="12" fill="${C.kinLight}" stroke="${C.ink}" stroke-width="2.6"/>
+        <ellipse cx="123" cy="104" rx="14" ry="12" fill="${C.kinLight}" stroke="${C.ink}" stroke-width="2.6"/>
+        <circle class="namahage-art__pupil" cx="80" cy="105" r="6" fill="${C.ink}"/>
+        <circle class="namahage-art__pupil" cx="120" cy="105" r="6" fill="${C.ink}"/>
+        <circle cx="82.2" cy="102.6" r="1.9" fill="#fff"/>
+        <circle cx="122.2" cy="102.6" r="1.9" fill="#fff"/>
+      </g>
+      <path d="M 58 93 C 66 80 83 81 95 97 C 84 91 70 90 58 93 Z" fill="${C.ink}"/>
+      <path d="M 142 93 C 134 80 117 81 105 97 C 116 91 130 90 142 93 Z" fill="${C.ink}"/>
+      <path d="M 92 110 C 92 118 81 122 83 131 C 85 138 96 137 100 133 C 104 137 115 138 117 131 C 119 122 108 118 108 110 Z" fill="#a92f22" stroke="${C.ink}" stroke-width="2.2"/>
+      <ellipse cx="92" cy="131" rx="3.4" ry="2.2" fill="${C.ink}"/>
+      <ellipse cx="108" cy="131" rx="3.4" ry="2.2" fill="${C.ink}"/>
+      <g class="namahage-art__mouth">
+        <path d="M 62 143 C 77 137 123 137 138 143 C 134 164 117 172 100 172 C 83 172 66 164 62 143 Z" fill="#3a0f0b" stroke="${C.ink}" stroke-width="2.6"/>
+        <path d="M 86 165 Q 100 155 114 165 Q 100 171 86 165 Z" fill="#d9574b"/>
+        <path d="M 66 143.5 C 80 139 120 139 134 143.5 L 132 150 C 118 146.5 82 146.5 68 150 Z" fill="#fffaf0" stroke="${C.ink}" stroke-width="1.2"/>
+        <path d="M 78 141.5 V 148 M 89 140.6 V 147 M 100 140.3 V 146.6 M 111 140.6 V 147 M 122 141.5 V 148" stroke="${C.ink}" stroke-width="1"/>
+        <path d="M 74 162 L 79 145 L 85 163 Z M 126 162 L 121 145 L 115 163 Z" fill="#fffaf0" stroke="${C.ink}" stroke-width="1.4" stroke-linejoin="round"/>
+      </g>
+    </g>
+  </svg>`);
+}
+
+/** Ein kleines Torii-Tor (für den Lese-Fortschritt). */
+export function torii(className = '') {
+  return raw(`<svg class="torii ${className}" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+    <path d="M 2 8.5 Q 20 4 38 8.5 L 37 12.5 Q 20 8.6 3 12.5 Z" fill="currentColor"/>
+    <rect x="6" y="15.5" width="28" height="3" fill="currentColor"/>
+    <rect x="18.6" y="11" width="2.8" height="5" fill="currentColor"/>
+    <path d="M 9.6 11 H 13.4 L 14 38 H 9 Z M 26.6 11 H 30.4 L 31 38 H 26 Z" fill="currentColor"/>
+  </svg>`);
 }

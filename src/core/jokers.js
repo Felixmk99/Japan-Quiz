@@ -8,18 +8,22 @@ export const JOKERS = {
     name: 'Katana',
     tagline: '50 : 50',
     description: 'Ein Schwerthieb – und die Hälfte der falschen Antworten ist weg.',
+    lore: 'Japanische Schwertschmiede falteten den Stahl immer wieder – dieses Katana schneidet nur durch falsche Antworten.',
   },
   omikuji: {
     id: 'omikuji',
     name: 'Omikuji',
     tagline: 'Orakel',
     description: 'Ein Orakelzettel vom Schrein verrät dir einen Tipp.',
+    lore: 'Am Schrein zieht man Omikuji für ein paar Yen. Steht Pech darauf, knotet man den Zettel an ein Gestell – und lässt das Unglück einfach dort.',
   },
   daruma: {
     id: 'daruma',
     name: 'Daruma',
     tagline: 'Zweite Chance',
     description: 'Hinfallen, aufstehen: Liegst du falsch, darfst du noch einmal antworten.',
+    confirm: 'Er gilt für diese Frage und ist danach verbraucht – auch wenn du gleich beim ersten Mal richtig liegst.',
+    lore: 'Der Daruma hat keine Beine und keine Arme, aber er steht immer wieder auf: Nanakorobi yaoki – siebenmal hinfallen, achtmal aufstehen.',
   },
 };
 
@@ -51,8 +55,12 @@ export function numberHintRange(question, seed) {
   return [low, high];
 }
 
-/** Der Tipp für den Omikuji-Joker oder null, wenn es keinen gibt. */
-export function hintFor(question, seed = question.id) {
+/**
+ * Der Tipp für den Omikuji-Joker oder null, wenn es keinen gibt.
+ * Ohne eigenen hint erzeugt das Quiz selbst einen; bei "single" nennt das Orakel
+ * eine (noch nicht weggeschnittene) falsche Antwort.
+ */
+export function hintFor(question, seed = question.id, eliminated = []) {
   if (question.hint) return question.hint;
   switch (question.type) {
     case 'number': {
@@ -68,6 +76,12 @@ export function hintFor(question, seed = question.id) {
     case 'multiple': {
       const count = correctIndices(question).length;
       return count === 1 ? 'Nur eine einzige Antwort ist richtig.' : `Genau ${count} Antworten sind richtig.`;
+    }
+    case 'single': {
+      const wrong = remainingWrongIndices(question, eliminated);
+      if (wrong.length === 0) return null;
+      const index = wrong[Math.floor(seededRandom(seed)() * wrong.length)];
+      return `„${question.options[index]}“ ist es jedenfalls nicht.`;
     }
     default:
       return null;

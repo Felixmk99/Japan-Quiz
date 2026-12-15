@@ -1,7 +1,11 @@
+import { FACTS, FORTUNES, NAMAHAGE, PHRASES, fill } from '../../content/culture.js';
+import { countdown, shortDate } from '../../core/countdown.js';
 import { decideDuel } from '../../core/ranking.js';
-import { waveHero } from '../art.js';
+import { jokerIcon, namahage, torii, waveHero } from '../art.js';
 import { html } from '../html.js';
-import { daysUntil, layout, playerCrest, playerStatus, points } from './common.js';
+import { layout, playerCrest, playerStatus, points } from './common.js';
+
+const TORII_COUNT = 12;
 
 function scrollCard(quiz, player, record) {
   const status = playerStatus(quiz, record);
@@ -18,7 +22,7 @@ function scrollCard(quiz, player, record) {
     </a>`;
 }
 
-function duelTeaser(quiz, state, summaries) {
+function duelTeaser(summaries) {
   const duel = decideDuel(summaries);
   let text;
   if (duel.finished) {
@@ -42,15 +46,150 @@ function duelTeaser(quiz, state, summaries) {
     </a>`;
 }
 
-function countdown(quiz) {
-  if (!quiz.departureDate) return '';
-  const days = daysUntil(quiz.departureDate);
-  if (days < 0) return '';
-  const text = days === 0 ? 'Heute geht es los nach Japan!' : days === 1 ? 'Morgen geht es los nach Japan!' : null;
+// ─── Countdown mit Namahage ─────────────────────────────────────────────
+
+const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+
+/** Was der Namahage gerade zu sagen hat. */
+export function namahageSays(cd, bothDone, grumble = null) {
+  if (grumble !== null) return NAMAHAGE.grumbles[grumble % NAMAHAGE.grumbles.length];
+  const { lines } = NAMAHAGE;
+  let key;
+  if (bothDone) key = 'done';
+  else if (cd.phase === 'over') key = 'over';
+  else if (cd.phase === 'today') key = 'today';
+  else if (cd.beforeGift) key = 'beforeGift';
+  else if (cd.calendarDays === 1) key = 'tomorrow';
+  else if (cd.calendarDays <= 14) key = 'near';
+  else if (cd.calendarDays <= 60 || !cd.pagesPerDay) key = 'mid';
+  else key = 'far';
+  return fill(lines[key], {
+    days: Math.max(cd.days, 1),
+    pages: cd.pagesPerDay ? plural(cd.pagesPerDay, 'Seite', 'Seiten').replace(/^(\d+)/, 'Nur $1') : '',
+    date: cd.gift ? shortDate(cd.gift) : '',
+  });
+}
+
+function clockUnit(unit, value, ja, label) {
   return html`
-    <p class="countdown">
-      ${text ?? html`Noch <strong>${days}</strong> Tage bis zur Reise nach Japan`}
-    </p>`;
+    <span class="clock__unit">
+      <span class="clock__value" data-unit="${unit}">${String(value).padStart(unit === 'days' ? 1 : 2, '0')}</span>
+      <span class="clock__label"><span class="clock__ja" lang="ja" aria-hidden="true">${ja}</span>${label}</span>
+    </span>`;
+}
+
+function clock(cd) {
+  if (cd.phase === 'today') return html`<p class="clock__message" data-testid="countdown-message">Heute ist Abflug!</p>`;
+  if (cd.phase === 'over') return html`<p class="clock__message" data-testid="countdown-message">Gute Reise gehabt?</p>`;
+  return html`
+    <div class="clock" role="timer" aria-label="Noch ${plural(cd.days, 'Tag', 'Tage')} bis zum Abflug" data-testid="clock">
+      ${clockUnit('days', cd.days, '日', 'Tage')}
+      ${clockUnit('hours', cd.hours, '時', 'Std.')}
+      ${clockUnit('minutes', cd.minutes, '分', 'Min.')}
+      ${clockUnit('seconds', cd.seconds, '秒', 'Sek.')}
+    </div>`;
+}
+
+function readingPath(quiz, cd) {
+  if (cd.progress === null) return '';
+  const lit = Math.round(cd.progress * TORII_COUNT);
+  const percent = Math.round(cd.progress * 100);
+  const pages = quiz.book.pages;
+  return html`
+    <div class="reading-path">
+      <ol class="torii-path" aria-label="Lesezeit: ${percent} % sind schon vorbei" data-testid="torii-path">
+        ${Array.from({ length: TORII_COUNT }, (_, index) => html`<li class="torii-path__gate ${index < lit ? 'is-lit' : ''}">${torii()}</li>`)}
+      </ol>
+      <p class="torii-path__labels" aria-hidden="true">
+        <span>${shortDate(cd.gift)} Buch</span><span>${shortDate(cd.departure)} Abflug</span>
+      </p>
+      ${pages && cd.pagesPerDay && cd.phase === 'counting' ? html`
+        <p class="reading-path__pages" data-testid="pages-per-day">
+          ${cd.beforeGift ? `Ab dem ${shortDate(cd.gift)}: ` : ''}${pages} Seiten ÷ ${plural(cd.readingDays, 'Tag', 'Tage')}
+          = nur <strong>${plural(cd.pagesPerDay, 'Seite', 'Seiten')}</strong> am Tag.
+        </p>` : ''}
+    </div>`;
+}
+
+function countdownBand(ctx, bothDone) {
+  const { quiz } = ctx;
+  const cd = countdown(ctx.now, { departureDate: quiz.departureDate, giftDate: quiz.giftDate, pages: quiz.book.pages });
+  if (!cd) return '';
+  const grumble = ctx.culture?.grumble ?? null;
+  return html`
+    <section class="countdown" aria-labelledby="countdown-title" data-testid="countdown" data-phase="${cd.phase}">
+      <div class="countdown__demon">
+        <button type="button" class="namahage ${grumble !== null ? 'is-growling' : ''}" data-action="namahage"
+          aria-label="Den Namahage anstupsen" data-testid="namahage">
+          ${namahage()}
+        </button>
+        <div class="speech" role="status" data-testid="namahage-line">
+          <p class="speech__call"><span lang="ja">${NAMAHAGE.call.ja}</span></p>
+          <p class="speech__romaji">${NAMAHAGE.call.romaji} – ${NAMAHAGE.call.de}</p>
+          <p class="speech__text">${namahageSays(cd, bothDone, grumble)}</p>
+        </div>
+      </div>
+      <div class="countdown__clock">
+        <p class="eyebrow"><span lang="ja">出発まで</span> · Bis zum Abflug</p>
+        <h2 id="countdown-title" class="countdown__title">${cd.phase === 'counting' ? 'Noch so lange habt ihr Zeit zum Lesen' : 'Japan, wir kommen!'}</h2>
+        ${clock(cd)}
+        ${readingPath(quiz, cd)}
+      </div>
+      <details class="countdown__about">
+        <summary>Wer ist dieser Kerl?</summary>
+        <p><strong lang="ja-Latn">Namahage</strong> <span lang="ja">なまはげ</span> – ${NAMAHAGE.about}</p>
+      </details>
+    </section>`;
+}
+
+// ─── Japan zum Aufwärmen ────────────────────────────────────────────────
+
+function cultureCorner(ctx) {
+  const culture = ctx.culture ?? { fact: 0, phrase: 0, fortune: null };
+  const fact = FACTS[culture.fact % FACTS.length];
+  const phrase = PHRASES[culture.phrase % PHRASES.length];
+  const fortune = culture.fortune === null ? null : FORTUNES[culture.fortune % FORTUNES.length];
+  return html`
+    <section class="culture" aria-labelledby="culture-title">
+      <h2 id="culture-title" class="section-title"><span class="section-title__kanji" aria-hidden="true">和</span>Japan zum Aufwärmen</h2>
+      <div class="culture__grid">
+        <article class="card culture-card" data-testid="fact">
+          <p class="culture-card__kicker"><span lang="ja">豆知識</span> Mame-chishiki · Bohnenwissen</p>
+          <h3 class="culture-card__title">${fact.title}</h3>
+          <p class="culture-card__text">${fact.text}</p>
+          <button type="button" class="button button--ghost culture-card__button" data-action="fact" data-testid="fact-next">Noch ein Häppchen</button>
+        </article>
+
+        <article class="card culture-card culture-card--omikuji" data-testid="omikuji">
+          <p class="culture-card__kicker"><span lang="ja">おみくじ</span> Omikuji · Reise-Orakel</p>
+          ${fortune
+            ? html`
+              <div class="fortune ${fortune.reading === 'Kyo' ? 'fortune--bad' : ''}" data-testid="fortune">
+                <span class="fortune__kanji" lang="ja">${fortune.kanji}</span>
+                <div>
+                  <h3 class="culture-card__title">${fortune.meaning} <span class="fortune__reading">${fortune.reading}</span></h3>
+                  <p class="culture-card__text">${fortune.text}</p>
+                </div>
+              </div>`
+            : html`
+              <div class="fortune fortune--closed">
+                ${jokerIcon('omikuji')}
+                <p class="culture-card__text">Am Schrein schüttelt man eine Holzbox, bis ein Stäbchen herausfällt – und bekommt dazu einen Orakelzettel. Was sagt das Schicksal über eure Reise?</p>
+              </div>`}
+          <button type="button" class="button button--secondary culture-card__button" data-action="omikuji-draw" data-testid="omikuji-draw">
+            ${fortune ? 'Nochmal ziehen' : 'Orakel ziehen'}
+          </button>
+        </article>
+
+        <article class="card culture-card" data-testid="phrase">
+          <p class="culture-card__kicker"><span lang="ja">言葉</span> Kotoba · Für die Reise</p>
+          <p class="phrase__ja" lang="ja">${phrase.ja}</p>
+          <h3 class="culture-card__title">${phrase.romaji}</h3>
+          <p class="culture-card__text">${phrase.de}</p>
+          <button type="button" class="button button--ghost culture-card__button" data-action="phrase" data-testid="phrase-next">Noch ein Satz</button>
+        </article>
+      </div>
+    </section>`;
 }
 
 export function homeView(ctx) {
@@ -59,6 +198,7 @@ export function homeView(ctx) {
     ...player,
     summary: playerStatus(quiz, state.players[player.id]).summary ?? null,
   }));
+  const bothDone = summaries.every((entry) => entry.summary);
   return layout(html`
     <section class="hero" aria-labelledby="title">
       <div class="print">${waveHero()}</div>
@@ -66,9 +206,10 @@ export function homeView(ctx) {
         <p class="eyebrow">Zum Buch „${quiz.book.title}“</p>
         <h1 id="title" class="display" tabindex="-1">${quiz.title}</h1>
         <p class="lead">${quiz.intro}</p>
-        ${countdown(quiz)}
       </div>
     </section>
+
+    ${countdownBand(ctx, bothDone)}
 
     <section class="players" aria-labelledby="players-title">
       <h2 id="players-title" class="section-title"><span class="section-title__kanji" aria-hidden="true">誰</span>Wer spielt?</h2>
@@ -78,7 +219,9 @@ export function homeView(ctx) {
     </section>
 
     <section class="home-duel" aria-label="Duell">
-      ${duelTeaser(quiz, state, summaries)}
+      ${duelTeaser(summaries)}
     </section>
+
+    ${cultureCorner(ctx)}
   `, { ...ctx, wide: true, plain: true });
 }

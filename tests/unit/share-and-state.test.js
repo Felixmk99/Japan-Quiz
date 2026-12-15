@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { newProgress, nextQuestion, startQuiz, submitAnswer, summarize } from '../../src/core/game.js';
-import { decodeResult, encodeResult, quizFingerprint, shareUrl } from '../../src/core/share.js';
+import { decodeResult, encodeResult, normalizeMark, quizFingerprint, shareUrl } from '../../src/core/share.js';
 import { createState, importResult, resetPlayer, sanitizeState, updatePlayer } from '../../src/core/state.js';
 import { STORAGE_KEY, createStore } from '../../src/core/storage.js';
 import { makeQuiz } from './fixtures.js';
@@ -33,6 +33,17 @@ describe('Ergebnis-Links', () => {
     expect(decodeResult(code)).toEqual({ playerId: 'papa', fingerprint: quizFingerprint(quiz), summary });
   });
 
+  it('überträgt Teilpunkte als eigene Markierung', () => {
+    const summary = summarize(finished(), quiz);
+    expect(summary.perQuestion).toEqual(['correct', 'partial', 'correct', 'wrong']);
+    const decoded = decodeResult(encodeResult('papa', summary, quizFingerprint(quiz)));
+    expect(decoded.summary).toMatchObject({ perQuestion: summary.perQuestion, partialCount: 1 });
+  });
+
+  it('versteht alte Markierungen (true/false)', () => {
+    expect([true, false, null, 'partial', 'quatsch'].map(normalizeMark)).toEqual(['correct', 'wrong', null, 'partial', null]);
+  });
+
   it('lehnt kaputte oder manipulierte Codes ab', () => {
     const summary = summarize(finished(), quiz);
     const evil = btoa(JSON.stringify({ v: 1, p: 'papa', s: 999, m: 50, c: 1, n: 4, j: 0, r: '1000', d: null, t: null, f: 'x' }));
@@ -58,7 +69,7 @@ describe('Spielstand', () => {
   it('übernimmt ein geteiltes Ergebnis', () => {
     const { state, status } = importResult(createState(quiz), quiz, decoded());
     expect(status).toBe('imported');
-    expect(state.players.papa).toMatchObject({ status: 'done', imported: true, summary: { score: 30 } });
+    expect(state.players.papa).toMatchObject({ status: 'done', imported: true, summary: { score: 35 } });
     expect(importResult(state, quiz, decoded()).status).toBe('unchanged');
   });
 
@@ -91,6 +102,18 @@ describe('Spielstand', () => {
     expect(beyond.status).toBe('done');
   });
 
+  it('ergänzt bei alten Spielständen die Teilpunkte', () => {
+    const legacy = {
+      players: {
+        mama: { status: 'done', answers: { 'q-single': { response: 0, correct: true } }, jokers: {}, finishedAt: 5 },
+        papa: { status: 'done', imported: true, summary: { score: 10, perQuestion: [true, false, null, true] } },
+      },
+    };
+    const state = sanitizeState(legacy, quiz);
+    expect(state.players.mama.answers['q-single'].credit).toBe(1);
+    expect(state.players.papa.summary).toMatchObject({ perQuestion: ['correct', 'wrong', null, 'correct'], partialCount: 0 });
+  });
+
   it('speichert und lädt über localStorage', () => {
     const storage = fakeStorage();
     const store = createStore(storage);
@@ -100,6 +123,17 @@ describe('Spielstand', () => {
     expect(createStore(storage).load(quiz)).toEqual(sanitizeState(state, quiz));
     store.clear();
     expect(store.load(quiz)).toEqual(createState(quiz));
+  });
+
+  it('der Testmodus speichert getrennt von den echten Spielständen', () => {
+    const storage = fakeStorage();
+    const real = createStore(storage);
+    const test = createStore(storage, `${STORAGE_KEY}/test`);
+    test.save(updatePlayer(createState(quiz), 'mama', finished()));
+    expect(real.load(quiz).players.mama.status).toBe('ready');
+    expect(test.load(quiz).players.mama.status).toBe('done');
+    test.clear();
+    expect(storage.data[`${STORAGE_KEY}/test`]).toBeUndefined();
   });
 
   it('übersteht ungültiges JSON und gesperrten Speicher', () => {

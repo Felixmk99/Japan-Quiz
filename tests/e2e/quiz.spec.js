@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { NAMAHAGE } from '../../src/content/culture.js';
+import { describeCorrectAnswer } from '../../src/core/answers.js';
+import { countdown, parseLocalDate } from '../../src/core/countdown.js';
 import { maxScore, questionPoints } from '../../src/core/game.js';
 import { katanaCuts } from '../../src/core/jokers.js';
 import { answer, enterResponse, mama, papa, playQuiz, quiz, rightResponse, startQuiz, wrongResponse } from './helpers.js';
@@ -17,6 +20,70 @@ test('Startseite zeigt Titel, beide Spieler und das Duell', async ({ page }) => 
   }
   await page.getByTestId('duel-teaser').click();
   await expect(page.getByTestId('duel-waiting')).toContainText('Noch hat niemand gespielt');
+});
+
+test('Countdown bis zum Abflug: Uhr läuft, Torii zeigen die Lesezeit, der Namahage grummelt', async ({ page }) => {
+  const departure = parseLocalDate(quiz.departureDate);
+  test.skip(!departure, 'Kein Abflugdatum eingetragen');
+  // Die Uhr im Browser auf 36 Stunden und 30 Sekunden vor dem Abflug stellen.
+  const start = new Date(departure.getTime() - 36 * 3600_000 - 30_000);
+  await page.clock.install({ time: start });
+  await page.goto('./');
+  const paused = new Date(start.getTime() + 10_000);
+  await page.clock.pauseAt(paused);
+  await page.clock.runFor(1000);
+
+  const unit = (name) => page.locator(`[data-unit="${name}"]`);
+  await expect(unit('days')).toHaveText('1');
+  await expect(unit('hours')).toHaveText('12');
+  await expect(unit('minutes')).toHaveText('00');
+  const seconds = await unit('seconds').textContent();
+  await page.clock.runFor(5000);
+  await expect(unit('seconds')).not.toHaveText(seconds);
+
+  const cd = countdown(paused, { ...quiz, pages: quiz.book.pages });
+  if (cd.progress !== null) {
+    await expect(page.locator('.torii-path__gate.is-lit')).toHaveCount(Math.round(cd.progress * 12));
+  }
+  await expect(page.getByTestId('namahage-line')).toContainText(NAMAHAGE.call.romaji);
+  await page.getByTestId('namahage').click();
+  await expect(page.getByTestId('namahage-line')).toContainText(NAMAHAGE.grumbles[0]);
+  await page.getByTestId('namahage').click();
+  await expect(page.getByTestId('namahage-line')).toContainText(NAMAHAGE.grumbles[1]);
+});
+
+test('Japan zum Aufwärmen: Orakel ziehen und Häppchen weiterblättern', async ({ page }) => {
+  await page.getByTestId('omikuji-draw').click();
+  await expect(page.getByTestId('fortune')).toBeVisible();
+  const title = page.getByTestId('fact').locator('h3');
+  const first = await title.textContent();
+  await page.getByTestId('fact-next').click();
+  await expect(title).not.toHaveText(first);
+});
+
+test('das Quiz startet erst nach dem Ehrenwort', async ({ page }) => {
+  await page.goto(`#/spieler/${mama.id}`);
+  await expect(page.getByTestId('start')).toBeDisabled();
+  await page.getByTestId('pledge').check();
+  await expect(page.getByTestId('start')).toBeEnabled();
+});
+
+test('Testmodus: eigene Spielstände und Lösungen auf Knopfdruck', async ({ page }) => {
+  await startQuiz(page, mama);
+  await answer(page, quiz.questions[0], true);
+
+  await startQuiz(page, papa, './?test');
+  await expect(page.getByTestId('test-banner')).toBeVisible();
+  await expect(page.getByTestId('solution')).toHaveCount(0);
+  await page.getByTestId('toggle-solutions').click();
+  await expect(page.getByTestId('solution')).toContainText(describeCorrectAnswer(quiz.questions[0]));
+
+  await page.goto('./?test#/');
+  await expect(page.getByTestId(`player-${mama.id}`)).toContainText('Quiz starten');
+  await page.getByRole('link', { name: 'Testmodus beenden' }).click();
+  await expect(page.getByTestId('test-banner')).toHaveCount(0);
+  await expect(page.getByTestId(`player-${mama.id}`)).toContainText('Weiterspielen');
+  await expect(page.getByTestId(`player-${papa.id}`)).toContainText('Quiz starten');
 });
 
 test('kompletter Durchlauf: Mama alles richtig, Papa alles falsch – Mama gewinnt', async ({ page }) => {
@@ -122,9 +189,10 @@ test('Joker werden nur nach Bestätigung eingesetzt', async ({ page }) => {
 test('Ergebnis per Link teilen und auf einem anderen Gerät übernehmen', async ({ page, browser }) => {
   await playQuiz(page, papa, (index) => index % 2 === 0);
   const score = await page.getByTestId('final-score').locator('.score-stamp__value').textContent();
-  await page.getByTestId('share').click();
   const link = await page.getByTestId('share-url').inputValue();
   expect(link).toContain('#/import/');
+  const whatsapp = await page.getByTestId('share-whatsapp').getAttribute('href');
+  expect(decodeURIComponent(whatsapp)).toContain(link);
 
   const otherDevice = await browser.newContext();
   const other = await otherDevice.newPage();

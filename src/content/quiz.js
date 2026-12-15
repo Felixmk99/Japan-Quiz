@@ -11,23 +11,31 @@
 // ──────────
 // single    Eine Antwort ist richtig.
 //           answer: 'Text der richtigen Antwort' (genau wie in options)
-// multiple  Mehrere Antworten sind richtig. Punkte gibt es nur, wenn alle
-//           richtigen (und keine falschen) gewählt wurden.
+// multiple  Mehrere Antworten sind richtig.
 //           answer: ['Antwort A', 'Antwort C']
+//           Volle Punkte für genau die richtigen. Sonst Teilpunkte:
+//           (richtig gewählte − falsch gewählte) ÷ Anzahl richtiger Antworten.
+//           Beispiel 3 richtige: 2 davon erwischt, nichts Falsches → 7 von 10.
+//           Wer einfach alles ankreuzt, bekommt also kaum etwas.
 // number    Man tippt eine Zahl ein.
 //           answer: 3776, optional tolerance: 50 (± 50 zählt noch als richtig)
 //           und unit: 'm' (wird neben dem Eingabefeld angezeigt)
 // text      Man tippt ein Wort ein. Groß-/Kleinschreibung, Akzente und
-//           Bindestriche sind egal.
+//           Bindestriche sind egal, kleine Tippfehler auch (ab 5 Buchstaben
+//           1 Fehler, ab 9 Buchstaben 2 Fehler).
 //           answer: 'Shinkansen' oder eine Liste erlaubter Schreibweisen
+//           typos: false schaltet die Tippfehler-Toleranz für diese Frage ab.
+//
+// Zahlen dürfen wie gewohnt eingetippt werden: "3776", "3.776",
+// "ca. 3.700 m" – alles wird verstanden.
 //
 // OPTIONALE FELDER (für alle Typen)
 // ─────────────────────────────────
 // category     kleine Überschrift, z. B. ein Kapitel aus dem Buch
 // points       Punkte für diese Frage (sonst gilt pointsPerQuestion)
-// hint         Tipp für den Omikuji-Joker. Ohne hint erzeugt das Quiz bei
-//              number-, text- und multiple-Fragen selbst einen Tipp; bei
-//              single-Fragen ist der Joker ohne hint nicht verfügbar.
+// hint         Tipp für den Omikuji-Joker. Ohne hint erzeugt das Quiz selbst
+//              einen (Zahlenbereich, Anfangsbuchstabe, Anzahl richtiger
+//              Antworten bzw. bei single eine Antwort, die es nicht ist).
 // explanation  Wird nach dem Antworten angezeigt („Wusstest du …?“),
 //              z. B. mit Seitenzahl aus dem Buch.
 // image        Pfad zu einem Bild, z. B. 'assets/img/fuji.jpg'
@@ -35,29 +43,36 @@
 //
 // WICHTIG: Jede Frage braucht eine eindeutige id (nur a–z, 0–9 und -).
 // Über die id wird der Spielstand gespeichert – also nach dem Start des
-// Quiz die ids nicht mehr ändern.
+// Quiz die ids nicht mehr ändern. Und: Sobald jemand ernsthaft gespielt
+// hat, keine Fragen mehr hinzufügen oder löschen – sonst passen die
+// Ergebnisse von Mama und Papa nicht mehr zusammen.
 
 export default {
   title: 'Das große Japan-Quiz',
   book: {
     title: 'Japan: Einblicke in ein faszinierendes Land',
     author: 'Françoise Hauser',
+    pages: 272, // für „nur X Seiten am Tag“ beim Countdown
   },
   intro:
     'Ihr habt das Buch gelesen? Dann zeigt, was hängen geblieben ist – und wer von euch beiden der wahre Japan-Kenner ist.',
   dedication: 'Frohe Weihnachten – und eine unvergessliche Reise nach Japan!',
 
-  // Datum des Abflugs (JJJJ-MM-TT) für den Countdown auf der Startseite – oder null.
-  departureDate: null,
+  // Countdown auf der Startseite (JJJJ-MM-TT, Uhrzeit optional: '2027-04-01T10:30').
+  // departureDate = Abflug (null = kein Countdown), giftDate = Bescherung,
+  // ab da läuft der Lese-Fortschritt.
+  departureDate: '2027-04-01', // TODO: genaues Datum eintragen
+  giftDate: '2026-12-24',
 
   pointsPerQuestion: 10,
   shuffleOptions: true,
   jokers: ['katana', 'omikuji', 'daruma'],
 
-  // crest = Familienwappen: 'sakura' (Kirschblüte), 'fuji', 'nami' (Welle) oder 'sensu' (Fächer)
+  // crest = Wappen: 'geisha' und 'samurai' (Porträts) oder die klassischen
+  // Kamon 'sakura' (Kirschblüte), 'fuji', 'nami' (Welle) und 'sensu' (Fächer)
   players: [
-    { id: 'mama', name: 'Mama', crest: 'sakura' },
-    { id: 'papa', name: 'Papa', crest: 'fuji' },
+    { id: 'mama', name: 'Mama', crest: 'geisha' },
+    { id: 'papa', name: 'Papa', crest: 'samurai' },
   ],
 
   // ─── BEISPIELFRAGEN – bitte durch Fragen zum Buch ersetzen ─────────────

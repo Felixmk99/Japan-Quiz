@@ -1,9 +1,10 @@
 // Prüft den Fragenkatalog auf Tippfehler und Unstimmigkeiten.
 // Die Meldungen erscheinen in der Webseite (statt des Quiz) und in den Tests.
 import { QUESTION_TYPES, normalizeText } from './answers.js';
+import { parseLocalDate } from './countdown.js';
 import { JOKER_IDS } from './jokers.js';
 
-const CRESTS = ['sakura', 'fuji', 'nami', 'sensu'];
+const CRESTS = ['geisha', 'samurai', 'sakura', 'fuji', 'nami', 'sensu'];
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
 
 export function validateQuiz(quiz) {
@@ -32,8 +33,17 @@ export function validateQuiz(quiz) {
   if (quiz.pointsPerQuestion !== undefined && !(Number.isInteger(quiz.pointsPerQuestion) && quiz.pointsPerQuestion > 0)) {
     errors.push('pointsPerQuestion: muss eine ganze Zahl größer 0 sein.');
   }
-  if (quiz.departureDate && Number.isNaN(Date.parse(quiz.departureDate))) {
-    errors.push('departureDate: Bitte im Format "JJJJ-MM-TT" angeben, z. B. "2027-04-01".');
+  for (const key of ['departureDate', 'giftDate']) {
+    if (quiz[key] && !parseLocalDate(quiz[key])) {
+      errors.push(`${key}: Bitte im Format "JJJJ-MM-TT" angeben, z. B. "2027-04-01" (oder null).`);
+    }
+  }
+  if (quiz.departureDate && quiz.giftDate && parseLocalDate(quiz.giftDate) >= parseLocalDate(quiz.departureDate)) {
+    errors.push('giftDate: Das Buch sollte vor dem Abflug verschenkt werden – giftDate liegt nach departureDate.');
+  }
+  if (quiz.book?.pages !== undefined && quiz.book.pages !== null
+    && !(Number.isInteger(quiz.book.pages) && quiz.book.pages > 0)) {
+    errors.push('book.pages: muss eine ganze Zahl größer 0 sein (oder weglassen).');
   }
 
   if (!Array.isArray(quiz.questions) || quiz.questions.length === 0) {
@@ -63,6 +73,9 @@ export function validateQuestion(question) {
   if (!isText(question.question)) errors.push('"question" (der Fragetext) fehlt.');
   if (question.points !== undefined && !(Number.isInteger(question.points) && question.points > 0)) {
     errors.push('"points" muss eine ganze Zahl größer 0 sein.');
+  }
+  if (question.typos !== undefined && typeof question.typos !== 'boolean') {
+    errors.push('"typos" muss true oder false sein.');
   }
   for (const key of ['hint', 'explanation', 'category', 'image']) {
     if (question[key] !== undefined && !isText(question[key])) errors.push(`"${key}" muss ein Text sein.`);

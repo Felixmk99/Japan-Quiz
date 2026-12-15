@@ -1,6 +1,8 @@
 // Verbindet Spiellogik und Oberfläche: Routing über den URL-Hash (#/…),
 // Klicks und Eingaben, Speichern des Spielstands.
+import { FACTS, FORTUNES, PHRASES } from './content/culture.js';
 import { isResponseComplete } from './core/answers.js';
+import { countdown } from './core/countdown.js';
 import {
   currentQuestion, finalSummary, nextQuestion, startQuiz, submitAnswer, useJoker,
 } from './core/game.js';
@@ -16,21 +18,50 @@ import { playerById } from './ui/views/common.js';
 const IMPORT_MESSAGES = {
   imported: (name) => `Das Ergebnis von ${name} ist angekommen!`,
   unchanged: (name) => `Das Ergebnis von ${name} ist schon da.`,
-  'own-result': (name) => `${name} hat auf diesem Gerät selbst gespielt – dieses Ergebnis bleibt.`,
+  'own-result': (name) => `${name} hat auf diesem Gerät selbst gespielt – das Ergebnis ist schon da.`,
   mismatch: () => 'Dieses Ergebnis gehört zu anderen Fragen und kann nicht übernommen werden.',
   'unknown-player': () => 'Dieser Link ist leider ungültig.',
 };
 
-export function createApp({ root, quiz, store, win = window }) {
+const DAY = 86400000;
+
+/**
+ * testMode: eigene Probe-Spielstände, Lösungen einblendbar (Adresse mit ?test).
+ * now: liefert die aktuelle Zeit (in Tests austauschbar).
+ */
+export function createApp({ root, quiz, store, win = window, testMode = false, now = () => new Date() }) {
   let state = store.load(quiz);
   let ui = freshUi();
   let toastTimer = null;
   let lastRouteKey = null;
+  let showSolutions = false;
+
+  // Häppchen und Reisesatz wechseln jeden Tag von selbst.
+  const day = Math.floor(now().getTime() / DAY);
+  const culture = { fact: day % FACTS.length, phrase: (day * 7) % PHRASES.length, fortune: null, grumble: null };
 
   function freshUi() {
     return {
       selection: null, text: '', canSubmit: false, pendingJoker: null, justAnswered: null,
-      confirmReset: null, shareUrl: null, toast: null, focus: null,
+      confirmReset: null, pledge: false, toast: null, focus: null,
+    };
+  }
+
+  const urls = {
+    test: `${win.location.pathname}?test#/`,
+    exitTest: `${win.location.pathname}#/`,
+  };
+
+  function shareLink(playerId) {
+    const summary = finalSummary(state.players[playerId], quiz);
+    return summary ? shareUrl(win.location.href, encodeResult(playerId, summary, quizFingerprint(quiz))) : null;
+  }
+
+  function context() {
+    return {
+      quiz, state, ui, culture, testMode, showSolutions, urls, shareLink,
+      now: now(),
+      canShare: typeof win.navigator.share === 'function',
     };
   }
 
@@ -60,7 +91,7 @@ export function createApp({ root, quiz, store, win = window }) {
 
   /** Wählt die passende Ansicht – oder leitet um, wenn sie gerade nicht passt. */
   function resolveView(route) {
-    const ctx = { quiz, state, ui };
+    const ctx = context();
     if (route.name === '') return { view: homeView(ctx), title: quiz.title };
     if (route.name === 'duell') return { view: duelView(ctx), title: `Das große Duell – ${quiz.title}` };
     if (route.name === 'verwalten') return { view: manageView(ctx), title: `Spielstände – ${quiz.title}` };
@@ -216,25 +247,62 @@ export function createApp({ root, quiz, store, win = window }) {
     render();
   }
 
-  async function share(playerId) {
+  function shareText(playerId) {
     const player = playerById(quiz, playerId);
     const summary = finalSummary(state.players[playerId], quiz);
-    if (!summary) return;
-    const url = shareUrl(win.location.href, encodeResult(playerId, summary, quizFingerprint(quiz)));
-    ui.shareUrl = url;
-    ui.focus = '#share-url';
-    render();
-    const text = `${player.name} hat beim Japan-Quiz ${summary.score} von ${summary.maxScore} Punkten geholt! Öffne den Link, um das Ergebnis ins Duell zu übernehmen:`;
+    return `${player.name} hat beim Japan-Quiz ${summary.score} von ${summary.maxScore} Punkten geholt! Hier ist das Ergebnis fürs Duell:`;
+  }
+
+  async function share(playerId) {
+    const url = shareLink(playerId);
+    if (!url) return;
     try {
-      if (win.navigator.share) {
-        await win.navigator.share({ title: quiz.title, text, url });
-        return;
-      }
+      await win.navigator.share({ title: quiz.title, text: shareText(playerId), url });
+    } catch {
+      // Teilen abgebrochen: Der Link steht trotzdem zum Kopieren da.
+    }
+  }
+
+  async function copyLink(playerId) {
+    const url = shareLink(playerId);
+    if (!url) return;
+    try {
       await win.navigator.clipboard.writeText(url);
       showToast('Link kopiert – jetzt einfach per WhatsApp, SMS oder E-Mail verschicken.');
-      render();
     } catch {
-      // Teilen abgebrochen oder nicht erlaubt: Der Link steht trotzdem zum Kopieren da.
+      showToast('Kopieren ging nicht – bitte den Link unten markieren und kopieren.');
+    }
+    ui.focus = `[data-action="copy-link"][data-player="${playerId}"]`;
+    render();
+  }
+
+  /** Bittet den Browser, den Spielstand nicht von selbst aufzuräumen. */
+  function keepStorage() {
+    const storage = win.navigator.storage;
+    if (!storage?.persist) return;
+    storage.persisted?.().then((persisted) => (persisted ? null : storage.persist())).catch(() => {});
+  }
+
+  /** Häppchen, Orakel & Co.: Zustand ändern, neu zeichnen, Fokus auf dem Knopf lassen. */
+  function cultureAction(change, focusSelector) {
+    change();
+    ui.focus = focusSelector;
+    render();
+  }
+
+  /** Aktualisiert jede Sekunde die Uhr auf der Startseite. */
+  function tick() {
+    const clockElement = root.querySelector('[data-testid="countdown"]');
+    if (!clockElement) return;
+    const cd = countdown(now(), { departureDate: quiz.departureDate, giftDate: quiz.giftDate, pages: quiz.book.pages });
+    if (!cd || cd.phase !== clockElement.dataset.phase) {
+      render();
+      return;
+    }
+    for (const element of root.querySelectorAll('[data-unit]')) {
+      const unit = element.dataset.unit;
+      const value = String(cd[unit]).padStart(unit === 'days' ? 1 : 2, '0');
+      if (element.textContent !== value) element.textContent = value;
     }
   }
 
@@ -242,8 +310,10 @@ export function createApp({ root, quiz, store, win = window }) {
 
   const actions = {
     start: (target) => {
+      if (!ui.pledge) return;
       const id = target.dataset.player;
       commit(updatePlayer(state, id, startQuiz(state.players[id], quiz)));
+      keepStorage();
       win.location.hash = `#/quiz/${id}`;
     },
     next: (target) => next(target.dataset.player),
@@ -259,6 +329,23 @@ export function createApp({ root, quiz, store, win = window }) {
       render();
     },
     share: (target) => share(target.dataset.player),
+    'copy-link': (target) => copyLink(target.dataset.player),
+    fact: () => cultureAction(() => { culture.fact += 1; }, '[data-testid="fact-next"]'),
+    phrase: () => cultureAction(() => { culture.phrase += 1; }, '[data-testid="phrase-next"]'),
+    'omikuji-draw': () => cultureAction(() => {
+      let next;
+      do next = Math.floor(Math.random() * FORTUNES.length);
+      while (next === culture.fortune && FORTUNES.length > 1);
+      culture.fortune = next;
+    }, '[data-testid="omikuji-draw"]'),
+    namahage: () => cultureAction(() => {
+      culture.grumble = culture.grumble === null ? 0 : culture.grumble + 1;
+    }, '[data-testid="namahage"]'),
+    'toggle-solutions': () => {
+      showSolutions = !showSolutions;
+      ui.focus = '[data-testid="toggle-solutions"]';
+      render();
+    },
     'select-all': (target) => target.select(),
     reset: (target) => {
       ui.confirmReset = target.dataset.target;
@@ -290,6 +377,11 @@ export function createApp({ root, quiz, store, win = window }) {
 
   root.addEventListener('change', (event) => {
     if (event.target.name === 'choice') readSelection();
+    if (event.target.name === 'pledge') {
+      ui.pledge = event.target.checked;
+      const start = root.querySelector('[data-testid="start"]');
+      if (start) start.disabled = !ui.pledge;
+    }
   });
 
   root.addEventListener('input', (event) => {
@@ -332,10 +424,12 @@ export function createApp({ root, quiz, store, win = window }) {
   });
 
   win.addEventListener('hashchange', render);
+  const timer = win.setInterval(tick, 1000);
   render();
 
   return {
     get state() { return state; },
     render,
+    destroy: () => win.clearInterval(timer),
   };
 }
