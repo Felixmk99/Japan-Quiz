@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Weihnachtskarte zum großen Japan-Quiz</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="src/styles/main.css">
+  <link rel="stylesheet" href="src/styles/karte.css">
+  <script type="module" src="src/karte.js"></script>
+</head>
+<body class="karte-seite">
+  <!-- Die Karte zum Ausdrucken und ins Buch legen (DIN A5 auf einem A4-Blatt, mit Schnittmarken).
+       Druckfertig als PDF: npm run images. Der QR-Code kommt aus scripts/make-qr.py. -->
+  <div class="karte-hinweis">
+    <p><strong>Die Weihnachtskarte zum Quiz.</strong> Auf A4 drucken (Größe 100 %, Hintergrundgrafiken an),
+      an den Ecken ausschneiden und ins Buch legen.</p>
+    <button type="button" class="button button--primary" data-action="print">Drucken</button>
+  </div>
+
+  <div class="karte-bogen">
+    <span class="karte-marke karte-marke--ol" aria-hidden="true"></span>
+    <span class="karte-marke karte-marke--or" aria-hidden="true"></span>
+    <span class="karte-marke karte-marke--ul" aria-hidden="true"></span>
+    <span class="karte-marke karte-marke--ur" aria-hidden="true"></span>
+
+    <main class="karte">
+      <div class="karte__druck" data-art="wave"></div>
+
+      <header class="karte__kopf">
+        <p class="karte__eyebrow"><span lang="ja">招待状</span> · Shotaijo · Eure Einladung</p>
+        <h1 class="karte__titel">Das große Japan-Quiz</h1>
+        <p class="karte__duell"><span data-quiz="duel">Mama gegen Papa</span>. Wer hat das Buch wirklich gelesen?</p>
+      </header>
+
+      <figure class="karte__qr">
+        <p class="karte__qr-text karte__qr-text--links">
+          <strong>Handy-Kamera draufhalten</strong>
+          Die ganz normale Kamera reicht.
+          <span class="karte__pfeil" aria-hidden="true">→</span>
+        </p>
+        <div class="karte__qr-rahmen">
+          <img src="assets/qr.svg" alt="QR-Code zur Webseite des Quiz" width="164" height="164">
+          <span class="karte__qr-siegel" aria-hidden="true"><span>読</span><span>め</span></span>
+        </div>
+        <p class="karte__qr-text karte__qr-text--rechts">
+          <span class="karte__pfeil" aria-hidden="true">←</span>
+          <strong>Link antippen, fertig.</strong>
+          Einfacher als Essen mit Stäbchen.
+        </p>
+        <figcaption class="karte__url">felixmk99.github.io/Japan-Quiz</figcaption>
+      </figure>
+
+      <ol class="karte__schritte">
+        <li>
+          <span class="karte__nr" lang="ja" aria-hidden="true">一</span>
+          <p><strong>Erst lesen.</strong> <span data-quiz="reading">272 Seiten bis zum Abflug am 12.5., das sind nur 2 Seiten am Tag.</span>
+            Auf der Webseite zählt ein Namahage mit, ein Dämon, der nach Faulpelzen sucht.</p>
+        </li>
+        <li>
+          <span class="karte__nr" lang="ja" aria-hidden="true">二</span>
+          <p><strong>Dann spielen.</strong> Jeder spielt das Quiz einmal, am besten auf dem eigenen Handy.
+            Buch zu, Google aus, Ehrenwort! Drei Joker helfen, wenn es eng wird.</p>
+        </li>
+        <li>
+          <span class="karte__nr" lang="ja" aria-hidden="true">三</span>
+          <p><strong>Siegerehrung.</strong> Sind beide fertig, geht sie von selbst los. Dem Sieger winkt die
+            goldene Glückskatze, dem anderen ein Daruma mit nur einem Auge.</p>
+        </li>
+      </ol>
+
+      <footer class="karte__fuss">
+        <p><span lang="ja">メリークリスマス</span> <em>Merii Kurisumasu!</em> Frohe Weihnachten und eine unvergessliche Reise nach Japan.</p>
+        <p class="karte__unterschrift">Von</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

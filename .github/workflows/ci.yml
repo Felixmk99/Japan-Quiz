@@ -61,7 +61,7 @@ jobs:
       - name: Dateien sammeln
         run: |
           mkdir _site
-          cp -r index.html src assets _site/
+          cp -r index.html karte.html src assets _site/
 
       - uses: actions/configure-pages@v5
 

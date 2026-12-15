@@ -1,6 +1,7 @@
 // Erzeugt die Bilder, die nicht von Hand gezeichnet werden, aus den SVG-Grafiken der Seite:
 //   assets/og.jpg               Vorschau für WhatsApp & Co. (1200 × 630, klein genug für WhatsApp)
 //   assets/apple-touch-icon.png Symbol auf dem Home-Bildschirm (180 × 180)
+//   Weihnachtskarte.pdf          die Karte aus karte.html, druckfertig auf A4 (nicht im Repository)
 // Start: `npm run images` (braucht den Playwright-Browser, siehe README → Tests).
 import { readFile, writeFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
@@ -9,7 +10,7 @@ import { chromium } from '@playwright/test';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const ORIGIN = 'http://bilder.local';
-const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png' };
 
 const page = (body, style) => `<!doctype html>
 <html lang="de"><head><meta charset="utf-8">
@@ -77,6 +78,16 @@ try {
     console.log(`${out} (${width} × ${height})`);
     await context.close();
   }
+
+  // Die Weihnachtskarte als PDF: A4 mit Schnittmarken, Hintergrund mitgedruckt
+  const context = await browser.newContext();
+  await context.route(`${ORIGIN}/**`, serve);
+  const card = await context.newPage();
+  await card.goto(`${ORIGIN}/karte.html`);
+  await card.waitForSelector('body[data-ready="true"]');
+  await card.pdf({ path: join(ROOT, 'Weihnachtskarte.pdf'), preferCSSPageSize: true, printBackground: true });
+  console.log('Weihnachtskarte.pdf (A4, Karte in A5)');
+  await context.close();
 } finally {
   await browser.close();
 }

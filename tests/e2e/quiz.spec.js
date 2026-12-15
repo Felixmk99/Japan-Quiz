@@ -31,6 +31,19 @@ test('Links zeigen eine Vorschau, und es gibt ein Symbol für den Home-Bildschir
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', quiz.title);
 });
 
+test('die Weihnachtskarte zeigt Welle, Namen, Lesepensum und einen QR-Code', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('./karte.html');
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('.karte .wave-hero')).toBeVisible();
+  await expect(page.locator('.karte__duell')).toContainText(`${mama.name} gegen ${papa.name}`);
+  const cd = countdown(parseLocalDate(quiz.giftDate), { departureDate: quiz.departureDate, giftDate: quiz.giftDate, pages: quiz.book.pages });
+  await expect(page.locator('[data-quiz="reading"]')).toContainText(`nur ${cd.pagesPerDay} Seite`);
+  expect(await page.locator('.karte__qr img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('Countdown bis zum Abflug: Uhr läuft, Torii zeigen die Lesezeit, der Namahage grummelt', async ({ page }) => {
   const departure = parseLocalDate(quiz.departureDate);
   test.skip(!departure, 'Kein Abflugdatum eingetragen');
