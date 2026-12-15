@@ -341,6 +341,11 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     namahage: () => cultureAction(() => {
       culture.grumble = culture.grumble === null ? 0 : culture.grumble + 1;
     }, '[data-testid="namahage"]'),
+    'to-countdown': () => {
+      const band = root.querySelector('[data-testid="countdown"]');
+      band?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      band?.querySelector('[data-testid="namahage"]')?.focus({ preventScroll: true });
+    },
     'toggle-solutions': () => {
       showSolutions = !showSolutions;
       ui.focus = '[data-testid="toggle-solutions"]';

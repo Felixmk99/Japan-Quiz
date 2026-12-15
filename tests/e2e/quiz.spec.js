@@ -33,7 +33,9 @@ test('Countdown bis zum Abflug: Uhr läuft, Torii zeigen die Lesezeit, der Namah
   await page.clock.pauseAt(paused);
   await page.clock.runFor(1000);
 
-  const unit = (name) => page.locator(`[data-unit="${name}"]`);
+  // Oben ein kleiner Hinweis, die große Uhr mit dem Namahage weiter unten
+  await expect(page.getByTestId('hero-countdown')).toContainText('Noch 1 Tag bis zum Abflug');
+  const unit = (name) => page.getByTestId('clock').locator(`[data-unit="${name}"]`);
   await expect(unit('days')).toHaveText('1');
   await expect(unit('hours')).toHaveText('12');
   await expect(unit('minutes')).toHaveText('00');

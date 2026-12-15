@@ -450,13 +450,28 @@ p {
 
 .hero {
   display: grid;
+  justify-items: center;
   gap: clamp(1.25rem, 3vw, 2.5rem);
   align-items: center;
-  margin-top: 0.5rem;
+  margin-top: 0.25rem;
+  text-align: center;
 }
 
+@media (max-width: 899px) {
+  .hero {
+    gap: 1rem;
+  }
+
+  .hero .lead {
+    font-size: 1.02em;
+  }
+}
+
+/* Auf dem Handy eine kleine Holzschnitt-Postkarte – das Quiz steht im Mittelpunkt. */
 .print {
   position: relative;
+  width: min(62%, 15rem);
+  transform: rotate(-1.5deg);
   padding: clamp(0.4rem, 1.2vw, 0.75rem);
   border: 2px solid var(--ink);
   background: var(--washi-light);
@@ -499,9 +514,54 @@ p {
   margin-top: 0.25rem;
 }
 
+.hero__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.9rem;
+  padding: 0.3rem 0.9rem 0.3rem 0.35rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--washi-light);
+  box-shadow: 3px 3px 0 var(--shu);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hero__chip:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--shu);
+}
+
+.hero__chip-ja {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--shu);
+  color: var(--washi-light);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+}
+
+.hero__chip strong {
+  color: var(--shu);
+}
+
 @media (min-width: 900px) {
   .hero {
-    grid-template-columns: 1.35fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    justify-items: stretch;
+    text-align: left;
+  }
+
+  .print {
+    width: 100%;
+    max-width: 29rem;
+    justify-self: end;
+    transform: none;
   }
 
   .hero__text {
@@ -873,7 +933,7 @@ p {
 /* ─── Spielerwahl ────────────────────────────────────────────────── */
 
 .players {
-  margin-top: clamp(2.5rem, 6vw, 4rem);
+  margin-top: clamp(1.75rem, 5vw, 3.25rem);
 }
 
 /* Hängerollen (Kakejiku) für Mama und Papa */

@@ -192,6 +192,23 @@ function cultureCorner(ctx) {
     </section>`;
 }
 
+/** Kleiner Hinweis ganz oben: Wie lange noch bis zum Abflug? (Die große Uhr kommt weiter unten.) */
+function heroCountdown(ctx) {
+  const { quiz } = ctx;
+  const cd = countdown(ctx.now, { departureDate: quiz.departureDate, giftDate: quiz.giftDate });
+  if (!cd || cd.phase === 'over') return '';
+  let text;
+  if (cd.phase === 'today') text = html`<strong>Heute</strong> geht’s los nach Japan!`;
+  else if (cd.calendarDays === 1) text = html`<strong>Morgen</strong> geht’s los nach Japan!`;
+  else text = html`Noch <strong>${cd.days} ${cd.days === 1 ? 'Tag' : 'Tage'}</strong> bis zum Abflug`;
+  return html`
+    <button type="button" class="hero__chip" data-action="to-countdown" data-testid="hero-countdown">
+      <span class="hero__chip-ja" lang="ja">出発まで</span>
+      <span>${text}</span>
+      <span aria-hidden="true">↓</span>
+    </button>`;
+}
+
 export function homeView(ctx) {
   const { quiz, state } = ctx;
   const summaries = quiz.players.map((player) => ({
@@ -206,10 +223,9 @@ export function homeView(ctx) {
         <p class="eyebrow">Zum Buch „${quiz.book.title}“</p>
         <h1 id="title" class="display" tabindex="-1">${quiz.title}</h1>
         <p class="lead">${quiz.intro}</p>
+        ${heroCountdown(ctx)}
       </div>
     </section>
-
-    ${countdownBand(ctx, bothDone)}
 
     <section class="players" aria-labelledby="players-title">
       <h2 id="players-title" class="section-title"><span class="section-title__kanji" aria-hidden="true">誰</span>Wer spielt?</h2>
@@ -221,6 +237,8 @@ export function homeView(ctx) {
     <section class="home-duel" aria-label="Duell">
       ${duelTeaser(summaries)}
     </section>
+
+    ${countdownBand(ctx, bothDone)}
 
     ${cultureCorner(ctx)}
   `, { ...ctx, wide: true, plain: true });
