@@ -1,7 +1,13 @@
-// Prüft die echte Firebase-Datenbank: Sind die Regeln aus firebase.rules.json
-// richtig eingetragen? Start: `npm run check:firebase`
-// Benutzt nur den Bereich des Testmodus und stellt ihn hinterher wieder her.
+// Prüft die echte Firebase-Datenbank.
+//
+//   npm run check:firebase              Sind die Regeln aus firebase.rules.json richtig eingetragen?
+//                                       (Benutzt nur den Bereich des Testmodus und stellt ihn wieder her.)
+//   npm run check:firebase -- --duell   Was liegt im Bereich der echten Spielstände?
+//   npm run check:firebase -- --leeren  Diesen Bereich leeren, z. B. vor der Übergabe nach eigenen Proben.
+//                                       Sonst sähe ein Handy von Mama oder Papa beim ersten Öffnen
+//                                       schon ein „fertiges“ Ergebnis.
 import quiz from '../src/content/quiz.js';
+import { decodeResult, quizFingerprint } from '../src/core/share.js';
 import { AREAS, ROOT } from '../src/core/sync.js';
 
 const base = quiz.onlineDuel?.replace(/\/+$/, '');
@@ -22,6 +28,45 @@ async function call(address, method = 'GET', body) {
   });
   const data = await response.json().catch(() => null);
   return { status: response.status, data };
+}
+
+const names = Object.fromEntries(quiz.players.map((entry) => [entry.id, entry.name]));
+
+/** Zeigt, was im Bereich der echten Spielstände liegt. */
+async function showDuel() {
+  const { status, data } = await call(`${area(AREAS.real)}.json`);
+  if (status !== 200) {
+    console.log(`Lesen ging nicht (${status}). Sind die Regeln veröffentlicht?`);
+    return false;
+  }
+  const entries = Object.entries(data ?? {});
+  if (!entries.length) {
+    console.log('Der Bereich der echten Spielstände ist leer. Mama und Papa starten bei null.');
+    return true;
+  }
+  const fingerprint = quizFingerprint(quiz);
+  for (const [id, code] of entries) {
+    const decoded = typeof code === 'string' ? decodeResult(code) : null;
+    if (!decoded) {
+      console.log(`• ${names[id] ?? id}: unlesbarer Eintrag`);
+      continue;
+    }
+    const { summary } = decoded;
+    const date = summary.finishedAt ? new Date(summary.finishedAt).toLocaleString('de-DE') : 'unbekannt';
+    const fits = decoded.fingerprint === fingerprint ? 'passt zu den aktuellen Fragen' : 'gehört zu anderen Fragen (wird ignoriert)';
+    console.log(`• ${names[id] ?? id}: ${summary.score} von ${summary.maxScore} Punkten, fertig am ${date}, ${fits}`);
+  }
+  return true;
+}
+
+if (process.argv.includes('--duell') || process.argv.includes('--leeren')) {
+  console.log(`Datenbank: ${base}\n`);
+  if (process.argv.includes('--leeren')) {
+    const results = await Promise.all(quiz.players.map((entry) => call(`${area(AREAS.real)}/${entry.id}.json`, 'DELETE')));
+    const failed = results.filter((result) => result.status !== 200).length;
+    console.log(failed ? `Löschen ging nicht (${failed} Fehler).\n` : 'Gelöscht.\n');
+  }
+  process.exit((await showDuel()) ? 0 : 1);
 }
 
 let failures = 0;
@@ -49,5 +94,6 @@ await expectStatus('Aufräumen', previous === null ? call(testPlayer, 'DELETE') 
 if (before.status === 401) {
   console.log('\nAlles abgewiesen: Sind die Regeln aus firebase.rules.json in der Firebase-Konsole eingefügt und veröffentlicht?');
 }
-console.log(failures ? `\n${failures} Prüfung(en) fehlgeschlagen.` : '\nAlles in Ordnung – die automatische Siegerehrung kann loslegen.');
+console.log(failures ? `\n${failures} Prüfung(en) fehlgeschlagen.` : '\nAlles in Ordnung, die automatische Siegerehrung kann loslegen.');
+console.log('Was im Bereich der echten Spielstände liegt, zeigt: npm run check:firebase -- --duell');
 process.exit(failures ? 1 : 0);
