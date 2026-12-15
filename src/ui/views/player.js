@@ -84,6 +84,8 @@ export function shareBox(ctx, player) {
     intro = `${other.name} hat das Ergebnis schon geschickt. Schick deins zurück – dann erscheint die Siegerehrung auch auf dem Handy von ${other.name}.`;
   } else if (otherRecord.status === 'done') {
     intro = 'Ihr habt beide auf diesem Gerät gespielt – die Siegerehrung ist schon freigeschaltet. Den Link braucht ihr nur noch als Sicherung.';
+  } else if (ctx.online) {
+    intro = `Spielt ${other.name} auf einem anderen Handy? Euer Ergebnis wird automatisch übers Internet abgeglichen – sobald ihr beide fertig seid, erscheint die Siegerehrung auf beiden Handys. Klappt das mal nicht (z. B. ohne Internet), schickt euch einfach diesen Link.`;
   } else {
     intro = `Spielt ${other.name} auf einem anderen Handy? Dann schickt euch gegenseitig eure Ergebnis-Links. Auf jedem Handy, das beide Ergebnisse kennt, gibt’s die Siegerehrung. Die Antworten bleiben dabei geheim.`;
   }
@@ -145,7 +147,7 @@ export function resultView(ctx, player) {
           ${otherDone
             ? html`<a class="button button--primary button--large" href="#/duell" data-testid="to-duel">Ihr seid beide fertig – zur Siegerehrung!</a>`
             : html`
-              <p class="result__next" data-testid="result-next">Jetzt fehlt nur noch ${other.name}. Sobald beide fertig sind, gibt’s die Siegerehrung – mit Hauptpreis und Trostpreis.</p>
+              <p class="result__next" data-testid="result-next">Jetzt fehlt nur noch ${other.name}. Sobald beide fertig sind${ctx.online ? ' – egal auf welchem Handy –' : ''}, gibt’s die Siegerehrung – mit Hauptpreis und Trostpreis.</p>
               <a class="button button--primary button--large" href="#/">Jetzt ist ${other.name} dran!</a>`}
         </div>
       </div>

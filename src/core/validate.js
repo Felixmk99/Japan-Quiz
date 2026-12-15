@@ -30,6 +30,10 @@ export function validateQuiz(quiz) {
   if (quiz.jokers !== undefined && (!Array.isArray(quiz.jokers) || quiz.jokers.some((id) => !JOKER_IDS.includes(id)))) {
     errors.push(`jokers: Erlaubt sind nur ${JOKER_IDS.join(', ')}.`);
   }
+  if (quiz.onlineDuel !== undefined && quiz.onlineDuel !== null
+    && !(typeof quiz.onlineDuel === 'string' && /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\/?$/i.test(quiz.onlineDuel.trim()))) {
+    errors.push('onlineDuel: die Adresse der Firebase-Datenbank, z. B. "https://japan-quiz-default-rtdb.europe-west1.firebasedatabase.app" (oder null).');
+  }
   if (quiz.pointsPerQuestion !== undefined && !(Number.isInteger(quiz.pointsPerQuestion) && quiz.pointsPerQuestion > 0)) {
     errors.push('pointsPerQuestion: muss eine ganze Zahl größer 0 sein.');
   }

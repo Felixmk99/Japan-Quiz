@@ -113,7 +113,9 @@ export function duelView(ctx) {
           <p class="duel__waiting" data-testid="duel-waiting">
             ${duel.waitingFor.length === 2
               ? 'Noch hat niemand gespielt. Wer traut sich zuerst?'
-              : `Das Duell wartet noch auf ${duel.waitingFor[0].name}. Erst wenn ihr beide fertig seid, wird die Trophäe verliehen – und die Auflösung freigeschaltet. Hat ${duel.waitingFor[0].name} schon auf einem anderen Handy gespielt? Dann einfach den Ergebnis-Link von ${duel.waitingFor[0].name} hier öffnen.`}
+              : `Das Duell wartet noch auf ${duel.waitingFor[0].name}. Erst wenn ihr beide fertig seid, wird die Trophäe verliehen – und die Auflösung freigeschaltet. ${ctx.online
+                ? `Spielt ${duel.waitingFor[0].name} auf einem anderen Handy, geht es hier von selbst weiter, sobald ${duel.waitingFor[0].name} fertig ist.`
+                : `Hat ${duel.waitingFor[0].name} schon auf einem anderen Handy gespielt? Dann einfach den Ergebnis-Link von ${duel.waitingFor[0].name} hier öffnen.`}`}
           </p>`}
       ${localPlayers.map((player) => shareBox(ctx, player))}
     </section>

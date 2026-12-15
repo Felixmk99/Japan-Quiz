@@ -50,6 +50,8 @@ describe('validateQuiz', () => {
     expect(validateQuiz(makeQuiz({ departureDate: '2026-12-01', giftDate: '2026-12-24' })).join()).toMatch(/nach departureDate/);
     expect(validateQuiz(makeQuiz({ book: { title: 'x', author: 'y', pages: -3 } })).join()).toMatch(/book\.pages/);
     expect(validateQuiz(makeQuiz({ book: { title: 'x', author: 'y', cover: 42 } })).join()).toMatch(/book\.cover/);
+    expect(validateQuiz(makeQuiz({ onlineDuel: 'http://unsicher.example.com' })).join()).toMatch(/onlineDuel/);
+    expect(validateQuiz(makeQuiz({ onlineDuel: 'https://quiz-default-rtdb.europe-west1.firebasedatabase.app/' }))).toEqual([]);
     expect(validateQuiz(makeQuiz({ departureDate: '2027-04-01T10:30', giftDate: '2026-12-24' }))).toEqual([]);
     expect(validateQuiz(makeQuiz({ questions: [] })).join()).toMatch(/noch keine Fragen/);
     const crest = makeQuiz();

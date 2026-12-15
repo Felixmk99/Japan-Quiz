@@ -24,12 +24,14 @@ const IMPORT_MESSAGES = {
 };
 
 const DAY = 86400000;
+const SYNC_EVERY_MS = 6000;
 
 /**
  * testMode: eigene Probe-Spielstände, Lösungen einblendbar (Adresse mit ?test).
  * now: liefert die aktuelle Zeit (in Tests austauschbar).
+ * sync: Abgleich mit der Online-Datenbank (siehe core/sync.js) oder null = nur per Link.
  */
-export function createApp({ root, quiz, store, win = window, testMode = false, now = () => new Date() }) {
+export function createApp({ root, quiz, store, win = window, testMode = false, now = () => new Date(), sync = null }) {
   let state = store.load(quiz);
   let savedText = store.read();
   let ui = freshUi();
@@ -53,15 +55,21 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     exitTest: `${win.location.pathname}#/`,
   };
 
-  function shareLink(playerId) {
+  function resultCode(playerId) {
     const summary = finalSummary(state.players[playerId], quiz);
-    return summary ? shareUrl(win.location.href, encodeResult(playerId, summary, quizFingerprint(quiz))) : null;
+    return summary ? encodeResult(playerId, summary, quizFingerprint(quiz)) : null;
+  }
+
+  function shareLink(playerId) {
+    const code = resultCode(playerId);
+    return code ? shareUrl(win.location.href, code) : null;
   }
 
   function context() {
     return {
       quiz, state, ui, culture, testMode, showSolutions, urls, shareLink,
       now: now(),
+      online: Boolean(sync),
       canShare: typeof win.navigator.share === 'function',
     };
   }
@@ -83,6 +91,90 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     savedText = text;
     state = store.load(quiz);
     render();
+  }
+
+  // ─── Abgleich mit der Online-Datenbank ────────────────────────────────
+
+  const bothDone = () => quiz.players.every((player) => finalSummary(state.players[player.id], quiz));
+  let syncsRunning = 0;
+  let syncQueue = Promise.resolve();
+
+  /** Ein Code, den dieses Quiz übernehmen kann (richtiger Fragenkatalog). */
+  function usableCode(code) {
+    const decoded = typeof code === 'string' ? decodeResult(code) : null;
+    return Boolean(decoded && decoded.fingerprint === quizFingerprint(quiz));
+  }
+
+  /** Eigenes, auf diesem Gerät erspieltes Ergebnis (nicht übernommen). */
+  function ownCode(playerId) {
+    return state.players[playerId].imported ? null : resultCode(playerId);
+  }
+
+  /**
+   * Lädt eigene Ergebnisse hoch und übernimmt die vom anderen Handy.
+   * finished: Wer gerade fertig geworden ist – dessen Ergebnis wird auf jeden Fall hochgeladen.
+   * Sonst nur, wenn online noch keins liegt (z. B. weil es ohne Internet beendet wurde) –
+   * so überschreiben sich zwei Geräte nie gegenseitig.
+   */
+  function syncNow(finished = null) {
+    if (!sync || (syncsRunning > 0 && !finished)) return syncQueue;
+    syncsRunning += 1;
+    syncQueue = syncQueue
+      .then(async () => {
+        if (finished && ownCode(finished)) await sync.push(finished, ownCode(finished));
+        const remote = await sync.pull();
+        for (const player of quiz.players) {
+          const code = ownCode(player.id);
+          if (code && !usableCode(remote[player.id])) await sync.push(player.id, code);
+        }
+        takeOver(remote);
+      })
+      .catch(() => {
+        // Kein Internet o. Ä.: beim nächsten Mal klappt's – notfalls gibt es den Link.
+      })
+      .finally(() => {
+        syncsRunning -= 1;
+      });
+    return syncQueue;
+  }
+
+  function takeOver(remote) {
+    reloadIfChanged();
+    const finishedBefore = bothDone();
+    let next = state;
+    const arrived = [];
+    for (const player of quiz.players) {
+      const decoded = remote[player.id] ? decodeResult(remote[player.id]) : null;
+      // Wer hier gerade selbst spielt, wird nicht überschrieben.
+      if (!decoded || decoded.playerId !== player.id || next.players[player.id].status === 'playing') continue;
+      const result = importResult(next, quiz, decoded);
+      if (result.status === 'imported') {
+        next = result.state;
+        arrived.push(player.name);
+      }
+    }
+    if (!arrived.length) return;
+    commit(next);
+    const route = parseRoute().name;
+    if (route === 'quiz') return; // nicht mitten in eine Frage hineinfunken
+    const names = arrived.join(' und ');
+    if (bothDone() && !finishedBefore) {
+      showToast(`${names} ${arrived.length > 1 ? 'sind' : 'ist'} fertig – Zeit für die Siegerehrung!`);
+      // Von der Startseite oder dem eigenen Ergebnis direkt zur Siegerehrung
+      if (route === '' || route === 'ergebnis') {
+        win.location.hash = '#/duell';
+        return;
+      }
+    } else {
+      showToast(`Das Ergebnis von ${names} ist angekommen.`);
+    }
+    render();
+  }
+
+  /** Solange das Duell noch offen ist, regelmäßig nachschauen (nur bei sichtbarer Seite). */
+  function poll() {
+    if (win.document.visibilityState === 'hidden' || parseRoute().name === 'quiz' || bothDone()) return;
+    syncNow();
   }
 
   function parseRoute() {
@@ -237,6 +329,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     commit(updatePlayer(state, playerId, progress));
     if (progress.status === 'done') {
       win.location.hash = `#/ergebnis/${playerId}`;
+      syncNow(playerId);
     } else {
       ui.focus = '.question__text';
       render();
@@ -380,6 +473,8 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     'reset-confirm': (target) => {
       const id = target.dataset.target;
       commit(id === 'all' ? createState(quiz) : resetPlayer(state, id));
+      // Auch online löschen, sonst käme das alte Ergebnis beim nächsten Abgleich zurück.
+      sync?.remove(id === 'all' ? quiz.players.map((player) => player.id) : [id]).catch(() => {});
       ui.confirmReset = null;
       showToast(id === 'all' ? 'Alle Spielstände wurden zurückgesetzt.' : `${playerById(quiz, id).name} kann neu starten.`);
       render();
@@ -452,16 +547,27 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
   win.addEventListener('storage', (event) => {
     if (event.key === null || event.key === store.key) reloadIfChanged();
   });
-  win.addEventListener('pageshow', reloadIfChanged);
+  win.addEventListener('pageshow', () => {
+    reloadIfChanged();
+    poll();
+  });
   win.document.addEventListener('visibilitychange', () => {
-    if (win.document.visibilityState === 'visible') reloadIfChanged();
+    if (win.document.visibilityState !== 'visible') return;
+    reloadIfChanged();
+    poll();
   });
   const timer = win.setInterval(tick, 1000);
+  const syncTimer = sync ? win.setInterval(poll, SYNC_EVERY_MS) : null;
   render();
+  if (sync) syncNow();
 
   return {
     get state() { return state; },
     render,
-    destroy: () => win.clearInterval(timer),
+    sync: syncNow,
+    destroy: () => {
+      win.clearInterval(timer);
+      if (syncTimer) win.clearInterval(syncTimer);
+    },
   };
 }

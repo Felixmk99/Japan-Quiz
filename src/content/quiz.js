@@ -65,6 +65,11 @@ export default {
   departureDate: '2027-05-12', // Abflug nach Japan
   giftDate: '2026-12-24',
 
+  // Automatische Siegerehrung, wenn Mama und Papa auf verschiedenen Handys spielen:
+  // Adresse der Firebase Realtime Database (Einrichtung siehe README).
+  // null = aus – dann schickt man sich die Ergebnisse per Link.
+  onlineDuel: null,
+
   pointsPerQuestion: 10,
   shuffleOptions: true,
   jokers: ['katana', 'omikuji', 'daruma'],

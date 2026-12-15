@@ -55,20 +55,59 @@ z. B. auf GitHub Pages.
 
 ### Spielen Mama und Papa auf verschiedenen Handys – gleichzeitig?
 
-Geht! Jede:r spielt im eigenen Browser. Nach dem Quiz gibt es auf der Ergebnisseite den Kasten
-**„Ergebnis verschicken“** mit „Per WhatsApp senden“ und „Link kopieren“. Wer den Link öffnet,
-hat das Ergebnis im Duell – die einzelnen Antworten bleiben dabei geheim. Damit beide die
-Siegerehrung sehen, schickt am besten jede:r den Link in den Familienchat.
+Geht! Jede:r spielt im eigenen Browser. Ist die **automatische Siegerehrung** eingerichtet (siehe
+unten), landet jedes fertige Ergebnis in einer kleinen Online-Datenbank. Jedes Handy schaut dort
+beim Öffnen und – solange das Duell noch offen ist – alle paar Sekunden nach. Sobald beide fertig
+sind, erscheint die **Siegerehrung** (Hauptpreis, Trostpreis – oder bei Gleichstand für beide) auf
+beiden Handys von selbst. Die einzelnen Antworten bleiben dabei geheim: Übertragen wird nur, was
+auch im Ergebnis-Link steckt (Punkte, richtig/falsch pro Frage, Joker, Dauer).
 
-Die **Siegerehrung** (Hauptpreis, Trostpreis – oder bei Gleichstand für beide) erscheint auf jedem
-Gerät, das beide Ergebnisse kennt: automatisch, wenn beide dort gespielt haben, sonst sobald der
-Link des anderen geöffnet wurde. Schicken sich beide ihren Link, gibt’s die Siegerehrung also auf
-beiden Handys.
+Ohne Datenbank (oder ohne Internet) geht es per Link: Auf der Ergebnisseite gibt es den Kasten
+**„Ergebnis verschicken“** mit „Per WhatsApp senden“ und „Link kopieren“. Wer den Link des anderen
+öffnet, hat beide Ergebnisse – und damit die Siegerehrung.
 
-Das ist auch die **Sicherung**: Browser (vor allem Safari) räumen Daten von Seiten, die lange
-nicht besucht wurden, manchmal auf. Öffnet man dann den eigenen Link aus dem Chat, ist das
-Ergebnis wieder da. Eine echte Live-Verbindung zwischen den Geräten bräuchte einen Server mit
-Datenbank – das ist hier bewusst nicht nötig.
+Der Link ist außerdem die **Sicherung**: Browser (vor allem Safari) räumen Daten von Seiten, die
+lange nicht besucht wurden, manchmal auf. Öffnet man dann den eigenen Link aus dem Chat, ist das
+Ergebnis wieder da.
+
+### Automatische Siegerehrung einrichten (Firebase, kostenlos)
+
+1. Auf [console.firebase.google.com](https://console.firebase.google.com) ein Projekt anlegen
+   (z. B. „japan-quiz“, Google Analytics braucht es nicht) – oder ein vorhandenes nehmen.
+2. Links **Build → Realtime Database → Datenbank erstellen**, Standort **Belgien (europe-west1)**,
+   „Im gesperrten Modus starten“.
+3. Im Tab **Regeln** Folgendes einfügen und **Veröffentlichen** (hat die Datenbank schon Regeln,
+   nur den Block `"japanQuiz"` dazunehmen; heißen die Spieler anders, `mama`/`papa` anpassen):
+
+   ```json
+   {
+     "rules": {
+       "japanQuiz": {
+         "$bereich": {
+           ".read": "$bereich === 'duell' || $bereich === 'test'",
+           "$spieler": {
+             ".write": "($bereich === 'duell' || $bereich === 'test') && ($spieler === 'mama' || $spieler === 'papa')",
+             ".validate": "newData.isString() && newData.val().length < 20000"
+           }
+         }
+       }
+     }
+   }
+   ```
+
+4. Die Adresse der Datenbank (steht über den Daten, z. B.
+   `https://japan-quiz-default-rtdb.europe-west1.firebasedatabase.app`) in `src/content/quiz.js`
+   bei `onlineDuel` eintragen. Die Adresse ist nicht geheim.
+
+Gut zu wissen:
+
+- Der **Testmodus** nutzt online einen eigenen Bereich (`japanQuiz/test`). Dort kann man den
+  Abgleich mit zwei Handys gefahrlos ausprobieren.
+- **Zurücksetzen** löscht das Ergebnis auch online. Hat jemand auf mehreren Geräten gespielt,
+  dort jeweils zurücksetzen – sonst lädt das andere Gerät sein Ergebnis wieder hoch.
+- Ändert sich der Fragenkatalog, passen alte Ergebnisse nicht mehr und werden ignoriert.
+- Zwei Geräte überschreiben sich nie gegenseitig: Hochgeladen wird beim Beenden des Quiz und
+  sonst nur, wenn online noch nichts liegt. Und wer gerade selbst spielt, wird nicht überschrieben.
 
 Spielen beide nacheinander auf **einem** Gerät, ist auch das kein Problem – selbst wenn die Seite
 in zwei Tabs offen ist: Jeder Tab übernimmt den neuesten Spielstand, sobald man zu ihm zurückkehrt.
@@ -172,7 +211,7 @@ erreichbar, die ihn kennen.
 index.html               Einstiegsseite
 src/content/quiz.js      ← Einstellungen und Fragen
 src/content/culture.js   ← Häppchen, Orakel, Sprüche, Namahage
-src/core/                Spiellogik ohne Oberfläche (Auswertung, Joker, Duell, Speichern, Teilen)
+src/core/                Spiellogik ohne Oberfläche (Auswertung, Joker, Duell, Speichern, Teilen, Abgleich)
 src/ui/                  Ansichten und SVG-Illustrationen
 src/styles/main.css      Gestaltung
 src/app.js               Navigation (#/…) und Bedienung
