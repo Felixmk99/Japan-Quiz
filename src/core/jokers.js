@@ -43,15 +43,37 @@ export function remainingWrongIndices(question, eliminated = []) {
     .filter((index) => !correct.has(index) && !eliminated.includes(index));
 }
 
-/** Ein Zahlenbereich, in dem die richtige Antwort liegt – nicht genau in der Mitte. */
-export function numberHintRange(question, seed) {
+/**
+ * Sieht die Antwort wie eine Jahreszahl aus? Ganze Zahl zwischen 1000 und heute,
+ * ohne Einheit (oder mit einer wie „Jahr“ oder „n. Chr.“).
+ */
+export function looksLikeYear(question, thisYear = new Date().getFullYear()) {
+  const { answer, unit } = question;
+  return Number.isInteger(answer) && answer >= 1000 && answer <= thisYear && (!unit || /jahr|chr/i.test(unit));
+}
+
+/**
+ * Ein Zahlenbereich, in dem die richtige Antwort liegt, nicht genau in der Mitte.
+ * Jahreszahlen bekommen etwa 60 Jahre und reichen nie in die Zukunft,
+ * ganze Zahlen bleiben ganz, kleine Kommazahlen bekommen einen passend kleinen Bereich.
+ */
+export function numberHintRange(question, seed, thisYear = new Date().getFullYear()) {
   const answer = question.answer;
-  const width = Math.max(Math.abs(answer) * 0.4, (question.tolerance ?? 0) * 4, 10);
+  const tolerance = question.tolerance ?? 0;
+  const whole = Number.isInteger(answer) && Number.isInteger(tolerance);
+  const year = looksLikeYear(question, thisYear);
+  let width = year
+    ? Math.max(60, tolerance * 4)
+    : Math.max(Math.abs(answer) * 0.4, tolerance * 4, Math.min(10, Math.abs(answer) * 0.8) || 1);
+  if (whole) width = Math.max(width, 4);
   const offset = width * (0.2 + 0.6 * seededRandom(seed)());
-  const step = 10 ** Math.floor(Math.log10(width / 10));
-  let low = Math.floor((answer - offset) / step) * step;
-  const high = Math.ceil((answer - offset + width) / step) * step;
+  let step = year ? 10 : 10 ** Math.floor(Math.log10(width / 4));
+  if (whole) step = Math.max(step, 1);
+  const round = (value) => Number(value.toPrecision(12));
+  let low = round(Math.floor((answer - offset) / step) * step);
+  let high = round(Math.ceil((answer - offset + width) / step) * step);
   if (answer >= 0 && low < 0) low = 0;
+  if (year && high > thisYear) high = thisYear;
   return [low, high];
 }
 

@@ -38,6 +38,9 @@
 // hint         Tipp für den Omikuji-Joker. Ohne hint erzeugt das Quiz selbst
 //              einen (Zahlenbereich, Anfangsbuchstabe, Anzahl richtiger
 //              Antworten bzw. bei single eine Antwort, die es nicht ist).
+//              Eine ganze Zahl zwischen 1000 und heute ohne unit hält das
+//              Orakel für eine Jahreszahl und nennt etwa 60 Jahre Spielraum.
+//              Ist es keine (z. B. 1600 Tempel), einfach unit angeben.
 // explanation  Wird nach dem Antworten angezeigt („Wusstest du …?“),
 //              z. B. mit Seitenzahl aus dem Buch.
 // image        Pfad zu einem Bild, z. B. 'assets/img/fuji.jpg'

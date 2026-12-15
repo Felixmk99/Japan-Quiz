@@ -3,7 +3,7 @@ import {
   answerCredit, currentQuestion, finalSummary, jokerState, markFor, maxScore, newProgress, nextQuestion, optionOrder,
   startQuiz, submitAnswer, summarize, useJoker,
 } from '../../src/core/game.js';
-import { hintFor, katanaCuts, numberHintRange } from '../../src/core/jokers.js';
+import { hintFor, katanaCuts, looksLikeYear, numberHintRange } from '../../src/core/jokers.js';
 import { makeQuiz } from './fixtures.js';
 
 const quiz = makeQuiz();
@@ -195,14 +195,42 @@ describe('Joker', () => {
   });
 
   it('der Zahlenbereich enthält immer die Antwort', () => {
-    for (const [answer, tolerance] of [[3776, 50], [47, 0], [1.5, 0], [1_000_000, 0], [0, 0]]) {
-      for (const seed of ['a', 'b', 'c', 'd', 'e']) {
-        const [low, high] = numberHintRange({ answer, tolerance }, seed);
+    const cases = [[3776, 50], [47, 0], [1.5, 0], [1_000_000, 0], [0, 0], [3, 0], [0.5, 0], [1868, 0], [2025, 0], [-5, 0]];
+    for (const [answer, tolerance] of cases) {
+      for (const seed of ['a', 'b', 'c', 'd', 'e', 'f', 'g']) {
+        const [low, high] = numberHintRange({ answer, tolerance }, seed, 2026);
         expect(low).toBeLessThanOrEqual(answer);
         expect(high).toBeGreaterThanOrEqual(answer);
-        expect(low).toBeGreaterThanOrEqual(0);
+        if (answer >= 0) expect(low).toBeGreaterThanOrEqual(0);
+        expect(low).toBeLessThan(high);
       }
     }
+  });
+
+  it('Jahreszahlen: etwa 60 Jahre Spielraum, nie in der Zukunft', () => {
+    for (const seed of ['a', 'b', 'c', 'd', 'e', 'f', 'g']) {
+      const [low, high] = numberHintRange({ answer: 1868 }, seed, 2026);
+      expect(low % 10).toBe(0);
+      expect(high - low).toBeGreaterThanOrEqual(60);
+      expect(high - low).toBeLessThanOrEqual(70);
+      expect(numberHintRange({ answer: 2020 }, seed, 2026)[1]).toBeLessThanOrEqual(2026);
+    }
+    expect(looksLikeYear({ answer: 1868 }, 2026)).toBe(true);
+    expect(looksLikeYear({ answer: 1603, unit: 'n. Chr.' }, 2026)).toBe(true);
+    expect(looksLikeYear({ answer: 1600, unit: 'Tempel' }, 2026)).toBe(false);
+    expect(looksLikeYear({ answer: 3776, unit: 'm' }, 2026)).toBe(false);
+    expect(looksLikeYear({ answer: 2100 }, 2026)).toBe(false);
+  });
+
+  it('kleine Zahlen bekommen einen passenden Bereich', () => {
+    for (const seed of ['a', 'b', 'c', 'd', 'e']) {
+      const [low, high] = numberHintRange({ answer: 3 }, seed);
+      expect(Number.isInteger(low) && Number.isInteger(high)).toBe(true);
+      expect(high - low).toBeLessThanOrEqual(5);
+      const [smallLow, smallHigh] = numberHintRange({ answer: 0.5, unit: '%' }, seed);
+      expect(smallHigh - smallLow).toBeLessThan(1);
+    }
+    expect(numberHintRange({ answer: 47 }, 'mama:praefekturen:omikuji')).toEqual([35, 55]);
   });
 
   it('Daruma schenkt nach einer falschen Antwort einen zweiten Versuch', () => {
