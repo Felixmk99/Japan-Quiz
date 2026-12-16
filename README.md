@@ -205,6 +205,9 @@ Welle, „Mama gegen Papa“, ein QR-Code zur Seite und drei Schritte zum Mitles
 - `npm run images` erzeugt `Weihnachtskarte.pdf` (druckfertig, wird nicht ins Repository
   übernommen) und dazu die Vorschau `assets/og.jpg` für WhatsApp und das iPhone-Symbol
   `assets/apple-touch-icon.png`.
+- Für eine Druckerei oder einen Fotoservice gibt es dieselbe Karte als
+  `Weihnachtskarte-A5-Druckerei.pdf` und `.jpg` (300 dpi): A5 mit 2 mm Beschnitt rundum, ohne
+  Schnittmarken und ohne dicken Rand an der Schnittkante. Im Browser: `karte.html?druckerei`.
 - Der QR-Code `assets/qr.svg` entsteht mit `python3 scripts/make-qr.py` (vorher
   `pip install segno`). Ändert sich die Adresse der Seite, einfach neu erzeugen.
 

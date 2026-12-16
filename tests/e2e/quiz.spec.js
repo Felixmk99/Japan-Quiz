@@ -47,6 +47,18 @@ test('die Weihnachtskarte zeigt Welle, Namen, Lesepensum und einen QR-Code', asy
   await page.emulateMedia({ media: 'print' });
   const overflow = await page.locator('.karte').evaluate((card) => card.scrollHeight - card.clientHeight);
   expect(overflow, 'Inhalt der Karte ist zu hoch').toBeLessThanOrEqual(0);
+
+  // Fassung für die Druckerei: A5 plus 2 mm Beschnitt, ohne Schnittmarken, ebenfalls ohne Überlauf
+  await page.goto('./karte.html?druckerei');
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('.karte-marke').first()).toBeHidden();
+  const sheet = await page.locator('.karte').evaluate((card) => {
+    const box = card.getBoundingClientRect();
+    return { width: box.width * 25.4 / 96, height: box.height * 25.4 / 96, overflow: card.scrollHeight - card.clientHeight };
+  });
+  expect(sheet.width).toBeCloseTo(152, 0);
+  expect(sheet.height).toBeCloseTo(214, 0);
+  expect(sheet.overflow, 'Inhalt der Druckerei-Karte ist zu hoch').toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });
 

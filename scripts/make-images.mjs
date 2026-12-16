@@ -2,6 +2,7 @@
 //   assets/og.jpg               Vorschau für WhatsApp & Co. (1200 × 630, klein genug für WhatsApp)
 //   assets/apple-touch-icon.png Symbol auf dem Home-Bildschirm (180 × 180)
 //   Weihnachtskarte.pdf          die Karte aus karte.html, druckfertig auf A4 (nicht im Repository)
+//   Weihnachtskarte-A5-Druckerei.pdf/.jpg  dieselbe Karte für eine Druckerei: A5 mit 2 mm Beschnitt
 // Start: `npm run images` (braucht den Playwright-Browser, siehe README → Tests).
 import { readFile, writeFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
@@ -88,6 +89,18 @@ try {
   await card.pdf({ path: join(ROOT, 'Weihnachtskarte.pdf'), preferCSSPageSize: true, printBackground: true });
   console.log('Weihnachtskarte.pdf (A4, Karte in A5)');
   await context.close();
+
+  // Für eine Druckerei oder einen Fotoservice: A5 mit 2 mm Beschnitt rundum, als PDF und als Bild (300 dpi)
+  const mm = 96 / 25.4;
+  const shop = await browser.newContext({ viewport: { width: Math.ceil(152 * mm), height: Math.ceil(214 * mm) }, deviceScaleFactor: 300 / 96 });
+  await shop.route(`${ORIGIN}/**`, serve);
+  const sheet = await shop.newPage();
+  await sheet.goto(`${ORIGIN}/karte.html?druckerei`);
+  await sheet.waitForSelector('body[data-ready="true"]');
+  await writeFile(join(ROOT, 'Weihnachtskarte-A5-Druckerei.jpg'), await sheet.locator('.karte').screenshot({ type: 'jpeg', quality: 92 }));
+  await sheet.pdf({ path: join(ROOT, 'Weihnachtskarte-A5-Druckerei.pdf'), width: '152mm', height: '214mm', printBackground: true });
+  console.log('Weihnachtskarte-A5-Druckerei.pdf und .jpg (A5 + 2 mm Beschnitt)');
+  await shop.close();
 } finally {
   await browser.close();
 }

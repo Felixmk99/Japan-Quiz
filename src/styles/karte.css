@@ -315,3 +315,35 @@
   .karte-marke--ul { left: 23mm; bottom: 35mm; border-right-width: 0.2mm; border-top-width: 0.2mm; }
   .karte-marke--ur { right: 23mm; bottom: 35mm; border-left-width: 0.2mm; border-top-width: 0.2mm; }
 }
+
+/* ─── Für eine Druckerei oder einen Fotoservice (karte.html?druckerei) ───
+   A5 plus 2 mm Beschnitt rundum, ohne Schnittmarken. An der Schnittkante liegt kein
+   dicker Rand (geschnitten wird nur auf etwa einen Millimeter genau), der dünne Rahmen
+   sitzt 4 mm innerhalb der fertigen Karte. Der Inhalt steht genau wie auf der A4-Karte. */
+.karte-seite--druckerei,
+.karte-seite--druckerei .karte-bogen {
+  display: block;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  background: none;
+}
+
+.karte-seite--druckerei .karte-hinweis,
+.karte-seite--druckerei .karte-marke {
+  display: none;
+}
+
+.karte-seite--druckerei .karte {
+  width: 152mm;
+  height: 214mm;
+  padding: 9.7mm 11.2mm 9.2mm;
+  border: 0;
+  box-shadow: none;
+  zoom: 1;
+}
+
+.karte-seite--druckerei .karte::after {
+  inset: 6mm;
+}

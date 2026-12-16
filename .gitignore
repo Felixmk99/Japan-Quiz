@@ -3,5 +3,6 @@ test-results/
 playwright-report/
 _site/
 .DS_Store
-Weihnachtskarte.pdf
+Weihnachtskarte*.pdf
+Weihnachtskarte*.jpg
 .fonts-cache/
