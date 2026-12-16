@@ -35,33 +35,118 @@ Datei erklärt).
    (lädt die Original-Schriften selbst; der Test `fonts.test.js` meldet fehlende Zeichen).
 5. `npm test`, Commit (z. B. „Fragen zu Seite 40 bis 71“), pushen.
 6. Kurz zurückmelden: jede neue Frage mit richtiger Antwort und Seite, dazu der Stand
-   (Anzahl, Mischung der Typen, Kapitel). Zum Durchklicken: Testmodus, „Lösungen zeigen“.
+   (Anzahl, Mischung der Typen, Kapitel). Unsichere Stellen und Abweichungen vom allgemeinen
+   Wissen ausdrücklich nennen. Zum Durchklicken: Testmodus, „Lösungen zeigen“.
 
 ### So sollen die Fragen sein
 
-- **Machbar:** Wer das Buch gelesen hat, schafft etwa 70 %. Keine Fangfragen zu Fußnoten oder
-  Nebensätzen. Lieber das, was beim Lesen hängen bleibt: Begriffe, Bräuche, Orte, Anekdoten,
-  Benimmregeln, überraschende Fakten.
+Grundlage: die gängigen Regeln für Multiple-Choice-Fragen (Haladyna, Downing & Rodriguez) und
+Erfahrungen von Quiz-Autoren. Kurz gesagt: Wer das Buch gelesen hat, soll sich klug fühlen, wer
+nicht, soll ernsthaft ins Grübeln kommen. Und jede Frage hinterlässt ein kleines Aha.
+
+**Was sich lohnt**
+
+- Das, was man nach dem Lesen beim Abendessen weitererzählt und was beim Lesen hängen bleibt:
+  überraschende Fakten, Anekdoten, Bräuche, Benimmregeln, Begriffe, Orte, Zahlen zum Staunen.
+  Probe: Würde Mama sagen „Ach, das stand ja drin!“?
+- Nur, was wirklich auf der Seite steht. Sagt das Buch etwas anderes als andere Quellen, gilt
+  das Buch („laut Buch“), und es kommt in die Rückmeldung (Schritt 6).
+- **Machbar:** Wer das Buch gelesen hat, schafft etwa 70 %. Keine Fangfragen zu Fußnoten,
+  Nebensätzen oder Bildunterschriften. Eine Frage, ein Gedanke.
+- Gegenprobe: Errät jemand ohne das Buch die Antwort sicher, ist die Frage zu leicht oder die
+  falschen Antworten sind zu schwach.
+- Nichts, was schnell veraltet (Preise, Einwohnerzahlen, Rekorde), höchstens mit „laut Buch“.
+- Über alle Kapitel verteilt, ungefähr im Verhältnis zu ihrer Länge.
+
+**Der Fragetext**
+
+- Lässt sich beantworten, auch wenn man die Antworten zuhält. Also nicht „Was stimmt über
+  Onsen?“, sondern eine klare Frage.
+- Mit kleinem Aufhänger, gern als Szene von der Reise („Ihr kommt abends ins Ryokan …“,
+  „Im Supermarkt in Osaka …“). Der Aufhänger gibt Halt, verrät aber nichts.
+- Höchstens zwei kurze Sätze, gut lesbar auf dem Handy.
+- Eindeutig: genau eine richtige Antwort (bei `multiple` eine klare Menge).
+- Keine Verneinung („Was ist nicht …“), denn das Quiz kann nichts hervorheben.
+- Keine grammatischen Hinweise: Artikel, Einzahl/Mehrzahl und Fall passen zu allen Antworten.
+
+**Die falschen Antworten** (das Wichtigste)
+
+- Jede falsche Antwort lockt jemanden, der das Buch nicht gelesen hat, ernsthaft. Wer es
+  gelesen hat, erkennt sie als falsch. Meist überzeugen nur ein, zwei falsche Antworten
+  wirklich, also jede einzeln prüfen.
+- Woher nehmen, in dieser Reihenfolge:
+  1. Aus dem Buch selbst: andere Städte, Feste, Speisen, Personen oder Jahre, die auch
+     vorkommen. Das lockt am meisten, weil es beim Lesen auch dran war.
+  2. Verbreitete Irrtümer und Klischees über Japan.
+  3. Echte, leicht verwechselbare Begriffe aus demselben Feld (Onsen, Sento, Ryokan,
+     Minshuku). Gern japanische Begriffe, Orte oder Personen, die es wirklich gibt.
+  4. Bei Zahlen und Jahren: realistische Nachbarwerte derselben Größenordnung.
+- Alle Antworten aus derselben Kategorie und gleich gebaut: nur Städte, nur Gerichte, nur
+  Jahreszahlen; ähnlich lang, gleiche Form.
+- Keine Verräter:
+  - Die richtige ist nicht die längste, genaueste oder einzige mit Einschränkung („meistens“,
+    „in der Regel“).
+  - „immer“, „nie“, „nur“ stehen nicht nur bei den falschen Antworten.
+  - Ein auffälliges Wort aus der Frage taucht nicht nur in der richtigen Antwort auf.
+  - Die richtige ist nicht die Schnittmenge der anderen (etwa drei Antworten mit „Kyoto“ und
+    eine davon richtig).
+- Kein „Alle genannten“ oder „Keine davon“, keine Antworten, die sich überschneiden.
+- Augenzwinkern höchstens bei jeder fünften Frage, und dann als eine von drei falschen. Die
+  anderen beiden bleiben verlockend.
+
+**Pro Fragetyp**
+
 - **Abwechslung:** grob ein Drittel bis die Hälfte `single`, der Rest gemischt aus `multiple`,
-  `number` und `text`. Nie drei gleiche Typen hintereinander. Reihenfolge ungefähr wie im
-  Buch, damit sich das Quiz wie eine Reise durchs Buch anfühlt.
-- **`single`:** vier Antworten. Die falschen sind plausibel, aus demselben Themenfeld und
-  ähnlich lang und gebaut wie die richtige (die richtige darf nicht die längste oder genaueste
-  sein). Gern echte japanische Begriffe, Orte oder Personen, die es gibt, am besten solche, die
-  auch im Buch vorkommen. Höchstens bei jeder fünften Frage eine augenzwinkernde Antwort.
-- **`multiple`:** vier oder fünf Antworten, zwei bis drei davon richtig (die Prüfung verlangt
-  mindestens zwei richtige und eine falsche).
-- **`number`:** nur für Zahlen, die im Buch auffallen. Großzügige `tolerance` (etwa 10 bis
+  `number` und `text`. Nie drei gleiche Typen hintereinander.
+- **`single`:** genau vier Antworten (dann streicht der Katana-Joker zwei falsche).
+- **`multiple`:** vier oder fünf kurze, gleich gebaute Aussagen, zwei bis drei davon richtig
+  (die Prüfung verlangt mindestens zwei richtige und eine falsche). Jede ist laut Buch klar
+  richtig oder falsch, keine halb richtigen, denn falsche Kreuze kosten Punkte.
+- **`number`:** nur für Zahlen, die im Buch auffallen und hängen bleiben, nichts zum
+  Ausrechnen. Großzügige `tolerance`, damit trifft, wer die Größenordnung kennt (etwa 10 bis
   20 %, bei Jahreszahlen je nach Bekanntheit 0 bis 20 Jahre), `unit` wo es hilft.
-- **`text`:** nur für kurze, zentrale Begriffe. Alle üblichen Schreibweisen als Liste
-  angeben (z. B. `['Onsen', 'heiße Quelle']`).
-- **`explanation`** (Pflicht bei unseren Fragen): ein bis drei kurze Sätze. Warum das stimmt,
-  dazu ein Häppchen japanische Kultur, gern mit dem Begriff in Kanji und Romaji
-  (z. B. 鳥居 Torii). Das Kultur-Extra darf über das Buch hinausgehen, muss aber stimmen. In
-  eigenen Worten schreiben, nicht aus dem Buch abschreiben (das Repository ist öffentlich).
-- **`hint`:** bei `single` und `text`, wenn der automatische Tipp schwach wäre. Er darf
-  schmunzeln lassen, aber die Antwort nicht verraten.
+- **`text`:** nur für kurze, zentrale Begriffe, die sich leicht schreiben lassen (Onsen, Sake,
+  Bento). Lange oder schwierige japanische Wörter lieber als `single`. Die Frage macht den
+  Begriff eindeutig. Alle üblichen Schreibweisen und die deutsche Entsprechung als Liste
+  angeben (z. B. `['Onsen', 'heiße Quelle']`). Kein ähnlicher anderer Begriff, den die
+  Tippfehler-Toleranz durchließe.
+
+**Erklärung, Tipp, id**
+
+- **`explanation`** (Pflicht bei unseren Fragen): ein bis drei kurze Sätze. Die richtige
+  Antwort zeigt das Quiz schon, also erklären, warum das stimmt, dazu ein Häppchen japanische
+  Kultur, gern mit dem Begriff in Kanji und Romaji (z. B. 鳥居 Torii). Wo es passt, ein kleiner
+  Reisetipp für den Mai. Das Kultur-Extra darf über das Buch hinausgehen, muss aber stimmen.
+  Wer falsch lag, soll schmunzeln oder „aha“ denken, nicht belehrt werden. In eigenen Worten
+  schreiben, nicht aus dem Buch abschreiben (das Repository ist öffentlich).
+- **`hint`:** bei `single` und `text`, wenn der automatische Tipp schwach wäre. Er schließt
+  eine Denkrichtung aus oder gibt einen Anhaltspunkt aus dem Buch. Er darf schmunzeln lassen,
+  aber die Antwort nicht verraten.
 - **`id`:** kurz und sprechend (`onsen-regeln`), nur a–z, 0–9 und -.
+
+**Verlauf**
+
+- Reihenfolge ungefähr wie im Buch, damit sich das Quiz wie eine Reise durchs Buch anfühlt.
+- Die erste Frage ist leicht, zum Warmwerden. Die letzte ist ein schöner Abschluss, etwa die
+  beste Anekdote. Nie zwei schwere hintereinander.
+
+**Kurz-Check für jede Frage**
+
+1. Steht es genau so auf der Seite (`page` stimmt)?
+2. Antworten zugehalten: Kann man die Frage trotzdem beantworten?
+3. Genau eine richtige Antwort, ohne Wenn und Aber?
+4. Jede falsche Antwort verlockend, aus derselben Kategorie, ohne Verräter?
+5. Macht die Frage Spaß, würde man das weitererzählen?
+6. Erklärung mit Aha, in eigenen Worten?
+
+**Beispiel**
+
+- Schwach: „Was ist ein Torii?“ mit Tor / Hut / Fisch / Auto. Die falschen Antworten sind
+  absurd, raten reicht.
+- Gut: „Ihr lauft auf einen Schrein zu und geht unter einem roten Tor hindurch. Wie heißt
+  es?“ mit Torii / Ema / Shimenawa / Komainu. Alles Dinge, die man an einem Schrein sieht.
+  Erklärung: „鳥居 Torii markiert den Übergang in den heiligen Bereich. Reisetipp: Am Rand
+  durchgehen, die Mitte gilt als Weg der Götter.“
 
 ### Zum Schluss
 
