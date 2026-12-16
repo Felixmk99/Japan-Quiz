@@ -196,8 +196,10 @@ Systemschrift an, und ein Test meldet die fehlenden Zeichen. Dann einmal
 Original-Schriften beim ersten Mal selbst und liest auch die Weihnachtskarte mit.
 
 **Fragen aus Fotos vom Buch:** Wie Claude aus Fotos der Buchseiten Fragen macht (Ablauf,
-Mischung der Fragetypen, gute falsche Antworten, Erklärungen mit Kultur-Häppchen), steht in
-[`CLAUDE.md`](CLAUDE.md).
+Mischung der Fragetypen, gute falsche Antworten, Erklärungen mit Kultur-Häppchen, passende
+Joker), steht in [`CLAUDE.md`](CLAUDE.md). Was sich davon prüfen lässt, prüft `npm test` mit,
+sobald die echten Fragen eine Seitenzahl haben. `npm run check:fragen` zeigt alle Fragen auf
+einen Blick, dazu Hinweise.
 
 ## Weihnachtskarte
 
@@ -241,6 +243,7 @@ Daneben führt der kleine Link **„Spielstände“** zum Zurücksetzen der echt
 ```bash
 npm test             # alles
 npm run test:unit    # Spiellogik, Auswertung, Joker, Duell, Speichern, Fragenkatalog (Vitest)
+npm run check:fragen # Übersicht aller Fragen und Hinweise zu den Fragenregeln
 npm run test:e2e     # Durchspielen im echten Browser, Desktop + Handy (Playwright)
 ```
 

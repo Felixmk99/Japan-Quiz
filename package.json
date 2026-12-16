@@ -10,6 +10,7 @@
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "check:firebase": "node scripts/check-firebase.mjs",
+    "check:fragen": "node scripts/check-questions.mjs",
     "images": "node scripts/make-images.mjs"
   },
   "devDependencies": {

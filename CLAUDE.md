@@ -18,25 +18,31 @@ der [README](README.md).
 
 ## Fragen aus Fotos von Buchseiten
 
-Die echten Fragen entstehen aus Fotos der Buchseiten, meist etwa fünf Fotos pro Nachricht.
+Die echten Fragen entstehen aus Fotos der Buchseiten, meist drei bis fünf Fotos pro Nachricht.
 Ziel: etwa 25, höchstens 50 Fragen. Sie stehen in `src/content/quiz.js` (Format oben in der
 Datei erklärt).
 
 ### Ablauf pro Stapel
 
-1. Jede Seite gründlich lesen. Nur fragen, was wirklich auf der Seite steht. Ist etwas
+1. Erst alle Fotos des Stapels gründlich lesen, dann pro Seite die ein, zwei besten Fakten
+   auswählen (siehe „Was sich lohnt“). Nur fragen, was wirklich auf der Seite steht. Ist etwas
    unscharf oder abgeschnitten, nachfragen statt raten.
 2. Pro Foto ein bis zwei Fragen in `src/content/quiz.js` eintragen, mit `page` (Seitenzahl)
    und `category` (das Kapitel des Buchs, gleich geschrieben wie bei den anderen Fragen dieses
-   Kapitels). Kam das Inhaltsverzeichnis mit, die Kapitelnamen von dort nehmen.
+   Kapitels). Kam das Inhaltsverzeichnis mit, die Kapitelnamen von dort nehmen. Den Fragetyp
+   passend zum Fakt wählen und dabei auf die Fragen davor achten, auch die aus früheren
+   Stapeln (Abwechslung, Joker).
 3. Beim ersten Stapel die zehn Beispielfragen löschen und den Kommentar
    „BEISPIELFRAGEN – bitte … ersetzen“ anpassen.
 4. Neue Kanji oder Kana in Fragen oder Erklärungen: `python3 scripts/subset-fonts.py`
    (lädt die Original-Schriften selbst; der Test `fonts.test.js` meldet fehlende Zeichen).
-5. `npm test`, Commit (z. B. „Fragen zu Seite 40 bis 71“), pushen.
+5. `npm test`, Commit (z. B. „Fragen zu Seite 40 bis 71“), pushen. `npm test` prüft auch die
+   Regeln unten, soweit sie sich prüfen lassen (`scripts/check-questions.mjs`). Meldet es
+   etwas, die Frage verbessern, nie die Prüfung lockern.
 6. Kurz zurückmelden: jede neue Frage mit richtiger Antwort und Seite, dazu der Stand
-   (Anzahl, Mischung der Typen, Kapitel). Unsichere Stellen und Abweichungen vom allgemeinen
-   Wissen ausdrücklich nennen. Zum Durchklicken: Testmodus, „Lösungen zeigen“.
+   (Anzahl, Mischung der Typen, Kapitel; `npm run check:fragen` zeigt die Übersicht samt
+   Hinweisen). Unsichere Stellen und Abweichungen vom allgemeinen Wissen ausdrücklich nennen.
+   Zum Durchklicken: Testmodus, „Lösungen zeigen“.
 
 ### So sollen die Fragen sein
 
@@ -76,7 +82,8 @@ nicht, soll ernsthaft ins Grübeln kommen. Und jede Frage hinterlässt ein klein
   wirklich, also jede einzeln prüfen.
 - Woher nehmen, in dieser Reihenfolge:
   1. Aus dem Buch selbst: andere Städte, Feste, Speisen, Personen oder Jahre, die auch
-     vorkommen. Das lockt am meisten, weil es beim Lesen auch dran war.
+     vorkommen (auf den Seiten dieses oder früherer Stapel; die bisherigen Fragen zeigen, was
+     schon dran war). Das lockt am meisten, weil es beim Lesen auch dran war.
   2. Verbreitete Irrtümer und Klischees über Japan.
   3. Echte, leicht verwechselbare Begriffe aus demselben Feld (Onsen, Sento, Ryokan,
      Minshuku). Gern japanische Begriffe, Orte oder Personen, die es wirklich gibt.
@@ -98,18 +105,42 @@ nicht, soll ernsthaft ins Grübeln kommen. Und jede Frage hinterlässt ein klein
 
 - **Abwechslung:** grob ein Drittel bis die Hälfte `single`, der Rest gemischt aus `multiple`,
   `number` und `text`. Nie drei gleiche Typen hintereinander.
-- **`single`:** genau vier Antworten (dann streicht der Katana-Joker zwei falsche).
-- **`multiple`:** vier oder fünf kurze, gleich gebaute Aussagen, zwei bis drei davon richtig
-  (die Prüfung verlangt mindestens zwei richtige und eine falsche). Jede ist laut Buch klar
-  richtig oder falsch, keine halb richtigen, denn falsche Kreuze kosten Punkte.
+- **`single`:** genau vier Antworten (dann streicht der Katana-Joker zwei falsche) und immer
+  ein eigener `hint` (siehe Joker).
+- **`multiple`:** vier oder fünf kurze, gleich gebaute Aussagen, mindestens zwei richtige und
+  zwei falsche: bei vier Aussagen also genau zwei richtige, bei fünf zwei oder drei. Jede ist
+  laut Buch klar richtig oder falsch, keine halb richtigen, denn falsche Kreuze kosten Punkte.
 - **`number`:** nur für Zahlen, die im Buch auffallen und hängen bleiben, nichts zum
   Ausrechnen. Großzügige `tolerance`, damit trifft, wer die Größenordnung kennt (etwa 10 bis
-  20 %, bei Jahreszahlen je nach Bekanntheit 0 bis 20 Jahre), `unit` wo es hilft.
+  20 %, bei Jahreszahlen je nach Bekanntheit 0 bis 20 Jahre). `unit` bei allem außer
+  Jahreszahlen (siehe Joker).
 - **`text`:** nur für kurze, zentrale Begriffe, die sich leicht schreiben lassen (Onsen, Sake,
   Bento). Lange oder schwierige japanische Wörter lieber als `single`. Die Frage macht den
   Begriff eindeutig. Alle üblichen Schreibweisen und die deutsche Entsprechung als Liste
-  angeben (z. B. `['Onsen', 'heiße Quelle']`). Kein ähnlicher anderer Begriff, den die
-  Tippfehler-Toleranz durchließe.
+  angeben, der gefragte Begriff zuerst (z. B. `['Onsen', 'heiße Quelle']`). Kein ähnlicher
+  anderer Begriff, den die Tippfehler-Toleranz durchließe.
+
+**Joker** (jede Frage muss zu allen dreien passen)
+
+- **Katana** streicht falsche Antworten, nur bei `single` und `multiple`. Es braucht dafür
+  mindestens zwei falsche Antworten, daher die Zahlen oben. Bei `number` und `text` gibt es
+  absichtlich kein Katana.
+- **Omikuji** zeigt den `hint`. Ohne eigenen baut das Quiz selbst einen, der passt aber nicht
+  überall:
+  - `single`: Der automatische nennt nur eine falsche Antwort, schwächer als das Katana. Darum
+    immer ein eigener: ein Anhaltspunkt aus dem Buch, der keine der vier Antworten nennt und die
+    richtige auch nicht über ihre Form verrät („das längste Wort“).
+  - `multiple`: automatisch „Genau 2 Antworten sind richtig“. Das passt, ein eigener nur, wenn
+    er mehr hilft.
+  - `number`: automatisch ein Bereich um die Zahl (etwa 40 % breit, bei Jahreszahlen etwa 60
+    Jahre). Eine ganze Zahl zwischen 1000 und heute ohne `unit` gilt als Jahreszahl, darum
+    bekommt jede andere Zahl eine `unit` (1600 `'Tempel'`, 3776 `'m'`). Ein eigener Tipp nennt
+    die Zahl nicht.
+  - `text`: automatisch Anfangsbuchstabe und Buchstabenzahl des ersten Eintrags, darum steht
+    der gefragte Begriff vorn. Bei Wörtern mit höchstens fünf Buchstaben (Sake, Yen) verrät das
+    fast alles: dann ein eigener `hint`.
+- **Daruma** gibt einen zweiten Versuch, bei Zahlen mit „zu hoch“ oder „zu niedrig“. Das geht
+  bei jeder Frage, da ist nichts zu beachten.
 
 **Erklärung, Tipp, id**
 
@@ -119,9 +150,9 @@ nicht, soll ernsthaft ins Grübeln kommen. Und jede Frage hinterlässt ein klein
   Reisetipp für den Mai. Das Kultur-Extra darf über das Buch hinausgehen, muss aber stimmen.
   Wer falsch lag, soll schmunzeln oder „aha“ denken, nicht belehrt werden. In eigenen Worten
   schreiben, nicht aus dem Buch abschreiben (das Repository ist öffentlich).
-- **`hint`:** bei `single` und `text`, wenn der automatische Tipp schwach wäre. Er schließt
-  eine Denkrichtung aus oder gibt einen Anhaltspunkt aus dem Buch. Er darf schmunzeln lassen,
-  aber die Antwort nicht verraten.
+- **`hint`:** bei `single` immer, sonst wenn der automatische Tipp schwach wäre (siehe Joker).
+  Er schließt eine Denkrichtung aus oder gibt einen Anhaltspunkt aus dem Buch. Er darf
+  schmunzeln lassen, aber die Antwort nicht verraten.
 - **`id`:** kurz und sprechend (`onsen-regeln`), nur a–z, 0–9 und -.
 
 **Verlauf**
@@ -138,6 +169,10 @@ nicht, soll ernsthaft ins Grübeln kommen. Und jede Frage hinterlässt ein klein
 4. Jede falsche Antwort verlockend, aus derselben Kategorie, ohne Verräter?
 5. Macht die Frage Spaß, würde man das weitererzählen?
 6. Erklärung mit Aha, in eigenen Worten?
+7. Passen die Joker (eigener Tipp bei `single`, `unit` bei Zahlen, Begriff vorn bei `text`)?
+
+Punkt 7 und alles Zählbare (Antwortzahlen, Längen, Längenstriche, Abwechslung) prüft `npm test`
+mit. Die Punkte 1 bis 6 bleiben Handarbeit.
 
 **Beispiel**
 
@@ -150,7 +185,8 @@ nicht, soll ernsthaft ins Grübeln kommen. Und jede Frage hinterlässt ein klein
 
 ### Zum Schluss
 
-- Übersicht aller Fragen zeigen (Typen, Kapitel, Seiten) und gemeinsam auf 25 bis 50 kürzen.
+- Übersicht aller Fragen zeigen (`npm run check:fragen`: Typen, Kapitel, Seiten) und gemeinsam
+  auf 25 bis 50 kürzen.
 - Sobald Mama oder Papa angefangen haben, keine Fragen mehr hinzufügen, löschen oder ids
   ändern (sonst starten alle Spielstände neu). Texte, Tipps und Erklärungen korrigieren geht
   jederzeit.
