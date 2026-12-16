@@ -140,7 +140,7 @@ test('Pause machen und auf einem anderen Gerät weiterspielen', async ({ page, b
 
   // Gerät 1 kommt zurück: Mamas Ergebnis ist da, ihr altes Spiel dort ist erledigt.
   await syncNow(page);
-  await expect(page.getByTestId(`player-${mama.id}`)).toContainText(`Fertig · ${maxScore(quiz)} Punkte`);
+  await expect(page.getByTestId(`player-${mama.id}`)).toContainText('Fertig · Punkte bleiben geheim');
   expect(await savedPlayer(page, mama)).toMatchObject({ status: 'done', imported: true });
 });
 

@@ -2129,6 +2129,30 @@ fieldset:disabled .option:not(.is-correct, .is-wrong, .is-missed) {
   justify-content: center;
 }
 
+/* Ergebnis, solange die Punkte geheim sind: ein Stempel mit Fragezeichen */
+.score-stamp--secret {
+  border-style: dashed;
+}
+
+.result__secret {
+  max-width: 34rem;
+  margin: 0 auto;
+  color: var(--ink-soft);
+}
+
+.result__peek {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
+}
+
+.result__peek span {
+  color: var(--ink-faint);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
 .share p {
   margin-top: 0.5rem;
   margin-bottom: 1rem;

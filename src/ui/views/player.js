@@ -4,7 +4,9 @@ import { JOKERS } from '../../core/jokers.js';
 import { rankFor } from '../../core/ranking.js';
 import { jokerIcon, seal } from '../art.js';
 import { html, raw } from '../html.js';
-import { formatDuration, layout, maxPoints, otherPlayer, playerCrest, points } from './common.js';
+import {
+  formatDuration, layout, maxPoints, otherPlayer, playerCrest, points, scoresSecret,
+} from './common.js';
 
 const THREE_HOURS = 3 * 60 * 60 * 1000;
 
@@ -76,13 +78,18 @@ export function introView(ctx, player) {
   `, ctx);
 }
 
+/** Text zum Link: ohne Punkte, die verrät erst die Siegerehrung. */
+export function shareMessage(name) {
+  return `${name} ist mit dem Japan-Quiz fertig! Die Punkte gibt’s erst bei der Siegerehrung. Hier ist das Ergebnis fürs Duell:`;
+}
+
 export function shareBox(ctx, player) {
   const { quiz } = ctx;
   const other = otherPlayer(quiz, player.id);
   const summary = finalSummary(ctx.state.players[player.id], quiz);
   const url = ctx.shareLink?.(player.id);
   if (!summary || !url) return '';
-  const message = `${player.name} hat beim Japan-Quiz ${points(summary.score)} von ${summary.maxScore} geholt! Hier ist das Ergebnis fürs Duell:`;
+  const message = shareMessage(player.name);
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${message} ${url}`)}`;
   const otherRecord = ctx.state.players[other.id];
   let intro;
@@ -117,13 +124,53 @@ export function needsShare(ctx, player) {
   return !record.imported && (otherRecord.status !== 'done' || otherRecord.imported);
 }
 
+function resultActions(ctx, other, otherDone) {
+  return html`
+    <div class="result__actions">
+      ${otherDone
+        ? html`<a class="button button--primary button--large" href="#/duell" data-testid="to-duel">Ihr seid beide fertig. Zur Siegerehrung!</a>`
+        : html`
+          <p class="result__next" data-testid="result-next">Jetzt fehlt nur noch ${other.name}. Sobald ihr beide fertig seid${ctx.online ? ', egal auf welchem Handy,' : ''} gibt’s die Siegerehrung mit Hauptpreis und Trostpreis.</p>
+          <a class="button button--primary button--large" href="#/">Jetzt ist ${other.name} dran!</a>`}
+    </div>`;
+}
+
+/**
+ * Das Ergebnis, solange die Punkte noch geheim sind (siehe scoresSecret): Wer gerade fertig
+ * geworden ist, sieht es sofort. Später, etwa über die Karte auf der Startseite, erst auf Knopfdruck,
+ * damit der andere nicht zufällig mitliest.
+ */
+function secretResultView(ctx, player, other, otherDone) {
+  return layout(html`
+    <section class="result" aria-labelledby="result-title">
+      <div class="card result__card" data-testid="secret-result">
+        <p class="eyebrow"><span lang="ja">秘密</span> · Himitsu, pssst!</p>
+        <h1 id="result-title" class="display" tabindex="-1">${player.name} ist fertig!</h1>
+        <div class="score-stamp score-stamp--secret" data-testid="final-score">
+          <span class="score-stamp__value">?</span>
+          <span class="score-stamp__label">Punkte</span>
+        </div>
+        <p class="result__secret">${otherDone
+          ? 'Ihr seid beide fertig! Wer gewonnen hat, verrät gleich die Siegerehrung.'
+          : 'Die Punkte bleiben geheim, bis ihr beide fertig seid. Erst die Siegerehrung verrät, wer gewonnen hat.'}</p>
+        <p class="result__peek">
+          <button type="button" class="button button--secondary" data-action="show-result" data-player="${player.id}" data-testid="show-result">Ich bin ${player.name}, zeig mir meine Punkte</button>
+          <span>${other.name}, kurz wegschauen!</span>
+        </p>
+        ${resultActions(ctx, other, otherDone)}
+      </div>
+    </section>
+  `, ctx);
+}
+
 export function resultView(ctx, player) {
   const { quiz, state } = ctx;
   const record = state.players[player.id];
-  const summary = finalSummary(record, quiz);
-  const rank = rankFor(summary.score, summary.maxScore);
   const other = otherPlayer(quiz, player.id);
   const otherDone = state.players[other.id].status === 'done';
+  if (scoresSecret(quiz, state) && ctx.ownResult !== player.id) return secretResultView(ctx, player, other, otherDone);
+  const summary = finalSummary(record, quiz);
+  const rank = rankFor(summary.score, summary.maxScore);
   const duration = summary.durationMs < THREE_HOURS ? formatDuration(summary.durationMs) : null;
   return layout(html`
     <section class="result" aria-labelledby="result-title">
@@ -149,13 +196,7 @@ export function resultView(ctx, player) {
             ${RANK_LORE[rank.reading] ? html`<p class="rank__lore">${RANK_LORE[rank.reading]}</p>` : ''}
           </div>
         </div>
-        <div class="result__actions">
-          ${otherDone
-            ? html`<a class="button button--primary button--large" href="#/duell" data-testid="to-duel">Ihr seid beide fertig. Zur Siegerehrung!</a>`
-            : html`
-              <p class="result__next" data-testid="result-next">Jetzt fehlt nur noch ${other.name}. Sobald ihr beide fertig seid${ctx.online ? ', egal auf welchem Handy,' : ''} gibt’s die Siegerehrung mit Hauptpreis und Trostpreis.</p>
-              <a class="button button--primary button--large" href="#/">Jetzt ist ${other.name} dran!</a>`}
-        </div>
+        ${resultActions(ctx, other, otherDone)}
       </div>
       ${record.imported ? '' : shareBox(ctx, player)}
     </section>

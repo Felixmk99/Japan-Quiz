@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { formatDuration, kanjiNumber } from '../../src/ui/views/common.js';
+import {
+  duelEntries, formatDuration, kanjiNumber, playerStatus, scoresSecret,
+} from '../../src/ui/views/common.js';
 import { homeView, namahageSays } from '../../src/ui/views/home.js';
 import { html, raw } from '../../src/ui/html.js';
 import { countdown } from '../../src/core/countdown.js';
 import { newProgress, nextQuestion, startQuiz, submitAnswer } from '../../src/core/game.js';
+import { revealKey } from '../../src/core/ranking.js';
 import { createState, updatePlayer } from '../../src/core/state.js';
 import { quizView } from '../../src/ui/views/quiz.js';
 import { makeQuiz } from './fixtures.js';
@@ -104,5 +107,34 @@ describe('Nach dem Antworten', () => {
     expect(render(42)).toContain('Nachzulesen im Buch auf Seite 42.');
     expect(render(undefined)).not.toContain('Nachzulesen');
     expect(render(undefined)).toContain('Torii stehen vor Schreinen.');
+  });
+});
+
+describe('Geheime Punkte', () => {
+  const quiz = makeQuiz();
+  const finished = () => {
+    let progress = startQuiz(newProgress(), quiz, 1);
+    for (const response of [0, [0, 1], 3776, 'Shinkansen']) {
+      progress = nextQuestion(submitAnswer(progress, quiz, response).progress, quiz, 2);
+    }
+    return progress;
+  };
+
+  it('bleiben geheim, bis beide fertig sind und die Siegerehrung enthüllt ist', () => {
+    let state = createState(quiz);
+    expect(scoresSecret(quiz, state)).toBe(true);
+    state = updatePlayer(state, 'mama', finished());
+    expect(scoresSecret(quiz, state)).toBe(true);
+    state = updatePlayer(state, 'papa', finished());
+    expect(scoresSecret(quiz, state)).toBe(true);
+    state = { ...state, revealed: revealKey(duelEntries(quiz, state)) };
+    expect(scoresSecret(quiz, state)).toBe(false);
+  });
+
+  it('der Status nennt Punkte nur, wenn sie nicht mehr geheim sind, und Zwischenstände nie', () => {
+    expect(playerStatus(quiz, finished(), { secret: true }).text).toBe('Fertig · Punkte bleiben geheim');
+    expect(playerStatus(quiz, finished()).text).toBe('Fertig · 50 Punkte');
+    const playing = nextQuestion(submitAnswer(startQuiz(newProgress(), quiz, 1), quiz, 0).progress, quiz);
+    expect(playerStatus(quiz, playing).text).toBe('Pausiert bei Frage 2 von 4');
   });
 });

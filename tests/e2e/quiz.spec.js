@@ -159,7 +159,7 @@ test('kompletter Durchlauf: Mama alles richtig, Papa alles falsch – Mama gewin
   await expect(page.getByTestId('rank')).toContainText('Großmeister');
 
   await page.goto('./');
-  await expect(page.getByTestId(`player-${mama.id}`)).toContainText(`Fertig · ${maxScore(quiz)} Punkte`);
+  await expect(page.getByTestId(`player-${mama.id}`)).toContainText('Fertig · Punkte bleiben geheim');
 
   await playQuiz(page, papa, () => false);
   await expect(page.getByTestId('final-score')).toContainText('0');
@@ -172,6 +172,41 @@ test('kompletter Durchlauf: Mama alles richtig, Papa alles falsch – Mama gewin
 
   await page.getByTestId('review').locator('summary').click();
   await expect(page.getByTestId('review').locator('.review__item')).toHaveCount(quiz.questions.length);
+});
+
+test('Punkte bleiben geheim, bis beide fertig sind: Jeder sieht nur seine eigenen', async ({ page }) => {
+  const mamaPoints = String(maxScore(quiz));
+  await playQuiz(page, mama, () => true);
+  // Gleich nach dem Spiel sieht Mama ihre Punkte …
+  await expect(page.getByTestId('final-score')).toContainText(mamaPoints);
+
+  // … danach verrät nichts mehr ihre Punkte: Startseite, Duell, Ergebnis über die Karte.
+  await page.goto('#/');
+  await expect(page.getByTestId(`player-${mama.id}`)).toContainText('Fertig · Punkte bleiben geheim');
+  await expect(page.getByTestId('duel-teaser')).toContainText(`${mama.name} hat vorgelegt! Die Punkte bleiben geheim`);
+  await expect(page.getByTestId('duel-teaser')).not.toContainText(mamaPoints);
+  await page.getByTestId(`player-${mama.id}`).click();
+  await expect(page).toHaveURL(new RegExp(`#/ergebnis/${mama.id}$`));
+  await expect(page.getByTestId('secret-result')).toBeVisible();
+  await expect(page.getByTestId('final-score')).not.toContainText(mamaPoints);
+  await expect(page.getByTestId('share-url')).toHaveCount(0);
+  await page.getByTestId('show-result').click();
+  await expect(page.getByTestId('final-score')).toContainText(mamaPoints);
+  await page.goto('#/duell');
+  await expect(page.getByTestId(`banner-${mama.id}`)).toContainText('Punkte bleiben geheim');
+  await expect(page.getByTestId(`banner-${mama.id}`)).not.toContainText(mamaPoints);
+
+  // Papa sieht nach seinem Spiel nur seine eigenen Punkte, wer gewonnen hat, verrät erst die Siegerehrung.
+  const papaKnows = (index) => index % 2 === 0;
+  const papaPoints = quiz.questions.reduce((sum, question, index) => sum + (papaKnows(index) ? questionPoints(quiz, question) : 0), 0);
+  await playQuiz(page, papa, papaKnows);
+  await expect(page.getByTestId('final-score')).toContainText(String(papaPoints));
+  await page.getByTestId('to-duel').click();
+  await expect(page.getByTestId(`banner-${mama.id}`)).not.toContainText(mamaPoints);
+  await reveal(page);
+  await expect(page.getByTestId(`banner-${mama.id}`)).toContainText(`${mamaPoints} Punkte`);
+  await page.goto('#/');
+  await expect(page.getByTestId(`player-${mama.id}`)).toContainText(`Fertig · ${mamaPoints} Punkte`);
 });
 
 /** Ergebnis-Link öffnen und warten, bis er übernommen ist (danach geht es zum Duell). */
@@ -253,7 +288,7 @@ test('zwei offene Tabs auf einem Gerät überschreiben sich nicht gegenseitig', 
 
   // Zurück im anderen Tab, ohne Neuladen: Er kennt Mamas Ergebnis, und Papas Spiel löscht es nicht.
   await other.bringToFront();
-  await expect(other.getByTestId(`player-${mama.id}`)).toContainText(`Fertig · ${maxScore(quiz)} Punkte`);
+  await expect(other.getByTestId(`player-${mama.id}`)).toContainText('Fertig · Punkte bleiben geheim');
   await other.getByTestId(`player-${papa.id}`).click();
   await other.getByTestId('pledge').check();
   await other.getByTestId('start').click();
@@ -261,7 +296,7 @@ test('zwei offene Tabs auf einem Gerät überschreiben sich nicht gegenseitig', 
 
   await page.goto('./');
   await page.reload();
-  await expect(page.getByTestId(`player-${mama.id}`)).toContainText(`Fertig · ${maxScore(quiz)} Punkte`);
+  await expect(page.getByTestId(`player-${mama.id}`)).toContainText('Fertig · Punkte bleiben geheim');
   await expect(page.getByTestId(`player-${papa.id}`)).toContainText('Weiterspielen');
 });
 
@@ -377,7 +412,9 @@ test('Ergebnis per Link teilen und auf einem anderen Gerät übernehmen', async 
   const other = await otherDevice.newPage();
   await other.goto(link);
   await expect(other.locator('.toast')).toContainText(`Das Ergebnis von ${papa.name} ist angekommen`);
-  await expect(other.getByTestId(`banner-${papa.id}`)).toContainText(`${score} Punkte`);
+  // Die Punkte bleiben geheim, bis auch Mama fertig ist.
+  await expect(other.getByTestId(`banner-${papa.id}`)).toContainText('Punkte bleiben geheim');
+  await expect(other.getByTestId(`banner-${papa.id}`)).not.toContainText(`${score} Punkte`);
   await expect(other.getByTestId(`banner-${mama.id}`)).toContainText('Hat noch nicht gespielt');
   await otherDevice.close();
 });

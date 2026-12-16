@@ -4,18 +4,21 @@ import { decideDuel } from '../../core/ranking.js';
 import { jokerIcon, namahage, torii, waveHero } from '../art.js';
 import { html } from '../html.js';
 import {
-  awaitingReveal, layout, playerCrest, playerStatus, points,
+  awaitingReveal, layout, playerCrest, playerStatus, scoresSecret,
 } from './common.js';
 
 const TORII_COUNT = 12;
 
-/** secret: Beide sind fertig, die Siegerehrung ist aber noch nicht enthüllt, also keine Punkte verraten. */
-function scrollCard(quiz, player, record, secret) {
-  const status = secret
+/**
+ * ceremony: Beide sind fertig, die Siegerehrung ist aber noch nicht enthüllt.
+ * secret: Die Punkte bleiben noch geheim (siehe scoresSecret).
+ */
+function scrollCard(quiz, player, record, ceremony, secret) {
+  const status = ceremony
     ? { key: 'done', text: 'Fertig · Die Siegerehrung wartet', cta: 'Zur Siegerehrung' }
-    : playerStatus(quiz, record);
+    : playerStatus(quiz, record, { secret });
   return html`
-    <a class="scroll" href="${secret ? '#/duell' : `#/spieler/${player.id}`}" data-status="${status.key}" data-testid="player-${player.id}">
+    <a class="scroll" href="${ceremony ? '#/duell' : `#/spieler/${player.id}`}" data-status="${status.key}" data-testid="player-${player.id}">
       <span class="scroll__rod" aria-hidden="true"></span>
       <span class="scroll__body">
         <span class="scroll__crest">${playerCrest(player)}</span>
@@ -27,10 +30,10 @@ function scrollCard(quiz, player, record, secret) {
     </a>`;
 }
 
-function duelTeaser(summaries, secret) {
+function duelTeaser(summaries, ceremony) {
   const duel = decideDuel(summaries);
   let text;
-  if (secret) {
+  if (ceremony) {
     text = 'Ihr seid beide fertig! Wer hat gewonnen? Auf zur Siegerehrung mit Trommelwirbel.';
   } else if (duel.finished) {
     text = duel.tie
@@ -40,7 +43,7 @@ function duelTeaser(summaries, secret) {
     text = 'Sobald ihr beide fertig seid, wird hier die Siegerin oder der Sieger gekürt.';
   } else {
     const done = summaries.find((entry) => entry.summary);
-    text = `${done.name} hat vorgelegt: ${points(done.summary.score)}. Jetzt fehlt noch ${duel.waitingFor[0].name}!`;
+    text = `${done.name} hat vorgelegt! Die Punkte bleiben geheim, bis auch ${duel.waitingFor[0].name} fertig ist.`;
   }
   return html`
     <a class="duel-teaser" href="#/duell" data-testid="duel-teaser">
@@ -261,7 +264,8 @@ export function homeView(ctx) {
     summary: playerStatus(quiz, state.players[player.id]).summary ?? null,
   }));
   const bothDone = summaries.every((entry) => entry.summary);
-  const secret = awaitingReveal(quiz, state);
+  const ceremony = awaitingReveal(quiz, state);
+  const secret = scoresSecret(quiz, state);
   return layout(html`
     <section class="hero" aria-labelledby="title">
       <div class="print">${waveHero()}</div>
@@ -276,12 +280,12 @@ export function homeView(ctx) {
     <section class="players" aria-labelledby="players-title">
       <h2 id="players-title" class="section-title"><span class="section-title__kanji" aria-hidden="true">誰</span>Wer spielt?</h2>
       <div class="scrolls">
-        ${quiz.players.map((player) => scrollCard(quiz, player, state.players[player.id], secret))}
+        ${quiz.players.map((player) => scrollCard(quiz, player, state.players[player.id], ceremony, secret))}
       </div>
     </section>
 
     <section class="home-duel" aria-label="Duell">
-      ${duelTeaser(summaries, secret)}
+      ${duelTeaser(summaries, ceremony)}
     </section>
 
     ${countdownBand(ctx, bothDone)}

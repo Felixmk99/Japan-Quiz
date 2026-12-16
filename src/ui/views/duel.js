@@ -4,12 +4,13 @@ import { PRIZES, decideDuel, duelStats, rankFor } from '../../core/ranking.js';
 import { sakuraPetals, seal, taiko, trophy } from '../art.js';
 import { html } from '../html.js';
 import {
-  awaitingReveal, duelEntries, genitive, layout, playerCrest, playerStatus,
+  awaitingReveal, duelEntries, genitive, layout, playerCrest, playerStatus, scoresSecret,
 } from './common.js';
 import { needsShare, shareBox } from './player.js';
 
-function banner(quiz, entry, record, outcome, hidden) {
-  const status = playerStatus(quiz, record);
+/** hidden: Die Punkte bleiben noch geheim. waiting: Der andere spielt noch (sonst wartet die Enthüllung). */
+function banner(quiz, entry, record, outcome, hidden, waiting) {
+  const status = playerStatus(quiz, record, { secret: hidden });
   if (!entry.summary) {
     return html`
       <article class="banner" data-testid="banner-${entry.id}">
@@ -25,7 +26,7 @@ function banner(quiz, entry, record, outcome, hidden) {
         <div class="banner__crest">${playerCrest(entry)}</div>
         <h2 class="banner__name">${entry.name}</h2>
         <p class="banner__score"><strong>?</strong> <span>Punkte</span></p>
-        <p class="banner__detail">Fertig! Das Ergebnis ist noch verdeckt.</p>
+        <p class="banner__detail">${waiting ? 'Fertig! Die Punkte bleiben geheim, bis ihr beide fertig seid.' : 'Fertig! Das Ergebnis ist noch verdeckt.'}</p>
       </article>`;
   }
   const { summary } = entry;
@@ -187,6 +188,7 @@ export function duelView(ctx) {
   const duel = decideDuel(entries);
   const hidden = awaitingReveal(quiz, state);
   const revealed = duel.finished && !hidden;
+  const secret = scoresSecret(quiz, state);
   const outcomeFor = (entry) => {
     if (!revealed) return null;
     if (duel.tie) return 'tie';
@@ -211,7 +213,7 @@ export function duelView(ctx) {
       <div class="duel__board">
         ${entries.map((entry, index) => html`
           ${index === 1 ? html`<div class="duel__vs" aria-hidden="true"><span lang="ja">対</span>VS</div>` : ''}
-          ${banner(quiz, entry, state.players[entry.id], outcomeFor(entry), hidden)}`)}
+          ${banner(quiz, entry, state.players[entry.id], outcomeFor(entry), secret, !duel.finished)}`)}
       </div>
       ${body}
       ${localPlayers.map((player) => shareBox(ctx, player))}

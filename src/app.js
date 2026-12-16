@@ -18,7 +18,7 @@ import { certificateView } from './ui/views/certificate.js';
 import { duelView } from './ui/views/duel.js';
 import { homeView } from './ui/views/home.js';
 import { manageView } from './ui/views/manage.js';
-import { introView, resultView } from './ui/views/player.js';
+import { introView, resultView, shareMessage } from './ui/views/player.js';
 import { quizView } from './ui/views/quiz.js';
 import { awaitingReveal, duelEntries, playerById } from './ui/views/common.js';
 
@@ -50,6 +50,9 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
   let showSolutions = false;
   let revealTimer = null;
   let lastResumeKey = null;
+  // Wessen Ergebnis hier gerade zu sehen sein darf, obwohl die Punkte noch geheim sind:
+  // wer eben fertig geworden ist (oder sich per Knopf als diese Person ausgibt).
+  let ownResult = null;
   // Seit wann auf diesem Gerät wieder gespielt wird (für die reine Spielzeit ohne Pausen).
   const playingSince = {};
 
@@ -82,7 +85,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
 
   function context() {
     return {
-      quiz, state, ui, culture, testMode, showSolutions, urls, shareLink,
+      quiz, state, ui, culture, testMode, showSolutions, urls, shareLink, ownResult,
       now: now(),
       online: Boolean(sync),
       canShare: typeof win.navigator.share === 'function',
@@ -356,7 +359,11 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
       return { view: introView(ctx, player), title: `${player.name} – ${quiz.title}` };
     }
     if (route.name === 'quiz') {
-      if (record.status === 'done') return redirect(`#/ergebnis/${player.id}`);
+      if (record.status === 'done') {
+        // Mitten im Quiz, aber auf einem anderen Gerät schon fertig gespielt: das eigene Ergebnis
+        ownResult = player.id;
+        return redirect(`#/ergebnis/${player.id}`);
+      }
       if (record.status !== 'playing') return redirect(`#/spieler/${player.id}`);
       return { view: quizView(ctx, player), title: `Frage ${record.index + 1} – ${player.name}` };
     }
@@ -391,6 +398,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
       ui = { ...freshUi(), toast: ui.toast, focus: ui.focus, drumming: ui.drumming };
     }
     lastRouteKey = routeKey;
+    if (route.name !== 'ergebnis' || route.param !== ownResult) ownResult = null;
     syncCanSubmit();
     // Spieler gewählt oder Quiz geöffnet: online nach einem weiteren Spielstand schauen.
     const resumeKey = `${route.name}/${route.param}`;
@@ -526,6 +534,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     if (progress === record) return;
     commitPlayer(playerId, progress);
     if (progress.status === 'done') {
+      ownResult = playerId;
       win.location.hash = `#/ergebnis/${playerId}`;
       syncNow(playerId);
     } else {
@@ -559,9 +568,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
   }
 
   function shareText(playerId) {
-    const player = playerById(quiz, playerId);
-    const summary = finalSummary(state.players[playerId], quiz);
-    return `${player.name} hat beim Japan-Quiz ${summary.score} von ${summary.maxScore} Punkten geholt! Hier ist das Ergebnis fürs Duell:`;
+    return shareMessage(playerById(quiz, playerId).name);
   }
 
   async function share(playerId) {
@@ -668,6 +675,12 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
       render();
     },
     reveal: startReveal,
+    // „Ich bin Mama, zeig mir meine Punkte“ (der andere schaut kurz weg)
+    'show-result': (target) => {
+      ownResult = target.dataset.player;
+      ui.focus = '#result-title';
+      render();
+    },
     print: () => win.print(),
     'select-all': (target) => target.select(),
     reset: (target) => {

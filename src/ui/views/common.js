@@ -1,4 +1,4 @@
-import { finalSummary, maxScore, summarize } from '../../core/game.js';
+import { finalSummary, maxScore } from '../../core/game.js';
 import { revealKey } from '../../core/ranking.js';
 import { FAREWELL } from '../../content/culture.js';
 import { crest, seal } from '../art.js';
@@ -52,20 +52,30 @@ export function awaitingReveal(quiz, state) {
   return key !== null && state.revealed !== key;
 }
 
-/** Kurzer Status eines Spielers für Karten und Übersichten. */
-export function playerStatus(quiz, record) {
+/**
+ * Bleiben die Punkte noch geheim? Ja, bis beide fertig sind und die Siegerehrung auf diesem
+ * Gerät enthüllt wurde. So kennt jeder nur seine eigenen Punkte, und erst der Trommelwirbel
+ * verrät, wer gewonnen hat.
+ */
+export function scoresSecret(quiz, state) {
+  const entries = duelEntries(quiz, state);
+  const key = revealKey(entries);
+  return key === null || state.revealed !== key;
+}
+
+/**
+ * Kurzer Status eines Spielers für Karten und Übersichten.
+ * secret: Punkte nicht verraten (siehe scoresSecret). Zwischenstände nennen nie Punkte.
+ */
+export function playerStatus(quiz, record, { secret = false } = {}) {
   const summary = finalSummary(record, quiz);
   if (summary) {
-    return { key: 'done', text: `Fertig · ${points(summary.score)}`, cta: 'Ergebnis ansehen', summary };
+    const text = secret ? 'Fertig · Punkte bleiben geheim' : `Fertig · ${points(summary.score)}`;
+    return { key: 'done', text, cta: 'Ergebnis ansehen', summary };
   }
   if (record?.status === 'playing') {
     const current = Math.min(record.index + 1, quiz.questions.length);
-    const score = summarize(record, quiz).score;
-    return {
-      key: 'playing',
-      text: `Pausiert bei Frage ${current} von ${quiz.questions.length} · ${points(score)}`,
-      cta: 'Weiterspielen',
-    };
+    return { key: 'playing', text: `Pausiert bei Frage ${current} von ${quiz.questions.length}`, cta: 'Weiterspielen' };
   }
   return { key: 'ready', text: 'Noch nicht gespielt', cta: 'Quiz starten' };
 }

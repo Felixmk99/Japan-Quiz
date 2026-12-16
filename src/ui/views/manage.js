@@ -1,5 +1,7 @@
 import { html } from '../html.js';
-import { layout, playerCrest, playerStatus } from './common.js';
+import {
+  layout, playerCrest, playerStatus, scoresSecret,
+} from './common.js';
 
 function confirmButtons(target) {
   return html`
@@ -12,6 +14,7 @@ function confirmButtons(target) {
 
 export function manageView(ctx) {
   const { quiz, state, ui } = ctx;
+  const secret = scoresSecret(quiz, state);
   return layout(html`
     <section class="card manage" aria-labelledby="manage-title">
       <h1 id="manage-title" class="display display--small" tabindex="-1">Spielstände verwalten</h1>
@@ -23,7 +26,7 @@ export function manageView(ctx) {
         ${quiz.players.map((player) => html`
           <li class="manage__item">
             <span class="manage__player">${playerCrest(player, 'crest--small')} <strong>${player.name}</strong></span>
-            <span class="manage__status">${playerStatus(quiz, state.players[player.id]).text}</span>
+            <span class="manage__status">${playerStatus(quiz, state.players[player.id], { secret }).text}</span>
             ${ui.confirmReset === player.id
               ? confirmButtons(player.id)
               : html`<button type="button" class="button button--ghost" data-action="reset" data-target="${player.id}" data-testid="reset-${player.id}">Zurücksetzen</button>`}

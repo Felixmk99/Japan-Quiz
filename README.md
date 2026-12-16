@@ -50,6 +50,10 @@ GitHub Pages.
   zählen die Punkte hoch und Sieger und Preise erscheinen. Jedes Gerät merkt sich, dass schon
   enthüllt wurde. Spielt jemand neu, gibt es eine neue Enthüllung. Wer am Handy „Bewegung
   reduzieren“ eingestellt hat, sieht das Ergebnis sofort.
+- **Punkte bleiben geheim:** Wer fertig ist, sieht gleich nach dem Spiel seine eigenen Punkte,
+  später nur noch auf Knopfdruck („Ich bin Mama, zeig mir meine Punkte“). Startseite, Duell und
+  der Ergebnis-Link im Familienchat verraten nichts. So weiß bis zum Trommelwirbel niemand, wer
+  gewonnen hat.
 - **Wer wusste was?** Nach der Siegerehrung: Welche Fragen wussten beide, welche nur Mama, nur
   Papa oder keiner? Dazu Balken nach Themen (`category`) und für jeden das Spezialgebiet, in dem
   der Vorsprung am größten war.
