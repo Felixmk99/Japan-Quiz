@@ -588,34 +588,23 @@ p {
 }
 
 @media (min-width: 900px) {
-  /* Computer: Welle und Buch links, Titel und Text rechts daneben */
+  /* Computer: wie auf dem Handy, nur größer. Das Buch ist etwa so hoch wie die Welle. */
   .hero {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.1fr);
-    grid-template-areas: 'print book text';
-    gap: 1rem clamp(1.5rem, 3vw, 2.5rem);
-    max-width: none;
-  }
-
-  .print {
-    width: 100%;
-    max-width: 29rem;
-    justify-self: end;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.36fr);
+    gap: 1.6rem clamp(1.75rem, 3vw, 2.75rem);
+    max-width: 54rem;
   }
 
   .hero__cover {
-    width: clamp(6.5rem, 10vw, 8.5rem);
-  }
-
-  .hero__text {
-    text-align: left;
+    width: 100%;
   }
 
   .hero .display {
-    font-size: clamp(2.1rem, 5vw + 1rem, 3.6rem);
+    font-size: clamp(2.6rem, 2.4vw + 1.6rem, 4rem);
   }
 
   .hero .lead {
-    font-size: 1.12em;
+    font-size: 1.15em;
   }
 }
 
@@ -771,7 +760,8 @@ p {
 
 .clock {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Die Tage sind bis Februar dreistellig, also bekommen sie etwas mehr Platz */
+  grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr));
   gap: clamp(0.35rem, 1.5vw, 0.75rem);
   margin-top: 1rem;
 }
@@ -1010,7 +1000,7 @@ p {
   transform: translateY(-4px) rotate(-0.6deg);
 }
 
-.scroll:nth-child(2):hover {
+.scroll:last-child:hover {
   transform: translateY(-4px) rotate(0.6deg);
 }
 
@@ -1058,7 +1048,7 @@ p {
   box-shadow: inset 0 0 0 2px var(--kin), var(--shadow);
 }
 
-.scroll:nth-child(2) .scroll__body {
+.scroll:last-child .scroll__body {
   border-color: var(--shu-dark);
 }
 
@@ -1067,7 +1057,7 @@ p {
   color: var(--ai-700);
 }
 
-.scroll:nth-child(2) .scroll__crest {
+.scroll:last-child .scroll__crest {
   color: var(--shu);
 }
 
@@ -1093,6 +1083,65 @@ p {
 .home-duel {
   max-width: 44rem;
   margin: clamp(2rem, 5vw, 3rem) auto 0;
+}
+
+/* 対 VS zwischen den Rollen, nur am Computer (auf dem Handy ist dafür kein Platz) */
+.scrolls__vs {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .players .section-title {
+    justify-content: center;
+  }
+
+  .scrolls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: clamp(1.5rem, 2.5vw, 2.25rem);
+    max-width: 54rem;
+  }
+
+  .scrolls__vs {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    color: var(--ink-soft);
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .scrolls__vs [lang='ja'] {
+    color: var(--shu);
+    font-size: 3.4rem;
+    line-height: 1.1;
+  }
+
+  .scroll__body {
+    gap: 0.75rem;
+    padding: 2rem 1.75rem 2rem;
+  }
+
+  .scroll__crest {
+    width: 8.25rem;
+  }
+
+  .scroll__name {
+    font-size: 2.8rem;
+  }
+
+  .scroll__status {
+    font-size: 1rem;
+  }
+
+  .scroll__cta {
+    font-size: 1.05rem;
+  }
+
+  .home-duel {
+    max-width: 54rem;
+  }
 }
 
 .duel-teaser {
@@ -1297,6 +1346,19 @@ p {
   color: var(--shu);
   font-family: var(--font-display);
   font-weight: 800;
+}
+
+/* Computer: Joker und „So geht’s“ nebeneinander, damit der Start-Knopf weiter oben steht */
+@media (min-width: 1024px) {
+  .intro__crest .crest--large {
+    width: 7.5rem;
+  }
+
+  .intro__how {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 0 clamp(2rem, 4vw, 3.5rem);
+  }
 }
 
 .intro__actions,
@@ -2031,6 +2093,126 @@ fieldset:disabled .option:not(.is-correct, .is-wrong, .is-missed) {
 
 .quiz {
   margin-bottom: var(--action-bar-height);
+}
+
+/* Auf Handy und Tablet hochkant zählen Joker und Leiste, als gäbe es die Hülle nicht. */
+.quiz__side {
+  display: contents;
+}
+
+/* ─── Computer: Seitenleiste mit Jokern und Knopf, mehr Breite ────── */
+
+@media (min-width: 1024px) {
+  .main--split {
+    max-width: 66rem;
+  }
+
+  .quiz {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    grid-template-areas:
+      'bar bar'
+      'progress progress'
+      'question side';
+    column-gap: 2rem;
+    align-items: start;
+    margin-bottom: 0;
+  }
+
+  .quiz-bar {
+    grid-area: bar;
+  }
+
+  .progress {
+    grid-area: progress;
+  }
+
+  .question {
+    grid-area: question;
+  }
+
+  .question,
+  .feedback {
+    scroll-margin-bottom: 1rem;
+  }
+
+  .quiz__side {
+    grid-area: side;
+    position: sticky;
+    top: 1rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .quiz__side .jokers {
+    margin-top: 0;
+  }
+
+  .quiz__side .jokers__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .quiz__side .joker {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'icon name'
+      'icon tag';
+    align-items: center;
+    column-gap: 0.8rem;
+    padding: 0.6rem 0.9rem;
+    text-align: left;
+  }
+
+  .quiz__side .joker .joker-icon {
+    grid-area: icon;
+    width: 2.6rem;
+    margin: 0;
+  }
+
+  .quiz__side .joker__name {
+    grid-area: name;
+    align-self: end;
+  }
+
+  .quiz__side .joker__tag {
+    grid-area: tag;
+    align-self: start;
+    text-align: left;
+  }
+
+  .quiz__side .action-bar {
+    position: static;
+    padding: 0;
+    border: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .quiz__side .action-bar__inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    max-width: none;
+  }
+
+  .quiz__side .action-bar .button {
+    max-width: none;
+  }
+
+  .quiz__side .action-bar__verdict {
+    font-size: 1.5rem;
+    text-align: center;
+  }
+
+  .app[data-screen='quiz'] .site-footer {
+    padding-bottom: 0;
+  }
+
+  .options--grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* ─── Ergebnis ────────────────────────────────────────────────────── */

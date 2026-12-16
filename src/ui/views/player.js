@@ -36,27 +36,33 @@ export function introView(ctx, player) {
         <li><strong>${jokers.length}</strong> Joker</li>
       </ul>
 
-      ${jokers.length ? html`
-        <h2 class="subheading">Deine Joker (jeder nur einmal)</h2>
-        <ul class="joker-list">
-          ${jokers.map((id) => html`
-            <li class="joker-list__item ${record.jokers[id] ? 'is-used' : ''}">
-              ${jokerIcon(id)}
-              <span><strong>${JOKERS[id].name}</strong> <span class="joker-list__tag">${JOKERS[id].tagline}</span><br>
-              ${JOKERS[id].description}${record.jokers[id] ? ' (schon verbraucht)' : ''}
-              <span class="joker-list__lore">${JOKERS[id].lore}</span></span>
-            </li>`)}
-        </ul>` : ''}
+      <div class="intro__how">
+        ${jokers.length ? html`
+          <div class="intro__jokers">
+            <h2 class="subheading">Deine Joker (jeder nur einmal)</h2>
+            <ul class="joker-list">
+              ${jokers.map((id) => html`
+                <li class="joker-list__item ${record.jokers[id] ? 'is-used' : ''}">
+                  ${jokerIcon(id)}
+                  <span><strong>${JOKERS[id].name}</strong> <span class="joker-list__tag">${JOKERS[id].tagline}</span><br>
+                  ${JOKERS[id].description}${record.jokers[id] ? ' (schon verbraucht)' : ''}
+                  <span class="joker-list__lore">${JOKERS[id].lore}</span></span>
+                </li>`)}
+            </ul>
+          </div>` : ''}
 
-      <h2 class="subheading">So geht’s</h2>
-      <ol class="rules">
-        <li>Jede Frage kannst du nur einmal beantworten. Also lieber kurz überlegen, bevor du deine Antwort einloggst.</li>
-        <li>Bei manchen Fragen sind mehrere Antworten richtig. Dann gibt es auch Teilpunkte, aber falsche Kreuze kosten etwas. Bei anderen tippst du eine Zahl oder ein Wort ein, kleine Tippfehler sind egal.</li>
-        <li>Das Buch bleibt zu, Google auch. Und wer nicht dran ist, schaut nicht zu!</li>
-        <li>${ctx.online
-          ? `Du kannst jederzeit Pause machen, dein Fortschritt wird gespeichert. Weiterspielen geht auch auf einem anderen Gerät: Seite öffnen, „${player.name}“ antippen, weiter geht’s.`
-          : 'Du kannst jederzeit Pause machen. Dein Fortschritt bleibt auf diesem Gerät gespeichert.'}</li>
-      </ol>
+        <div class="intro__rules">
+          <h2 class="subheading">So geht’s</h2>
+          <ol class="rules">
+            <li>Jede Frage kannst du nur einmal beantworten. Also lieber kurz überlegen, bevor du deine Antwort einloggst.</li>
+            <li>Bei manchen Fragen sind mehrere Antworten richtig. Dann gibt es auch Teilpunkte, aber falsche Kreuze kosten etwas. Bei anderen tippst du eine Zahl oder ein Wort ein, kleine Tippfehler sind egal.</li>
+            <li>Das Buch bleibt zu, Google auch. Und wer nicht dran ist, schaut nicht zu!</li>
+            <li>${ctx.online
+              ? `Du kannst jederzeit Pause machen, dein Fortschritt wird gespeichert. Weiterspielen geht auch auf einem anderen Gerät: Seite öffnen, „${player.name}“ antippen, weiter geht’s.`
+              : 'Du kannst jederzeit Pause machen. Dein Fortschritt bleibt auf diesem Gerät gespeichert.'}</li>
+          </ol>
+        </div>
+      </div>
 
       ${playing ? '' : html`
         <label class="pledge">
@@ -75,7 +81,7 @@ export function introView(ctx, player) {
         <a class="button button--ghost" href="#/">Zurück</a>
       </div>
     </section>
-  `, ctx);
+  `, { ...ctx, split: true });
 }
 
 /** Text zum Link: ohne Punkte, die verrät erst die Siegerehrung. */

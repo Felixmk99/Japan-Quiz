@@ -64,7 +64,9 @@ GitHub Pages.
   angezeigt, wer welche Frage richtig hatte.
 - **Für Handy und Computer:** große Tippflächen, die Aktionsleiste ist immer erreichbar, am
   Computer geht auch die Tastatur (1–4 bzw. A–D wählen, Enter bestätigt). Auch mit 50 Fragen
-  passt die Fortschrittsleiste noch aufs kleinste iPhone.
+  passt die Fortschrittsleiste noch aufs kleinste iPhone. Auf breiten Bildschirmen (ab 1024
+  Pixel) stehen Joker und Knopf in einer Seitenleiste neben der Frage, kurze Antworten im
+  2 × 2-Raster. So passt eine Frage am Laptop ohne Scrollen auf den Schirm.
 - **Vorschau in WhatsApp:** Wird der Link verschickt, erscheint ein Bild mit der Welle und dem
   Titel. Auf dem Home-Bildschirm des iPhones bekommt die Seite ein eigenes Symbol.
 

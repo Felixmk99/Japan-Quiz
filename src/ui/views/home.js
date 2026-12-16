@@ -280,7 +280,9 @@ export function homeView(ctx) {
     <section class="players" aria-labelledby="players-title">
       <h2 id="players-title" class="section-title"><span class="section-title__kanji" aria-hidden="true">誰</span>Wer spielt?</h2>
       <div class="scrolls">
-        ${quiz.players.map((player) => scrollCard(quiz, player, state.players[player.id], ceremony, secret))}
+        ${scrollCard(quiz, quiz.players[0], state.players[quiz.players[0].id], ceremony, secret)}
+        <div class="scrolls__vs" aria-hidden="true"><span lang="ja">対</span>VS</div>
+        ${scrollCard(quiz, quiz.players[1], state.players[quiz.players[1].id], ceremony, secret)}
       </div>
     </section>
 

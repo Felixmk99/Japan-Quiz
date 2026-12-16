@@ -95,7 +95,7 @@ function testBanner(ctx) {
 }
 
 export function layout(content, ctx) {
-  const { quiz, ui, wide = false, plain = false } = ctx;
+  const { quiz, ui, wide = false, split = false, plain = false } = ctx;
   const toast = ui?.toast;
   return html`
     <a class="skip-link" href="#main" data-action="skip">Zum Inhalt springen</a>
@@ -108,7 +108,7 @@ export function layout(content, ctx) {
         </nav>
       </header>`}
     ${toast ? html`<div class="toast" role="status">${toast}</div>` : ''}
-    <main id="main" class="main ${wide ? 'main--wide' : ''}" tabindex="-1">${content}</main>
+    <main id="main" class="main ${wide ? 'main--wide' : ''} ${split ? 'main--split' : ''}" tabindex="-1">${content}</main>
     <footer class="site-footer">
       <div class="site-footer__wave" aria-hidden="true"></div>
       <div class="site-footer__inner">

@@ -12,6 +12,8 @@ import { kanjiNumber, layout, playerCrest, points } from './common.js';
 const LETTERS = 'ABCDEFGHIJ';
 /** Ab so vielen Fragen wird die Fortschrittsleiste enger. */
 const DENSE_PROGRESS = 30;
+// Bis zu so vielen Zeichen gilt eine Antwort als kurz (fürs 2 × 2-Raster am Computer).
+const SHORT_OPTION = 30;
 
 const HELP = {
   single: 'Eine Antwort ist richtig.',
@@ -42,8 +44,10 @@ function optionList(ctx, player, question, turn, answer) {
   const multiple = question.type === 'multiple';
   const correct = correctOptionSet(question);
   const chosen = new Set(answer ? [].concat(answer.response) : [].concat(ctx.ui.selection ?? []));
+  // Kurze Antworten stehen am Computer im 2 × 2-Raster (A B / C D), lange und ungerade untereinander.
+  const grid = question.options.length % 2 === 0 && question.options.every((option) => option.length <= SHORT_OPTION);
   return html`
-    <fieldset class="options" ${raw(answer ? 'disabled' : '')}>
+    <fieldset class="options ${grid ? 'options--grid' : ''}" ${raw(answer ? 'disabled' : '')}>
       <legend class="visually-hidden">Antwortmöglichkeiten</legend>
       ${optionOrder(ctx.quiz, player.id, question).map((index, position) => {
         const eliminated = turn.eliminated.includes(index);
@@ -219,23 +223,25 @@ export function quizView(ctx, player) {
         ${answer ? feedback(ctx, player, question, answer) : ''}
       </form>
 
-      ${answer ? '' : jokerBar(ctx, record)}
+      <div class="quiz__side">
+        ${answer ? '' : jokerBar(ctx, record)}
 
-      <div class="action-bar">
-        <div class="action-bar__inner">
-          ${answer
-            ? html`
-              <p class="action-bar__verdict is-${markFor(answer)}" aria-hidden="true">${VERDICT[markFor(answer)]}</p>
-              <button type="button" class="button button--primary button--large" data-action="next" data-player="${player.id}" data-testid="next">
-                ${last ? 'Zum Ergebnis' : 'Nächste Frage'} <span aria-hidden="true">→</span>
-              </button>`
-            : html`
-              <button type="submit" form="answer-form" class="button button--primary button--large" data-testid="submit"
-                ${raw(ui.canSubmit ? '' : 'disabled')}>
-                Antwort einloggen
-              </button>`}
+        <div class="action-bar">
+          <div class="action-bar__inner">
+            ${answer
+              ? html`
+                <p class="action-bar__verdict is-${markFor(answer)}" aria-hidden="true">${VERDICT[markFor(answer)]}</p>
+                <button type="button" class="button button--primary button--large" data-action="next" data-player="${player.id}" data-testid="next">
+                  ${last ? 'Zum Ergebnis' : 'Nächste Frage'} <span aria-hidden="true">→</span>
+                </button>`
+              : html`
+                <button type="submit" form="answer-form" class="button button--primary button--large" data-testid="submit"
+                  ${raw(ui.canSubmit ? '' : 'disabled')}>
+                  Antwort einloggen
+                </button>`}
+          </div>
         </div>
       </div>
     </div>
-  `, ctx);
+  `, { ...ctx, split: true });
 }

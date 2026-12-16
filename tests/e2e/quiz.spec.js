@@ -2,7 +2,7 @@ import { expect, test } from './fixtures.js';
 import { NAMAHAGE } from '../../src/content/culture.js';
 import { describeCorrectAnswer } from '../../src/core/answers.js';
 import { countdown, parseLocalDate } from '../../src/core/countdown.js';
-import { maxScore, questionPoints } from '../../src/core/game.js';
+import { enabledJokers, maxScore, questionPoints } from '../../src/core/game.js';
 import { katanaCuts } from '../../src/core/jokers.js';
 import {
   answer, enterResponse, mama, papa, playQuiz, quiz, resultCode, reveal, rightResponse, startQuiz, wrongResponse,
@@ -496,6 +496,38 @@ test('Tastatur: Antwort mit Zifferntaste wählen, mit Enter einloggen und weiter
   } else {
     await expect(page).toHaveURL(new RegExp(`#/ergebnis/${mama.id}$`));
   }
+});
+
+test('Am Computer stehen Joker und Knopf neben der Frage, ohne Scrollen', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Nur am Computer relevant');
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await startQuiz(page, mama);
+  const first = quiz.questions[0];
+
+  const card = await page.locator('.question').boundingBox();
+  const side = await page.locator('.quiz__side').boundingBox();
+  expect(side.x).toBeGreaterThanOrEqual(card.x + card.width);
+  expect(Math.abs(side.y - card.y)).toBeLessThan(40);
+  await expect(page.getByTestId('submit')).toBeInViewport();
+  for (const id of enabledJokers(quiz)) await expect(page.getByTestId(`joker-${id}`)).toBeInViewport();
+
+  // Kurze Antworten im 2 × 2-Raster, alle ohne Scrollen sichtbar
+  if (first.type === 'single' || first.type === 'multiple') {
+    await expect(page.getByTestId('option').last()).toBeInViewport();
+    const short = first.options.length % 2 === 0 && first.options.every((option) => option.length <= 30);
+    const columns = await page.getByTestId('option').evaluateAll((options) => new Set(options.map((option) => Math.round(option.getBoundingClientRect().x))).size);
+    expect(columns).toBe(short ? 2 : 1);
+  }
+
+  // Nach dem Antworten steht „Nächste Frage“ in der Seitenleiste, die beim Scrollen stehen bleibt
+  await answer(page, first, false);
+  await page.mouse.wheel(0, 2000);
+  await expect(page.getByTestId('next')).toBeInViewport();
+  expect(await page.locator('.action-bar').evaluate((bar) => getComputedStyle(bar).position)).toBe('static');
+
+  // Auf dem Tablet hochkant bleibt alles wie auf dem Handy: Leiste fest unten
+  await page.setViewportSize({ width: 820, height: 1180 });
+  expect(await page.locator('.action-bar').evaluate((bar) => getComputedStyle(bar).position)).toBe('fixed');
 });
 
 test('auf dem Handy gibt es keine seitliche Scrollleiste', async ({ page }) => {
