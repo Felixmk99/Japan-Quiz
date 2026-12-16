@@ -1,6 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════
    Weihnachtskarte (karte.html): DIN A5 im Holzschnitt-Stil, gedruckt auf
-   A4 mit Schnittmarken. Farben und Schriften kommen aus main.css.
+   A4 mit Schnittmarken oder (karte.html?a4) groß auf der ganzen Seite.
+   Farben und Schriften kommen aus main.css.
    ═══════════════════════════════════════════════════════════════════════ */
 
 .karte-seite {
@@ -316,34 +317,26 @@
   .karte-marke--ur { right: 23mm; bottom: 35mm; border-left-width: 0.2mm; border-top-width: 0.2mm; }
 }
 
-/* ─── Für eine Druckerei oder einen Fotoservice (karte.html?druckerei) ───
-   A5 plus 2 mm Beschnitt rundum, ohne Schnittmarken. An der Schnittkante liegt kein
-   dicker Rand (geschnitten wird nur auf etwa einen Millimeter genau), der dünne Rahmen
-   sitzt 4 mm innerhalb der fertigen Karte. Der Inhalt steht genau wie auf der A4-Karte. */
-.karte-seite--druckerei,
-.karte-seite--druckerei .karte-bogen {
-  display: block;
-  width: auto;
-  height: auto;
-  min-height: 0;
-  padding: 0;
-  background: none;
-}
-
-.karte-seite--druckerei .karte-hinweis,
-.karte-seite--druckerei .karte-marke {
+/* ─── Groß auf einer ganzen A4-Seite (karte.html?a4) ───
+   Randlos druckt ein Drucker zu Hause nicht, er lässt außen ein paar Millimeter frei. Deshalb
+   wächst die A5-Karte gleichmäßig auf 130 %: 192 × 273 mm, rundum bleibt ein weißer Rand von
+   etwa 9 mm (links, rechts) und 12 mm (oben, unten). Schrift, QR-Code, Linien und Abstände
+   wachsen mit, die Zeilen brechen genau wie auf der A5-Karte um. */
+.karte-hinweis .nur-a4,
+.karte-seite--a4 .karte-hinweis .nur-a5 {
   display: none;
 }
 
-.karte-seite--druckerei .karte {
-  width: 152mm;
-  height: 214mm;
-  padding: 9.7mm 11.2mm 9.2mm;
-  border: 0;
-  box-shadow: none;
-  zoom: 1;
+.karte-seite--a4 .karte-hinweis .nur-a4 {
+  display: block;
 }
 
-.karte-seite--druckerei .karte::after {
-  inset: 6mm;
+@media print {
+  .karte-seite--a4 .karte-marke {
+    display: none;
+  }
+
+  .karte-seite--a4 .karte {
+    zoom: 1.3;
+  }
 }

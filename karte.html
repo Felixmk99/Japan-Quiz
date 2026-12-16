@@ -11,11 +11,14 @@
   <script type="module" src="src/karte.js"></script>
 </head>
 <body class="karte-seite">
-  <!-- Die Karte zum Ausdrucken und ins Buch legen (DIN A5 auf einem A4-Blatt, mit Schnittmarken).
+  <!-- Die Karte zum Ausdrucken und ins Buch legen (DIN A5 auf einem A4-Blatt, mit Schnittmarken,
+       oder mit ?a4 groß auf der ganzen Seite).
        Druckfertig als PDF: npm run images. Der QR-Code kommt aus scripts/make-qr.py. -->
   <div class="karte-hinweis">
-    <p><strong>Die Weihnachtskarte zum Quiz.</strong> Auf A4 drucken (Größe 100 %, Hintergrundgrafiken an),
-      an den Ecken ausschneiden und ins Buch legen.</p>
+    <p class="nur-a5"><strong>Die Weihnachtskarte zum Quiz.</strong> Auf A4 drucken (Größe 100 %, Hintergrundgrafiken an),
+      an den Ecken ausschneiden und ins Buch legen. <a href="?a4">Lieber groß auf der ganzen Seite?</a></p>
+    <p class="nur-a4"><strong>Die Weihnachtskarte, groß auf A4.</strong> Drucken mit Größe 100 % und
+      Hintergrundgrafiken an, fertig. <a href="karte.html">Lieber klein zum Ausschneiden?</a></p>
     <button type="button" class="button button--primary" data-action="print">Drucken</button>
   </div>
 

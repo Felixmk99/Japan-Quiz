@@ -4,8 +4,8 @@ import quiz from './content/quiz.js';
 import { countdown, parseLocalDate, shortDate } from './core/countdown.js';
 import { waveHero } from './ui/art.js';
 
-// karte.html?druckerei: Fassung für eine Druckerei (A5 mit Beschnitt, siehe karte.css)
-if (new URLSearchParams(window.location.search).has('druckerei')) document.body.classList.add('karte-seite--druckerei');
+// karte.html?a4: dieselbe Karte groß auf der ganzen A4-Seite (siehe karte.css)
+if (new URLSearchParams(window.location.search).has('a4')) document.body.classList.add('karte-seite--a4');
 
 document.querySelector('[data-art="wave"]').innerHTML = waveHero().value;
 document.querySelector('[data-quiz="duel"]').textContent = quiz.players.map((player) => player.name).join(' gegen ');

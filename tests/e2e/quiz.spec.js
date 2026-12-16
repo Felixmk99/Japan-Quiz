@@ -48,17 +48,25 @@ test('die Weihnachtskarte zeigt Welle, Namen, Lesepensum und einen QR-Code', asy
   const overflow = await page.locator('.karte').evaluate((card) => card.scrollHeight - card.clientHeight);
   expect(overflow, 'Inhalt der Karte ist zu hoch').toBeLessThanOrEqual(0);
 
-  // Fassung für die Druckerei: A5 plus 2 mm Beschnitt, ohne Schnittmarken, ebenfalls ohne Überlauf
-  await page.goto('./karte.html?druckerei');
+  // Groß auf der ganzen A4-Seite: dieselbe Karte, gleichmäßig auf 130 % vergrößert, ohne Schnittmarken
+  await page.emulateMedia({ media: 'screen' });
+  await page.goto('./karte.html?a4');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('.karte-hinweis .nur-a4')).toBeVisible();
+  await expect(page.locator('.karte-hinweis .nur-a5')).toBeHidden();
+  await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.karte-marke').first()).toBeHidden();
-  const sheet = await page.locator('.karte').evaluate((card) => {
+  const big = await page.evaluate(() => {
+    const mm = (px) => px * 25.4 / 96;
+    const card = document.querySelector('.karte');
     const box = card.getBoundingClientRect();
-    return { width: box.width * 25.4 / 96, height: box.height * 25.4 / 96, overflow: card.scrollHeight - card.clientHeight };
+    const qr = document.querySelector('.karte__qr img').getBoundingClientRect();
+    return { width: mm(box.width), height: mm(box.height), qr: mm(qr.width), overflow: card.scrollHeight - card.clientHeight };
   });
-  expect(sheet.width).toBeCloseTo(152, 0);
-  expect(sheet.height).toBeCloseTo(214, 0);
-  expect(sheet.overflow, 'Inhalt der Druckerei-Karte ist zu hoch').toBeLessThanOrEqual(0);
+  expect(big.width).toBeCloseTo(148 * 1.3, 0);
+  expect(big.height).toBeCloseTo(210 * 1.3, 0);
+  expect(big.qr).toBeCloseTo(40 * 1.3, 0);
+  expect(big.overflow, 'Inhalt der A4-Karte ist zu hoch').toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });
 
