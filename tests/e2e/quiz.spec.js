@@ -43,6 +43,10 @@ test('die Weihnachtskarte zeigt Welle, Namen, Lesepensum und einen QR-Code', asy
   const cd = countdown(parseLocalDate(quiz.giftDate), { departureDate: quiz.departureDate, giftDate: quiz.giftDate, pages: quiz.book.pages });
   await expect(page.locator('[data-quiz="reading"]')).toContainText(`nur ${cd.pagesPerDay} Seite`);
   expect(await page.locator('.karte__qr img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+  // Im Druck passt alles auf die Karte, ohne in den Rand unten (Rahmen, Unterschrift) zu rutschen.
+  await page.emulateMedia({ media: 'print' });
+  const overflow = await page.locator('.karte').evaluate((card) => card.scrollHeight - card.clientHeight);
+  expect(overflow, 'Inhalt der Karte ist zu hoch').toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });
 

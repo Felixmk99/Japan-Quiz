@@ -40,7 +40,7 @@
   display: grid;
   grid-template-rows: auto auto 1fr auto auto;
   justify-items: center;
-  gap: 3mm;
+  gap: 2.6mm;
   width: 148mm;
   height: 210mm;
   padding: 7mm 8.5mm 6.5mm;
@@ -67,7 +67,8 @@
 }
 
 .karte__druck {
-  width: 100%;
+  /* etwas schmaler als die Karte, damit unten genug Platz zum Unterschreiben bleibt */
+  width: 94%;
   border: 0.4mm solid var(--ink);
   transform: rotate(-1deg);
   box-shadow: 0.8mm 0.8mm 0 rgb(29 26 23 / 0.2);
