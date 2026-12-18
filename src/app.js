@@ -613,7 +613,9 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
   function tick() {
     const clockElement = root.querySelector('[data-testid="countdown"]');
     if (!clockElement) return;
-    const cd = countdown(now(), { departureDate: quiz.departureDate, giftDate: quiz.giftDate, pages: quiz.book.pages });
+    const cd = countdown(now(), {
+      departureDate: quiz.departureDate, returnDate: quiz.returnDate, giftDate: quiz.giftDate, pages: quiz.book.pages,
+    });
     // Neuer Abschnitt oder neuer Tag (z. B. Mitternacht an Heiligabend): alles neu zeichnen.
     if (!cd || cd.phase !== clockElement.dataset.phase || String(cd.calendarDays) !== clockElement.dataset.days) {
       render();

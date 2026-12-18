@@ -74,6 +74,8 @@ describe('validateQuiz', () => {
     expect(validateQuiz(makeQuiz({ departureDate: '2027-02-30' })).join()).toMatch(/departureDate/);
     expect(validateQuiz(makeQuiz({ giftDate: '24.12.2026' })).join()).toMatch(/giftDate/);
     expect(validateQuiz(makeQuiz({ departureDate: '2026-12-01', giftDate: '2026-12-24' })).join()).toMatch(/nach departureDate/);
+    expect(validateQuiz(makeQuiz({ departureDate: '2027-05-13', returnDate: '2027-05-13' })).join()).toMatch(/returnDate/);
+    expect(validateQuiz(makeQuiz({ departureDate: '2027-05-13', returnDate: '2027-5-30' })).join()).toMatch(/returnDate/);
     expect(validateQuiz(makeQuiz({ book: { title: 'x', author: 'y', pages: -3 } })).join()).toMatch(/book\.pages/);
     expect(validateQuiz(makeQuiz({ book: { title: 'x', author: 'y', cover: 42 } })).join()).toMatch(/book\.cover/);
     expect(validateQuiz(makeQuiz({ onlineDuel: 'http://unsicher.example.com' })).join()).toMatch(/onlineDuel/);

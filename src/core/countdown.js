@@ -31,16 +31,19 @@ export function shortDate(date) {
 
 /**
  * Alles, was die Startseite für den Countdown braucht – oder null ohne Abflugdatum.
- * phase: 'counting' (noch Tage hin) | 'today' (Abflugtag) | 'over' (schon unterwegs)
+ * phase: 'counting' (noch Tage hin) | 'today' (Abflugtag) | 'away' (in Japan, bis zum Tag vor
+ * returnDate) | 'over' (wieder zu Hause; ohne returnDate gleich nach dem Abflugtag)
  * Leseplan: readingDays Tage à pagesPerDay Seiten; nach der Bescherung ist heute Lesetag
  * readingDay, und nach Plan ist man heute bis Seite targetPage gekommen.
  */
-export function countdown(now, { departureDate, giftDate = null, pages = null } = {}) {
+export function countdown(now, { departureDate, returnDate = null, giftDate = null, pages = null } = {}) {
   const departure = parseLocalDate(departureDate);
   if (!departure) return null;
   const gift = parseLocalDate(giftDate);
+  const homecoming = parseLocalDate(returnDate);
   const calendarDays = calendarDaysBetween(now, departure);
-  const phase = calendarDays < 0 ? 'over' : calendarDays === 0 ? 'today' : 'counting';
+  const away = homecoming && calendarDaysBetween(now, homecoming) > 0;
+  const phase = calendarDays < 0 ? (away ? 'away' : 'over') : calendarDays === 0 ? 'today' : 'counting';
 
   const remaining = Math.max(0, departure - now);
   const totalSeconds = Math.floor(remaining / 1000);

@@ -53,6 +53,9 @@ describe('Der Namahage', () => {
     expect(says(new Date(2027, 2, 31, 20))).toMatch(/Morgen/);
     expect(says(new Date(2027, 3, 1, 8))).toMatch(/Itterasshai/);
     expect(says(new Date(2027, 4, 1))).toMatch(/Okaerinasai/);
+    const trip = (date) => namahageSays(countdown(date, { ...settings, returnDate: '2027-04-18' }), false);
+    expect(trip(new Date(2027, 3, 10))).toMatch(/Ihr seid in Japan/);
+    expect(trip(new Date(2027, 3, 18))).toMatch(/Okaerinasai/);
     expect(says(new Date(2027, 0, 2), true)).toMatch(/zufrieden/);
   });
 

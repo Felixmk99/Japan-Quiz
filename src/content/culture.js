@@ -146,6 +146,7 @@ export const NAMAHAGE = {
     near: '{days} Tage!! Wer dann noch nicht fertig ist, liest im Flugzeug. Und ich sitze daneben!',
     tomorrow: 'Morgen geht’s los! Wer heute Nacht nicht liest, den hole ich persönlich!',
     today: 'Heute ist Abflug! Itterasshai, gute Reise und kommt heil zurück!',
+    away: 'Ihr seid in Japan, und ich hüte so lange das Haus. Genießt jeden Tag und erzählt mir alles, wenn ihr wieder da seid!',
     over: 'Okaerinasai, willkommen zurück! Habt ihr alles aus dem Buch wiedererkannt?',
     done: 'Ihr habt beide das Quiz gemacht. Der Namahage zieht zufrieden ab … bis nächstes Silvester.',
   },

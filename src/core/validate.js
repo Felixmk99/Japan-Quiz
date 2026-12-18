@@ -37,13 +37,16 @@ export function validateQuiz(quiz) {
   if (quiz.pointsPerQuestion !== undefined && !(Number.isInteger(quiz.pointsPerQuestion) && quiz.pointsPerQuestion > 0)) {
     errors.push('pointsPerQuestion: muss eine ganze Zahl größer 0 sein.');
   }
-  for (const key of ['departureDate', 'giftDate']) {
+  for (const key of ['departureDate', 'returnDate', 'giftDate']) {
     if (quiz[key] && !parseLocalDate(quiz[key])) {
       errors.push(`${key}: Bitte im Format "JJJJ-MM-TT" angeben, z. B. "2027-04-01" (oder null).`);
     }
   }
   if (quiz.departureDate && quiz.giftDate && parseLocalDate(quiz.giftDate) >= parseLocalDate(quiz.departureDate)) {
     errors.push('giftDate: Das Buch sollte vor dem Abflug verschenkt werden, aber giftDate liegt nach departureDate.');
+  }
+  if (quiz.departureDate && quiz.returnDate && parseLocalDate(quiz.returnDate) <= parseLocalDate(quiz.departureDate)) {
+    errors.push('returnDate: Die Rückkehr muss nach dem Abflug liegen (departureDate).');
   }
   if (quiz.book?.cover !== undefined && quiz.book.cover !== null
     && !(typeof quiz.book.cover === 'string' && quiz.book.cover.trim() !== '')) {

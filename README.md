@@ -155,8 +155,9 @@ Alle Inhalte stehen in **[`src/content/quiz.js`](src/content/quiz.js)**: Einstel
 (Spielernamen, Wappen, Widmung, Punkte) und die Fragen zum Buch, in der Reihenfolge des Buchs.
 Es sind 53 Fragen.
 
-**Countdown:** `departureDate: '2027-05-12'` ist der Abflug (gern auch mit Uhrzeit:
-`'2027-05-12T10:30'`), `giftDate` die Bescherung, ab der die Lesezeit läuft, `book.pages`
+**Countdown:** `departureDate: '2027-05-13'` ist der Abflug (gern auch mit Uhrzeit:
+`'2027-05-13T10:30'`), `returnDate: '2027-05-30'` die Rückkehr (bis dahin wünscht die Seite
+„gute Reise“, erst danach heißt es „willkommen zurück“), `giftDate` die Bescherung, ab der die Lesezeit läuft, `book.pages`
 die Seitenzahl für „X Seiten am Tag“. `book.cover` ist das kleine Buchbild neben der Welle
 (`assets/book-cover.jpg`, weglassen geht auch).
 

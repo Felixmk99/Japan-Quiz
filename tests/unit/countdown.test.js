@@ -48,6 +48,14 @@ describe('countdown', () => {
     expect(countdown(new Date(2027, 3, 2), settings).phase).toBe('over');
   });
 
+  it('mit Rückkehrdatum: erst unterwegs, am Rückkehrtag wieder zu Hause', () => {
+    const trip = { ...settings, returnDate: '2027-04-18' };
+    expect(countdown(new Date(2027, 3, 1, 9), trip).phase).toBe('today');
+    expect(countdown(new Date(2027, 3, 2), trip).phase).toBe('away');
+    expect(countdown(new Date(2027, 3, 17, 23), trip).phase).toBe('away');
+    expect(countdown(new Date(2027, 3, 18, 8), trip).phase).toBe('over');
+  });
+
   it('funktioniert auch ohne Bescherungsdatum und Seitenzahl', () => {
     const cd = countdown(new Date(2027, 2, 1), { departureDate: '2027-04-01' });
     expect(cd).toMatchObject({ phase: 'counting', progress: null, gift: null, pagesPerDay: null, readingDay: null });

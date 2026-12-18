@@ -67,10 +67,12 @@ export default {
     'Ihr habt das Buch gelesen? Dann zeigt, wer von euch der wahre Japan-Kenner ist.',
   dedication: 'Frohe Weihnachten und eine unvergessliche Reise nach Japan!',
 
-  // Countdown auf der Startseite (JJJJ-MM-TT, Uhrzeit optional: '2027-05-12T10:30').
-  // departureDate = Abflug (null = kein Countdown), giftDate = Bescherung,
+  // Countdown auf der Startseite (JJJJ-MM-TT, Uhrzeit optional: '2027-05-13T10:30').
+  // departureDate = Abflug (null = kein Countdown), returnDate = wieder zu Hause
+  // (bis dahin heißt es „gute Reise“, danach „willkommen zurück“), giftDate = Bescherung,
   // ab da läuft der Lese-Fortschritt.
-  departureDate: '2027-05-12', // Abflug nach Japan
+  departureDate: '2027-05-13', // Abflug nach Japan
+  returnDate: '2027-05-30', // Ankunft in München
   giftDate: '2026-12-24',
 
   // Automatische Siegerehrung, wenn Mama und Papa auf verschiedenen Handys spielen:

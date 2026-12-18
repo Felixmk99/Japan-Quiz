@@ -69,6 +69,7 @@ export function namahageSays(cd, bothDone, grumble = null) {
   let key;
   if (bothDone) key = 'done';
   else if (cd.phase === 'over') key = 'over';
+  else if (cd.phase === 'away') key = 'away';
   else if (cd.phase === 'today') key = 'today';
   else if (cd.beforeGift) key = 'beforeGift';
   else if (cd.readingDay === 1) key = 'giftDay';
@@ -96,6 +97,7 @@ function clockUnit(unit, value, ja, label) {
 
 function clock(cd) {
   if (cd.phase === 'today') return html`<p class="clock__message" data-testid="countdown-message">Heute ist Abflug!</p>`;
+  if (cd.phase === 'away') return html`<p class="clock__message" data-testid="countdown-message">Ihr seid gerade in Japan!</p>`;
   if (cd.phase === 'over') return html`<p class="clock__message" data-testid="countdown-message">Gute Reise gehabt?</p>`;
   return html`
     <div class="clock" role="timer" aria-label="Noch ${plural(cd.days, 'Tag', 'Tage')} bis zum Abflug" data-testid="clock">
@@ -145,12 +147,15 @@ function readingPath(quiz, cd, bothDone) {
 const COUNTDOWN_HEADINGS = {
   counting: { ja: '出発まで', de: 'Bis zum Abflug', title: 'Noch so lange habt ihr Zeit zum Lesen' },
   today: { ja: '出発', de: 'Abflug', title: 'Japan, wir kommen!' },
+  away: { ja: 'いってらっしゃい', de: 'Itterasshai, gute Reise', title: 'Japan, wir sind da!' },
   over: { ja: 'ただいま', de: 'Tadaima, wieder da', title: 'Japan, wir waren da!' },
 };
 
 function countdownBand(ctx, bothDone) {
   const { quiz } = ctx;
-  const cd = countdown(ctx.now, { departureDate: quiz.departureDate, giftDate: quiz.giftDate, pages: quiz.book.pages });
+  const cd = countdown(ctx.now, {
+    departureDate: quiz.departureDate, returnDate: quiz.returnDate, giftDate: quiz.giftDate, pages: quiz.book.pages,
+  });
   if (!cd) return '';
   const grumble = ctx.culture?.grumble ?? null;
   const heading = COUNTDOWN_HEADINGS[cd.phase];
@@ -244,7 +249,7 @@ function bookCover(quiz) {
 function heroCountdown(ctx) {
   const { quiz } = ctx;
   const cd = countdown(ctx.now, { departureDate: quiz.departureDate, giftDate: quiz.giftDate });
-  if (!cd || cd.phase === 'over') return '';
+  if (!cd || cd.phase === 'over' || cd.phase === 'away') return '';
   let text;
   if (cd.phase === 'today') text = html`<strong>Heute</strong> geht’s los nach Japan!`;
   else if (cd.calendarDays === 1) text = html`<strong>Morgen</strong> geht’s los nach Japan!`;
