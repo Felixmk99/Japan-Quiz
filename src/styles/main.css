@@ -301,6 +301,11 @@ p {
   font-size: 1.05rem;
 }
 
+/* Unter dem Quiz kein Leerraum: Den Platz für die feste Leiste hält schon die Fußzeile frei. */
+.app[data-screen='quiz'] .main {
+  padding-bottom: 1.5rem;
+}
+
 .app[data-screen='quiz'] .site-footer {
   padding-bottom: var(--action-bar-height);
   background: var(--ai-900);
@@ -2050,6 +2055,11 @@ fieldset:disabled .option:not(.is-correct, .is-wrong, .is-missed) {
   animation: rise 0.25s ease-out both;
 }
 
+/* Beim Einblenden rutscht die Frage samt Knöpfen über die feste Leiste, nicht dahinter. */
+.joker-confirm .button {
+  scroll-margin-bottom: calc(var(--action-bar-height) + 2rem);
+}
+
 .joker-confirm__actions {
   display: flex;
   flex-wrap: wrap;
@@ -2104,10 +2114,6 @@ fieldset:disabled .option:not(.is-correct, .is-wrong, .is-missed) {
   color: #8a6520;
 }
 
-.quiz {
-  margin-bottom: var(--action-bar-height);
-}
-
 /* Auf Handy und Tablet hochkant zählen Joker und Leiste, als gäbe es die Hülle nicht. */
 .quiz__side {
   display: contents;
@@ -2129,7 +2135,6 @@ fieldset:disabled .option:not(.is-correct, .is-wrong, .is-missed) {
       'question side';
     column-gap: 2rem;
     align-items: start;
-    margin-bottom: 0;
   }
 
   .quiz-bar {
@@ -2145,7 +2150,8 @@ fieldset:disabled .option:not(.is-correct, .is-wrong, .is-missed) {
   }
 
   .question,
-  .feedback {
+  .feedback,
+  .joker-confirm .button {
     scroll-margin-bottom: 1rem;
   }
 
