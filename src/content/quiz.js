@@ -187,5 +187,81 @@ export default {
       explanation:
         'Offiziell gibt es nur Sachpreise. Die kauft ein Häuschen um die Ecke gegen Bares an, und das gehört laut Buch ganz zufällig dem Besitzer des Salons. Der Name パチンコ Pachinko ahmt das Klackern der Kugeln nach. Reisetipp: Die größte Halle Japans in Kabukicho erkennt ihr am Godzilla auf dem Dach.',
     },
+    {
+      id: 'irasshaimase',
+      type: 'single',
+      category: 'In die Vollen – nur in Japan',
+      page: 28,
+      question:
+        'Morgens öffnet das Kaufhaus, die Verkäuferinnen stehen Spalier und verbeugen sich. Was rufen sie euch im Chor zu?',
+      options: ['Irasshaimase', 'Arigato gozaimashita', 'Okaerinasai', 'Konnichiwa'],
+      answer: 'Irasshaimase',
+      hint: 'Laut Buch heißt es „Herzlich willkommen!“.',
+      explanation:
+        'いらっしゃいませ Irasshaimase schallt euch in jedem Laden und Restaurant entgegen. Antworten müsst ihr nicht, ein Nicken oder Lächeln reicht völlig. Beim Hinausgehen gibt es dann ein langgezogenes „Arigato gozaimashita“.',
+    },
+    {
+      id: 'omotenashi',
+      type: 'text',
+      category: 'In die Vollen – nur in Japan',
+      page: 29,
+      question:
+        'Tiefe Verbeugungen, hübsch verpackte Ware und alle Zeit der Welt zum Aussuchen. Wie heißt diese japanische Gastfreundschaft?',
+      answer: ['Omotenashi'],
+      explanation:
+        'おもてなし Omotenashi heißt, Gäste von Herzen zu umsorgen, ohne eine Gegenleistung zu erwarten. Dahinter steckt der buddhistische Gedanke 一期一会 Ichigo ichie: Jede Begegnung ist einmalig. Kein Wunder, dass japanische Reisende in deutschen Läden laut Buch einen Kulturschock bekommen.',
+    },
+    {
+      id: 'masken-zahl',
+      type: 'number',
+      category: 'In die Vollen – nur in Japan',
+      page: 31,
+      question:
+        'Masken trugen Japaner schon lange vor Corona. Wie viele gingen laut Buch damals jedes Jahr über den Ladentisch?',
+      answer: 3,
+      tolerance: 0.5,
+      unit: 'Mrd. Masken',
+      explanation:
+        'Rund 25 Masken pro Kopf und Jahr! Schon bei der Spanischen Grippe 1918 riet die Regierung dazu. Heute schützt die Maske auch vor Zedernpollen oder versteckt laut Buch ein ungeschminktes Gesicht. Reisetipp: Wer erkältet ist, setzt selbst eine auf, sonst gilt man schnell als Rüpel.',
+    },
+    {
+      id: 'inemuri',
+      type: 'single',
+      category: 'In die Vollen – nur in Japan',
+      page: 33,
+      question:
+        'Im Bus, in der Vorlesung, sogar an der Schulter von Fremden: Japaner nicken überall kurz ein. Was heißt Inemuri wörtlich?',
+      options: ['Anwesend sein und schlafen', 'Mit offenen Augen träumen', 'Die Augen kurz ausruhen', 'Schlafen wie ein Stein'],
+      answer: 'Anwesend sein und schlafen',
+      hint: 'Laut Buch ist es das Nickerchen, das man sich gönnt, während man eigentlich etwas anderes tut.',
+      explanation:
+        '居眠り Inemuri gilt nicht als faul: Wer da ist und trotzdem einnickt, hat sich wohl verausgabt. Und weil niemand etwas klaut, schlummert es sich laut Buch überall seelenruhig. Reisetipp: Sinkt in der Bahn ein Kopf auf eure Schulter, ist das ganz normal.',
+    },
+    {
+      id: 'shisa-kanko',
+      type: 'single',
+      category: 'In die Vollen – nur in Japan',
+      page: 35,
+      question:
+        'Der Zugführer zeigt alle paar Minuten mit dem Finger auf Uhr und Stationsliste und ruft laut dazu. Wie heißt dieses Ritual?',
+      options: ['Shisa kanko', 'Anzen daiichi', 'Kaizen', 'Gaman'],
+      answer: 'Shisa kanko',
+      hint: 'Es ist keine Parole und keine Fabrik-Philosophie, sondern heißt wörtlich „zeigen und rufen“.',
+      explanation:
+        '指差喚呼 Shisa kanko dient der Sicherheit: Wer auf etwas zeigt und es laut ausspricht, ist wacher und übersieht weniger. Japanische Studien sprechen von bis zu 85 Prozent weniger Fehlern. Reisetipp: Ergattert einen Platz ganz vorn im ersten Waggon, dann seht ihr das Ballett aus nächster Nähe.',
+    },
+    {
+      id: 'automaten',
+      type: 'number',
+      category: 'In die Vollen – nur in Japan',
+      page: 38,
+      question:
+        'Mitten im Wald, an einsamen Bushaltestellen, überall stehen Getränkeautomaten. Auf wie viele Japaner kommt laut Buch ein Automat?',
+      answer: 30,
+      tolerance: 5,
+      unit: 'Japaner',
+      explanation:
+        '自動販売機 Jido hanbaiki stehen überall, weil sie praktisch sind und laut Buch kaum jemand sie aufbricht. Es gibt dort auch Suppe, warme Nudeln und sogar Angelköder. Reisetipp: Blaues Preisschild heißt kalt, rotes heiß, und ein rotes Lämpchen heißt ausverkauft.',
+    },
   ],
 };
