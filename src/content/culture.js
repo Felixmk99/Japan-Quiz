@@ -6,92 +6,44 @@
 // 豆知識 Mame-chishiki, wörtlich „Bohnenwissen“: kleine, nützliche Fakten.
 export const FACTS = [
   {
-    title: 'Heiß oder kalt?',
-    text: 'In Japan gibt es rund zwei Millionen Getränkeautomaten, sogar an Bergpfaden, vor Schreinen und mitten im Nirgendwo. Ein blaues Schild heißt kalt, ein rotes heißt heiß. Im Winter bekommt man dort Kaffee oder Maissuppe aus der warmen Dose.',
+    title: 'Festzeit in Asakusa',
+    text: 'Am dritten Maiwochenende feiert Asakusa das Sanja Matsuri, 2027 voraussichtlich vom 14. bis 16. Mai. Dann schaukeln Träger unter „Wasshoi!“-Rufen rund hundert tragbare Schreine (神輿 Mikoshi) durch die Gassen des Viertels. Wer da in Tokyo ist: unbedingt hin!',
   },
   {
-    title: 'Weihnachten bei Colonel Sanders',
-    text: 'Seit einer Werbekampagne von 1974 isst man in Japan an Weihnachten Kentucky Fried Chicken. Viele Familien bestellen ihr Festessen schon Wochen vorher, ganz ohne Gans.',
+    title: 'Schwarze Eier am Vulkan',
+    text: 'In Owakudani, dem „großen kochenden Tal“ von Hakone, garen Eier im heißen Schwefelwasser, bis ihre Schale pechschwarz ist (Kuro-tamago). Jedes soll sieben Lebensjahre schenken. Vorher kurz nachschauen, ob das Tal offen ist, der Vulkan hat manchmal schlechte Laune.',
   },
   {
-    title: 'Mehr Inseln als gedacht',
-    text: 'Lange hieß es, Japan bestehe aus 6.852 Inseln. 2023 wurde mit besseren Karten neu gezählt, und jetzt sind es 14.125.',
-  },
-  {
-    title: '20 Sekunden zu früh',
-    text: 'Weil ein Zug 20 Sekunden zu früh abgefahren war, hat sich 2017 eine Bahngesellschaft bei Tokio öffentlich entschuldigt. Wer in Japan zu spät am Bahnsteig ist, ist also wirklich zu spät.',
-  },
-  {
-    title: 'Ein Schokoriegel als Glücksbringer',
-    text: '„Kit Kat“ klingt auf Japanisch fast wie „kitto katsu“, also „du gewinnst bestimmt“. Deshalb verschenkt man es gern vor Prüfungen. Es gibt über 300 Sorten, zum Beispiel Matcha, Sake, Wasabi und Süßkartoffel.',
-  },
-  {
-    title: 'Schlürfen erwünscht',
-    text: 'Nudeln werden in Japan laut geschlürft. Das kühlt die heiße Suppe ab, bringt mehr Geschmack, und der Koch weiß gleich, dass es schmeckt.',
-  },
-  {
-    title: 'Stäbchen-Knigge',
-    text: 'Stäbchen nie senkrecht in den Reis stecken und kein Essen von Stäbchen zu Stäbchen weitergeben. Beides erinnert an Rituale bei Beerdigungen.',
-  },
-  {
-    title: 'Die unheimliche Vier',
-    text: 'Die Zahl 4 spricht man oft „shi“ aus, genau wie das Wort für Tod. Manche Hotels und Krankenhäuser haben deshalb kein Zimmer 4 und keinen 4. Stock.',
-  },
-  {
-    title: 'Warum Gurkensushi Kappa heißt',
-    text: 'Der Kappa ist ein Wassergeist mit einer kleinen Wasserschale auf dem Kopf, und er liebt Gurken über alles. Daher kommt der Name „Kappa-Maki“. Falls ihr einem begegnet: tief verbeugen! Er verbeugt sich höflich zurück, verschüttet dabei sein Wasser und hat keine Kraft mehr.',
-  },
-  {
-    title: 'Füchse mit Lieblingsessen',
-    text: 'Füchse (Kitsune) gelten als Boten der Reisgottheit Inari und mögen frittierten Tofu. Darum heißt Reis im Tofu-Mantel „Inari-Sushi“. Am Fushimi-Inari-Schrein in Kyoto bewachen Steinfüchse die Tausenden roten Torii.',
-  },
-  {
-    title: 'Der Tanuki vor der Tür',
-    text: 'Vor vielen Restaurants steht ein Tanuki aus Ton, ein Marderhund mit dickem Bauch, Strohhut und Sake-Flasche. Er soll Glück und gute Geschäfte bringen. Im Märchen kann er sich in alles Mögliche verwandeln.',
-  },
-  {
-    title: 'Links stehen, rechts gehen. Oder umgekehrt?',
-    text: 'Auf Rolltreppen steht man in Tokio links und lässt rechts frei. In Osaka ist es genau andersrum. Am besten einfach machen, was die anderen machen.',
-  },
-  {
-    title: 'Drei Schriften auf einmal',
-    text: 'Im Japanischen mischt man drei Schriften: Hiragana, Katakana und Kanji, die chinesischen Schriftzeichen. Für den Alltag braucht man rund 2.000 Kanji, und die lernen Kinder die ganze Schulzeit über.',
-  },
-  {
-    title: 'Ekiben, das Bahnhofs-Bento',
-    text: 'Zu einer Zugfahrt gehört ein Ekiben, eine Lunchbox vom Bahnhof. Jede Region hat ihre eigenen Spezialitäten, und am Bahnhof Tokio gibt es Hunderte Sorten.',
+    title: 'Der schüchterne Fuji',
+    text: 'Der Fuji versteckt sich gern hinter Wolken, am ehesten zeigt er sich frühmorgens. In Hakone heißt das: Wecker stellen und gleich aus dem Fenster schauen. Im Mai liegt oben noch Schnee, bestiegen wird er erst ab Juli.',
   },
   {
     title: 'Erst waschen, dann baden',
-    text: 'Im Onsen, der heißen Quelle, wäscht man sich erst gründlich auf dem Hocker und steigt dann nackt ins Becken. Das kleine Handtuch kommt nicht ins Wasser, sondern auf den Kopf.',
+    text: 'Im Onsen, der heißen Quelle, wäscht man sich erst gründlich auf dem Hocker und steigt dann nackt ins Becken. Das kleine Handtuch kommt nicht ins Wasser, sondern auf den Kopf. Gilt in Hakone genauso wie in jedem Ryokan.',
   },
   {
-    title: 'Die Kirschblütenfront',
-    text: 'Im Wetterbericht gibt es die „Sakura-Zensen“, die Linie, an der die Kirschbäume gerade blühen. Sie wandert von Okinawa im Januar nach Norden. Anfang April ist sie meistens in Tokio und Kyoto, im Mai dann in Hokkaido.',
+    title: 'Gold zum Essen in Kanazawa',
+    text: 'Rund 99 Prozent des japanischen Blattgolds werden in Kanazawa hauchdünn geschlagen. Dort landet es sogar aufs Softeis, ein ganzes Blatt obendrauf. Danach geht’s in den Kenroku-en, einen der drei berühmtesten Gärten Japans.',
   },
   {
-    title: 'Die Kunst der Verbeugung',
-    text: 'Zum Grüßen reicht ein leichtes Nicken (etwa 15 Grad), 30 Grad zeigen Respekt und 45 Grad gehören zu einer tiefen Entschuldigung. Als Gast seid ihr mit einem freundlichen Nicken immer richtig.',
+    title: 'Kuidaore in Osaka',
+    text: 'Osaka nennt sich die Stadt des 食い倒れ Kuidaore, frei übersetzt „essen, bis man umfällt“ oder „sich arm essen“. Am Kanal Dotonbori gibt’s Takoyaki und Okonomiyaki, und von der Leuchtwand winkt der Glico-Läufer mit hochgerissenen Armen.',
   },
   {
-    title: 'Pantoffel-Wechsel',
-    text: 'Am Hauseingang (Genkan) zieht man die Schuhe aus. Für die Toilette gibt es oft eigene Pantoffeln. Peinlich wird es, wenn man mit denen aus Versehen zurück ins Wohnzimmer schlurft.',
+    title: 'Eine Nacht im Tempel',
+    text: 'Auf dem Koyasan stehen über hundert Tempel, gut fünfzig davon nehmen Gäste auf (宿坊 Shukubo). Abends gibt’s Shojin Ryori, das fleischlose Essen der Mönche, und frühmorgens dürft ihr beim Gebet dabei sein. Auf rund 800 Metern werden die Nächte frisch, also eine Jacke einpacken.',
   },
   {
-    title: 'Die Prinzessin im WC',
-    text: 'Viele japanische Toiletten haben eine Taste, die Wasserrauschen abspielt, damit keiner etwas hört. Die Funktion heißt „Otohime“, nach der Prinzessin aus dem Drachenpalast im Meer.',
+    title: 'Die Badewanne selbst buddeln',
+    text: 'In Kawayu Onsen sprudelt heißes Wasser direkt aus dem Flussbett. Am Ufer grabt ihr euch eine eigene Wanne und mischt die Temperatur mit kaltem Flusswasser. Badesachen mitnehmen, der Fluss ist öffentlich. Im Winter wird ein Stück davon zum Sennin-buro, dem Bad für tausend Leute.',
   },
   {
-    title: 'Höfliche Hirsche',
-    text: 'Im Park von Nara leben über tausend Hirsche. Sie gelten als Boten der Götter und haben gelernt, sich für Hirschkekse zu verbeugen.',
+    title: 'Die Krähe mit drei Beinen',
+    text: 'Im Kumano-Gebiet um Kawayu soll eine dreibeinige Krähe, Yatagarasu, dem ersten Kaiser den Weg gezeigt haben. Heute prangt sie im Wappen der japanischen Fußball-Nationalmannschaft. Ganz in der Nähe steht ein fast 34 Meter hohes Torii, eines der größten der Welt.',
   },
   {
-    title: 'Stempel statt Unterschrift',
-    text: 'Für Verträge und Ämter benutzen viele Japaner bis heute ein Hanko, einen Namensstempel mit roter Tinte. Die roten Siegel hier auf der Seite sind solche Stempel.',
-  },
-  {
-    title: 'Der Fuji hat Öffnungszeiten',
-    text: 'Auf den Fuji steigt man nur von etwa Anfang Juli bis Anfang September. Im Mai liegt oben noch Schnee. Dafür sieht man ihn an klaren Tagen sogar vom Shinkansen aus.',
+    title: 'Kyoto im Mai',
+    text: 'Ab dem 1. Mai bauen die Restaurants am Kamo-Fluss in Kyoto Holzterrassen übers Wasser (Noryo-yuka), Abendessen mit Flussrauschen inklusive. Und Fushimi Inari hat rund um die Uhr offen: Frühmorgens habt ihr die Tausenden roten Tore fast für euch allein.',
   },
 ];
 
@@ -101,13 +53,13 @@ export const FORTUNES = [
     kanji: '大吉',
     reading: 'Daikichi',
     meaning: 'Großes Glück',
-    text: 'Der Fuji zeigt sich ohne eine einzige Wolke, und jeder Zug fährt auf die Sekunde. Den Zettel gut aufheben!',
+    text: 'Der Fuji zeigt sich ohne eine einzige Wolke, und jeder Zug fährt auf die Sekunde. Besser wird’s nicht!',
   },
   {
     kanji: '中吉',
     reading: 'Chukichi',
     meaning: 'Mittleres Glück',
-    text: 'Irgendwo blühen noch die Kirschbäume, wenn ihr kommt, und unter einem ist sogar noch ein Platz frei.',
+    text: 'Im Kenroku-en blüht gerade etwas Wunderschönes, und weit und breit ist kein Reisebus in Sicht.',
   },
   {
     kanji: '小吉',
@@ -131,7 +83,7 @@ export const FORTUNES = [
     kanji: '凶',
     reading: 'Kyo',
     meaning: 'Pech',
-    text: 'Pech! Macht nichts: In Japan knotet man so einen Zettel am Schrein an ein Gestell und lässt das Unglück einfach dort zurück. Dann noch mal ziehen.',
+    text: 'Pech! Macht nichts: Was man in Japan mit so einem Zettel macht, steht im Buch. Bis dahin einfach noch mal ziehen.',
   },
 ];
 

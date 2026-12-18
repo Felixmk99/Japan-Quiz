@@ -15,7 +15,7 @@ export const JOKERS = {
     name: 'Omikuji',
     tagline: 'Orakel',
     description: 'Ein Orakelzettel vom Schrein verrät dir einen Tipp.',
-    lore: 'Am Schrein zieht man Omikuji für ein paar Yen. Steht Pech drauf, knotet man den Zettel an ein Gestell und lässt das Unglück einfach dort.',
+    lore: 'Am Schrein zieht man Omikuji, Orakelzettel von 大吉 großem Glück bis 凶 Pech. Dieser hier ist netter: Er verrät dir immer einen Tipp.',
   },
   daruma: {
     id: 'daruma',
