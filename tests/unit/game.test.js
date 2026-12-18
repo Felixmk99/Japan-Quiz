@@ -253,6 +253,8 @@ describe('Joker', () => {
     }
     expect(looksLikeYear({ answer: 1868 }, 2026)).toBe(true);
     expect(looksLikeYear({ answer: 1603, unit: 'n. Chr.' }, 2026)).toBe(true);
+    expect(looksLikeYear({ answer: 1600, unit: 'Jahr' }, 2026)).toBe(true);
+    expect(looksLikeYear({ answer: 2000, unit: 'Jahre' }, 2026)).toBe(false);
     expect(looksLikeYear({ answer: 1600, unit: 'Tempel' }, 2026)).toBe(false);
     expect(looksLikeYear({ answer: 3776, unit: 'm' }, 2026)).toBe(false);
     expect(looksLikeYear({ answer: 2100 }, 2026)).toBe(false);

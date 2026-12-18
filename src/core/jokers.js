@@ -45,11 +45,11 @@ export function remainingWrongIndices(question, eliminated = []) {
 
 /**
  * Sieht die Antwort wie eine Jahreszahl aus? Ganze Zahl zwischen 1000 und heute,
- * ohne Einheit (oder mit einer wie „Jahr“ oder „n. Chr.“).
+ * ohne Einheit (oder mit „Jahr“ oder „n. Chr.“). „2000 Jahre“ ist dagegen ein Alter.
  */
 export function looksLikeYear(question, thisYear = new Date().getFullYear()) {
   const { answer, unit } = question;
-  return Number.isInteger(answer) && answer >= 1000 && answer <= thisYear && (!unit || /jahr|chr/i.test(unit));
+  return Number.isInteger(answer) && answer >= 1000 && answer <= thisYear && (!unit || /^(im )?jahr$|chr/i.test(unit.trim()));
 }
 
 /**

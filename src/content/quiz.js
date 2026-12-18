@@ -131,7 +131,7 @@ export default {
         'Bei einer Pressekonferenz meldete der Gouverneur von Kumamoto sein Bären-Maskottchen als vermisst, es hatte keine Lust mehr auf Flyer-Verteilen. Wie heißt der Bär?',
       answer: ['Kumamon'],
       explanation:
-        'Natürlich tauchte くまモン Kumamon schnell wieder auf und ist seitdem ein Star: frech, manchmal faul, ein bisschen zu dick, aber immer lieb. Schon im Stadtnamen 熊本 Kumamoto steckt das Zeichen 熊 kuma, Bär. Reisetipp: Im Kumamon Square in Kumamoto tritt er regelmäßig auf.',
+        'Natürlich tauchte くまモン Kumamon schnell wieder auf und ist seitdem ein Star, gerade weil er nicht perfekt ist, sondern frech und etwas pummelig. Schon im Stadtnamen 熊本 Kumamoto steckt das Zeichen 熊 kuma, Bär. Reisetipp: Im Kumamon Square in Kumamoto tritt er regelmäßig auf.',
     },
     {
       id: 'kawaii',
@@ -152,7 +152,7 @@ export default {
       question:
         'Am Jissoji-Tempel in Yamanashi blüht jedes Frühjahr der Kirschbaum Jindai Zakura. Wie alt ist er laut Buch?',
       answer: 2000,
-      tolerance: 20,
+      tolerance: 300,
       unit: 'Jahre',
       hint: 'Er soll schon geblüht haben, als in Rom die ersten Kaiser herrschten.',
       explanation:
@@ -212,19 +212,6 @@ export default {
         'おもてなし Omotenashi heißt, Gäste von Herzen zu umsorgen, ohne eine Gegenleistung zu erwarten. Dahinter steckt der buddhistische Gedanke 一期一会 Ichigo ichie: Jede Begegnung ist einmalig. Kein Wunder, dass japanische Reisende in deutschen Läden laut Buch einen Kulturschock bekommen.',
     },
     {
-      id: 'masken-zahl',
-      type: 'number',
-      category: 'In die Vollen – nur in Japan',
-      page: 31,
-      question:
-        'Masken trugen Japaner schon lange vor Corona. Wie viele gingen laut Buch damals jedes Jahr über den Ladentisch?',
-      answer: 3,
-      tolerance: 0.5,
-      unit: 'Mrd. Masken',
-      explanation:
-        'Rund 25 Masken pro Kopf und Jahr! Schon bei der Spanischen Grippe 1918 riet die Regierung dazu. Heute schützt die Maske auch vor Zedernpollen oder versteckt laut Buch ein ungeschminktes Gesicht. Reisetipp: Wer erkältet ist, setzt selbst eine auf, sonst gilt man schnell als Rüpel.',
-    },
-    {
       id: 'inemuri',
       type: 'single',
       category: 'In die Vollen – nur in Japan',
@@ -233,7 +220,7 @@ export default {
         'Im Bus, in der Vorlesung, sogar an der Schulter von Fremden: Japaner nicken überall kurz ein. Was heißt Inemuri wörtlich?',
       options: ['Anwesend sein und schlafen', 'Mit offenen Augen träumen', 'Die Augen kurz ausruhen', 'Schlafen wie ein Stein'],
       answer: 'Anwesend sein und schlafen',
-      hint: 'Laut Buch ist es das Nickerchen, das man sich gönnt, während man eigentlich etwas anderes tut.',
+      hint: 'Mit Träumen oder tiefem Schlaf hat das Wort nichts zu tun.',
       explanation:
         '居眠り Inemuri gilt nicht als faul: Wer da ist und trotzdem einnickt, hat sich wohl verausgabt. Und weil niemand etwas klaut, schlummert es sich laut Buch überall seelenruhig. Reisetipp: Sinkt in der Bahn ein Kopf auf eure Schulter, ist das ganz normal.',
     },
@@ -272,11 +259,11 @@ export default {
         'Nagoya hat 2025 einen neuen Job erfunden: Teams, die auf Rolltreppen einfach stehen bleiben. Was gehört laut Buch dazu?',
       options: [
         'Sechs Stunden pro Schicht stehen',
-        'Eilige Läufer freundlich ansprechen',
+        'Läufer auf ihr Verhalten ansprechen',
         'Strafzettel an Läufer verteilen',
         'Jeden Tag im Einsatz sein',
       ],
-      answer: ['Sechs Stunden pro Schicht stehen', 'Eilige Läufer freundlich ansprechen'],
+      answer: ['Sechs Stunden pro Schicht stehen', 'Läufer auf ihr Verhalten ansprechen'],
       explanation:
         'Die 立ち止まり隊 Tachidomari-tai sind nur vier- bis fünfmal im Monat unterwegs, als gutes Vorbild statt mit Strafzetteln. Auf ihren Jacken steht „Nagoyaka ni STOP shite ne“, frei „Schön gemütlich stehen bleiben“, ein Wortspiel mit Nagoya. Reisetipp: In Tokyo steht man auf der Rolltreppe links, in Osaka rechts.',
     },
@@ -289,7 +276,7 @@ export default {
         'Zwischen hohen Zedern liegt auf dem Koyasan der Friedhof Okunoin. Wie ruht dort laut Buch Kukai, der Gründer der Shingon-Schule?',
       options: ['In ewiger Meditation', 'Unter einer uralten Zeder', 'Als Asche in einer Pagode', 'In einem Sarg aus Gold'],
       answer: 'In ewiger Meditation',
-      hint: 'Für seine Anhänger ist er nie wirklich gestorben.',
+      hint: 'Weder Gold noch Asche spielen dabei eine Rolle.',
       explanation:
         'Seit dem Jahr 835 meditiert 空海 Kukai, so der Glaube, in seinem Mausoleum, und Mönche bringen ihm bis heute zweimal am Tag Essen. Reisetipp: Übernachtet in einem Tempel auf dem 高野山 Koyasan und geht abends mit Laterne durch den Okunoin.',
     },
@@ -415,7 +402,7 @@ export default {
         'Gute Lose zurück in die Box legen',
       ],
       answer: ['Gute Lose als Glücksbringer mitnehmen', 'Schlechte Lose am Schrein festknoten'],
-      hint: 'Die tausenden weißen Zettel an den kleinen Zäunen vor jedem Schrein sind laut Buch kein Zufall.',
+      hint: 'Die tausenden weißen Zettel, die an fast jedem Schrein an kleinen Zäunen hängen, sind laut Buch kein Zufall.',
       explanation:
         '御神籤 Omikuji reichen von 大吉 Dai-kichi, großes Glück, bis 大凶 Dai-kyo, großes Pech. Wer Pech zieht, knotet es fest und lässt es beim Schrein zurück. Und ja, nach diesen Losen ist euer Omikuji-Joker benannt. Reisetipp: Am Senso-ji in Tokyo schüttelt ihr selbst ein Stäbchen aus der Box, und dort heißt fast jedes dritte Los Pech.',
     },
@@ -430,7 +417,7 @@ export default {
       answer: 'Friseur',
       hint: 'Im Schrein kommt laut Buch eine ganz spezielle Schere zum Einsatz.',
       explanation:
-        'Der Kami ist laut Buch Fujiwara Uemenosuke Masayuki, Japans erster Friseur. Passend: 髪 kami heißt auch „Haar“. Wer ganz sichergehen will, lässt sich vom Priester eine Haarsträhne abschneiden, die im Schrein bleibt. Reisetipp: Für Liebesglück geht ihr im Jishu-jinja am Kiyomizu-dera mit geschlossenen Augen von einem Liebesstein zum anderen.',
+        'Der Kami ist laut Buch Fujiwara Uemenosuke Masayuki, Japans erster Friseur. Passend: Der Schrein schreibt sich 御髪神社, „Schrein des ehrwürdigen Haars“. Wer ganz sichergehen will, lässt sich vom Priester eine Haarsträhne abschneiden, die im Schrein bleibt. Reisetipp: Er liegt gleich beim Bambuswald von Arashiyama.',
     },
     {
       id: 'geldwaesche',
@@ -529,7 +516,7 @@ export default {
       answer: 'Mit bunten Reissorten gepflanzt',
       hint: 'Am Ende wird laut Buch alles geerntet und gegessen.',
       explanation:
-        '田んぼアート Tambo Art gibt es seit 1993: Alte Reissorten wachsen in anderen Farben, und das halbe Dorf pflanzt mit Pflöcken und Seilen wie beim Malen nach Zahlen. Heute machen es laut Buch über hundert Orte nach. Reisetipp: Die Bilder seht ihr etwa von Juni bis September, im Mai sind die Felder gerade erst bepflanzt.',
+        '田んぼアート Tambo Art gibt es seit 1993: Alte Reissorten wachsen in anderen Farben, und oft pflanzt das ganze Dorf mit, nach Pflöcken und Seilen wie beim Malen nach Zahlen. Heute machen es laut Buch über hundert Orte nach. Reisetipp: Die Bilder seht ihr etwa von Juni bis September, im Mai sind die Felder gerade erst bepflanzt.',
     },
     {
       id: 'reis-autos',
@@ -592,7 +579,7 @@ export default {
       category: '(Un-)Gefährliches Japan',
       page: 146,
       question:
-        'Am Kappa-Fuchi in Tono kann man laut Buch sogar Kappas angeln, die gefürchteten Wassergeister. Was hängt dabei am Haken?',
+        'Am Kappa-Teich beim Jokenji-Tempel in Tono kann man laut Buch sogar Kappas angeln, die gefürchteten Wassergeister. Was hängt dabei am Haken?',
       answer: ['Gurken', 'Gurke', 'Salatgurke', 'Kyuri'],
       hint: 'Kein Fisch und kein Fleisch, sondern ein Gemüse, das Kappas laut Buch über alles lieben.',
       explanation:
@@ -613,7 +600,7 @@ export default {
       ],
       answer: ['Die Strahlung in der Stadt ist nicht erhöht', 'Lebensmittel werden regelmäßig geprüft'],
       explanation:
-        '福島 Fukushima heißt ausgerechnet „Glücksinsel“. Die Stadt liegt laut Buch weit außerhalb der Sperrzone, die Messwerte kann jeder live im Netz nachsehen. Und beim großen Beben 2011 mit Stärke 9,1 entgleiste laut Buch kein einziger Shinkansen.',
+        '福島 Fukushima heißt ausgerechnet „Glücksinsel“. Die Stadt liegt laut Buch ein gutes Stück außerhalb der Sperrzone, die Messwerte kann jeder live im Netz nachsehen. Und beim großen Beben 2011 mit Stärke 9,1 entgleiste laut Buch kein einziger Shinkansen.',
     },
     {
       id: 'randoseru',
@@ -634,7 +621,7 @@ export default {
       category: 'Schräge Importe',
       page: 156,
       question:
-        'Ein Lehrer aus Zerbst gründete laut Buch in Sendai den ersten Eislauf-Club Japans und gilt dort als Erfinder des Eislaufens. Wie hieß er mit Nachnamen?',
+        'Ein Lehrer aus Zerbst gründete laut Buch in Sendai einen Eislauf-Club und gilt in Japan als Erfinder des Eislaufens. Wie hieß er mit Nachnamen?',
       answer: ['Würfel', 'Wuerfel', 'Georg Würfel'],
       hint: 'Sein Nachname klingt nach Spieleabend.',
       explanation:
@@ -656,7 +643,7 @@ export default {
       answer: 'Nach dem Baudatum des Hauses',
       hint: 'Mit der Lage des Hauses hat die Zahl laut Buch nichts zu tun.',
       explanation:
-        'Straßennamen gibt es in Japan kaum. Eine Adresse nennt Viertel, Block (丁目 Chome) und Hausnummer, und wer zuerst gebaut hat, bekam laut Buch die kleinere Zahl. Kein Wunder, dass so viele im 交番 Koban nach dem Weg fragen. Ausnahme Sapporo: Dort zählen die Blöcke wie auf einem Schachbrett vom Odori-Park aus. Reisetipp: Im Mai blüht dort der Flieder, samt Fest im Park.',
+        'Straßennamen gibt es in Japan kaum. Eine Adresse wie 3-5-3 nennt Block (丁目 Chome), Sektion und Hausnummer, und wer zuerst gebaut hat, bekam laut Buch die kleinere Zahl. Kein Wunder, dass so viele im 交番 Koban nach dem Weg fragen. Ausnahme Sapporo: Dort zählen die Blöcke wie auf einem Schachbrett vom Odori-Park aus. Reisetipp: Im Mai blüht dort der Flieder, samt Fest im Park.',
     },
     {
       id: 'jeans-kojima',
@@ -667,7 +654,7 @@ export default {
         'Ein Freund wünscht sich von eurer Reise keinen Kimono, sondern eine Jeans. Aus welcher Gegend kommen laut Buch die besten Jeans der Welt?',
       options: ['Kojima in Okayama', 'Harajuku in Tokyo', 'Nishijin in Kyoto', 'Kiryu in Gunma'],
       answer: 'Kojima in Okayama',
-      hint: 'Für die besten Jeans müsst ihr laut Buch raus aus Tokyo und Kyoto.',
+      hint: 'Für die besten Jeans müsst ihr raus aus Tokyo und Kyoto.',
       explanation:
         'Rund um 児島 Kojima entstehen laut Buch schon seit dem 17. Jahrhundert feine Stoffe, seit 1972 auch ganz japanischer Selvedge-Denim. Gewebt wird auf alten Shuttle-Webstühlen, oft von Toyoda, aus dem später Toyota wurde. Und ein Kimono kostet laut Buch eh so viel wie ein Kleinwagen. Reisetipp: In der Kojima Jeans Street verkaufen die Hersteller direkt.',
     },
@@ -729,7 +716,7 @@ export default {
       answer: 'Peko-peko',
       hint: 'Mit Donner oder knusprigen Keksen hat es nichts zu tun.',
       explanation:
-        'お腹がペコペコ Onaka ga peko-peko heißt so viel wie „Ich hab einen Bärenhunger“. Japanisch hat laut Buch wohl mehr Lautwörter als jede andere Sprache, sogar für Stimmungen. Der Hund bellt wanwan, Kekse knabbert man zaku-zaku, und goro-goro grollt der Donner. Reisetipp: Sagt im Izakaya „peko-peko“, dann habt ihr die Lacher auf eurer Seite.',
+        'お腹がペコペコ Onaka ga peko-peko heißt so viel wie „Ich hab einen Bärenhunger“. Japanisch hat laut Buch wohl mehr Lautwörter als jede andere Sprache, sogar für Stimmungen. Der Hund bellt wanwan, Kekse knabbert man zaku-zaku, und goro-goro grollt der Donner. Reisetipp: Sagt im Izakaya „Onaka peko-peko“, das klingt herrlich kindlich und bringt garantiert ein Lächeln.',
     },
     {
       id: 'kanji-orakel',
@@ -774,7 +761,7 @@ export default {
         'Für mehr Rechte der Samurai',
       ],
       answer: 'Für die allgemeine Wehrpflicht',
-      hint: 'Weder dem Shogun noch den Samurai wollte er damit laut Buch etwas Gutes tun.',
+      hint: 'Weder der Shogun noch die Samurai hatten laut Buch etwas davon.',
       explanation:
         'Das ist die Pointe: Saigo half laut Buch selbst, Feudalsystem und Samurai abzuschaffen, und sorgte dafür, dass Edo kampflos übergeben wurde. Später drängten ihn seine Schüler in Satsuma, lauter Ex-Samurai, zum Aufstand. Der Film „Last Samurai“ ist lose von ihm inspiriert. Reisetipp: Im Ueno-Park steht er ganz zivil im Yukata, mit seinem Hund an der Leine.',
     },
@@ -793,7 +780,7 @@ export default {
       ],
       answer: ['Er stammt von der Sonnengöttin ab', 'Erst 1945 hörte das Volk seine Stimme'],
       explanation:
-        'Das Kaiserhaus ist laut Buch die älteste Monarchie der Welt, die es noch gibt. Von 1192 bis 1868 lebte der Tenno ziemlich machtlos in Kyoto, und seine Stimme hörte das Volk erst im Radio, bei der Kapitulation. Skandale hält das strenge Hofamt 宮内庁 Kunaicho klein. Reisetipp: Am 2. Januar und am 23. Februar winkt die Familie vom Palastbalkon.',
+        'Das Kaiserhaus ist laut Buch die älteste noch regierende Monarchie der Welt. Von 1192 bis 1868 lebte der Tenno ziemlich machtlos in Kyoto, und seine Stimme hörte das Volk erst im Radio, bei der Kapitulation. Skandale hält das strenge Hofamt 宮内庁 Kunaicho klein. Vom Balkon winkt die Familie nur am 2. Januar und am 23. Februar. Reisetipp: Die Ostgärten des Palasts sind meist kostenlos offen.',
     },
     {
       id: 'schulessen',
@@ -824,7 +811,7 @@ export default {
       tolerance: 600,
       unit: 'Jahre',
       explanation:
-        'Die Nudel lag laut Buch bei Ausgrabungen in Lajia und ähnelt den heutigen Ramen erstaunlich. Der Name ラーメン Ramen geht wohl auf die chinesischen Lamian zurück, „gezogene Nudeln“. Wollt ihr euch im Ramen-Laden unbeliebt machen, betont ihr laut Buch die chinesische Herkunft. Reisetipp: Schlürfen ist ausdrücklich erlaubt, es kühlt und zeigt, dass es schmeckt.',
+        'Gefunden wurde sie laut Buch in Lajia, und schon diese frühen Nudeln ähnelten den heutigen Ramen ziemlich. Der Name ラーメン Ramen geht wohl auf die chinesischen Lamian zurück, „gezogene Nudeln“. Wollt ihr euch im Ramen-Laden unbeliebt machen, betont ihr laut Buch die chinesische Herkunft. Reisetipp: Schlürfen ist ausdrücklich erlaubt, es kühlt und zeigt, dass es schmeckt.',
     },
     {
       id: 'satsuma',
@@ -844,7 +831,7 @@ export default {
       category: 'Kulinarisches',
       page: 263,
       question:
-        'Zum Schluss etwas zum Knabbern: Die heutigen Senbei soll laut Buch eine Teehaus-Wirtin in Soka erfunden haben. Was tat sie?',
+        'Zum Schluss etwas zum Knabbern: Den Vorläufer der heutigen Senbei soll laut Buch eine Teehaus-Wirtin in Soka erfunden haben. Was tat sie?',
       options: [
         'Sie grillte Reisklöße vom Vortag',
         'Sie trocknete übrige Neujahrs-Mochi',
@@ -852,7 +839,7 @@ export default {
         'Sie frittierte Reste vom Tempurateig',
       ],
       answer: 'Sie grillte Reisklöße vom Vortag',
-      hint: 'Laut Buch war Holzkohle im Spiel, aber weder Öl noch Neujahr.',
+      hint: 'Laut Buch war Holzkohle im Spiel, aber keine Fritteuse und kein Neujahrsfest.',
       explanation:
         'Laut Legende bestrich die Wirtin Osa übrig gebliebene Dango mit Sojasoße und grillte sie über Holzkohle, fortan gab es das zum Tee. Die Urform der 煎餅 Senbei kam schon vor rund 2000 Jahren aus China. Reisetipp: Frisch vom Grill schmecken sie am besten, etwa in den Gassen von Asakusa. Und jetzt: いってらっしゃい Itterasshai, gute Reise!',
     },
