@@ -263,5 +263,54 @@ export default {
       explanation:
         '自動販売機 Jido hanbaiki stehen überall, weil sie praktisch sind und laut Buch kaum jemand sie aufbricht. Es gibt dort auch Suppe, warme Nudeln und sogar Angelköder. Reisetipp: Blaues Preisschild heißt kalt, rotes heiß, und ein rotes Lämpchen heißt ausverkauft.',
     },
+    {
+      id: 'kukai-koyasan',
+      type: 'single',
+      category: 'Diesseits und Jenseits',
+      page: 51,
+      question:
+        'Zwischen hohen Zedern liegt auf dem Koyasan der Friedhof Okunoin. Wie ruht dort laut Buch Kukai, der Gründer der Shingon-Schule?',
+      options: ['In ewiger Meditation', 'Unter einer uralten Zeder', 'Als Asche in einer Pagode', 'In einem Sarg aus Gold'],
+      answer: 'In ewiger Meditation',
+      hint: 'Für seine Anhänger ist er nie wirklich gestorben.',
+      explanation:
+        'Seit dem Jahr 835 meditiert 空海 Kukai, so der Glaube, in seinem Mausoleum, und Mönche bringen ihm bis heute zweimal am Tag Essen. Reisetipp: Übernachtet in einem Tempel auf dem 高野山 Koyasan und geht abends mit Laterne durch den Okunoin.',
+    },
+    {
+      id: 'honen-gebet',
+      type: 'single',
+      category: 'Diesseits und Jenseits',
+      page: 53,
+      question:
+        'Im 12. Jahrhundert machte der Mönch Honen den Buddhismus fürs einfache Volk leicht. Was reichte laut seiner Lehre, um im Reinen Land wiedergeboren zu werden?',
+      options: ['Ein kurzes Gebet aufsagen', 'Jahrelang still meditieren', 'Alle 88 Pilgertempel besuchen', 'Dem Tempel Reis spenden'],
+      answer: 'Ein kurzes Gebet aufsagen',
+      hint: 'Laut Buch hatten damit plötzlich sogar Sünder und Verbrecher eine Chance.',
+      explanation:
+        'Das Gebet heißt 念仏 Nenbutsu: „Namu Amida Butsu“, ich nehme Zuflucht zum Amida-Buddha. So einfach, dass es sofort die Massen begeisterte, heute hat die 浄土宗 Jodo-shu rund 7000 Tempel. Reisetipp: Ihr Haupttempel Chionin in Kyoto hat eines der größten Holztore Japans.',
+    },
+    {
+      id: 'nichiren',
+      type: 'text',
+      category: 'Diesseits und Jenseits',
+      page: 56,
+      question:
+        'Er war so kompromisslos, dass er ins Exil musste und nur knapp der Hinrichtung entging, und gründete trotzdem eine bis heute große Schule. Wie hieß der Mönch?',
+      answer: ['Nichiren'],
+      explanation:
+        '日蓮 Nichiren versprach die Erleuchtung schon zu Lebzeiten: Man muss nur ständig „Namu myoho renge kyo“ wiederholen, eine Verehrung des Lotos-Sutra. Für alle anderen Schulen hatte er laut Buch nur Verachtung übrig. Begraben liegt er im Kuonji auf dem Berg Minobu, dort könnt ihr sogar im Tempel übernachten.',
+    },
+    {
+      id: 'jizo',
+      type: 'multiple',
+      category: 'Diesseits und Jenseits',
+      page: 60,
+      question:
+        'Kleine Steinfiguren mit rotem Mützchen und Lätzchen stehen an Tempeln und Wegrändern. Wen beschützt Jizo laut Buch?',
+      options: ['Reisende', 'Verstorbene Kinder', 'Schüler vor Prüfungen', 'Kaufleute und Händler'],
+      answer: ['Reisende', 'Verstorbene Kinder'],
+      explanation:
+        '地蔵 Jizo könnte längst ins Nirwana, bleibt aber, um Verirrten den Weg zu zeigen. Die roten Mützchen und Lätzchen sind oft Gaben trauernder Eltern, manchmal auch ein Dank, weil ein Kind wieder gesund wurde. Reisetipp: Im Hasedera in Kamakura stehen die „tausend Jizo“.',
+    },
   ],
 };
