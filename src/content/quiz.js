@@ -573,5 +573,72 @@ export default {
       explanation:
         'Laut Buch ist es genau andersherum, als man denkt: Weil Dörfer durch Überalterung und Landflucht veröden, wagen sich die Bären näher heran. Auf Honshu leben rund 10.000 月の輪熊 Tsukinowaguma, Kragenbären mit hellem Halbmond auf der Brust. Reisetipp: Beim Wandern ein Bärenglöckchen tragen und gesperrte Wege meiden.',
     },
+    {
+      id: 'mukade-schuhe',
+      type: 'single',
+      category: '(Un-)Gefährliches Japan',
+      page: 134,
+      question:
+        'Je wärmer es ist, desto eher solltet ihr laut Buch morgens eure Schuhe ausklopfen, wenn sie draußen standen. Wovor?',
+      options: ['Giftigen Tausendfüßlern', 'Joro-Spinnen', 'Kleinen Skorpionen', 'Jungen Mamushi-Vipern'],
+      answer: 'Giftigen Tausendfüßlern',
+      hint: 'Gesucht sind weder Spinnen noch Schlangen.',
+      explanation:
+        'ムカデ Mukade werden laut Buch bis zu 20 cm lang und sind alle giftig. Ein Biss ist nicht tödlich, verdirbt euch aber locker den Urlaub. Darum wandern die Schuhe in Japan sowieso nach drinnen. Reisetipp: Im 玄関 Genkan, dem Eingang mit der kleinen Stufe, zieht ihr sie aus.',
+    },
+    {
+      id: 'kappa-gurken',
+      type: 'text',
+      category: '(Un-)Gefährliches Japan',
+      page: 146,
+      question:
+        'Am Kappa-Fuchi in Tono kann man laut Buch sogar Kappas angeln, die gefürchteten Wassergeister. Was hängt dabei am Haken?',
+      answer: ['Gurken', 'Gurke', 'Salatgurke', 'Kyuri'],
+      hint: 'Kein Fisch und kein Fleisch, sondern ein Gemüse, das Kappas laut Buch über alles lieben.',
+      explanation:
+        'Kappas sind ganz verrückt nach Gurken, daher heißt die Gurken-Sushi-Rolle かっぱ巻き Kappamaki. Die Sagen sollten Kinder vom Baden in Teichen abhalten, und im Notfall hilft laut Buch auch ein kräftiger Pups. Reisetipp: Im Sogen-ji in Tokyo, dem „Kappa-Tempel“, legen Besucher den Kappas Gurken hin.',
+    },
+    {
+      id: 'fukushima-heute',
+      type: 'multiple',
+      category: '(Un-)Gefährliches Japan',
+      page: 149,
+      question:
+        'Euer Shinkansen von Tokyo in den Norden hält in Fukushima. Was gilt dort laut Buch heute?',
+      options: [
+        'Die Strahlung in der Stadt ist nicht erhöht',
+        'Lebensmittel werden regelmäßig geprüft',
+        'Die Krebszahlen sind deutlich gestiegen',
+        'Die Stadt liegt mitten in der Sperrzone',
+      ],
+      answer: ['Die Strahlung in der Stadt ist nicht erhöht', 'Lebensmittel werden regelmäßig geprüft'],
+      explanation:
+        '福島 Fukushima heißt ausgerechnet „Glücksinsel“. Die Stadt liegt laut Buch weit außerhalb der Sperrzone, die Messwerte kann jeder live im Netz nachsehen. Und beim großen Beben 2011 mit Stärke 9,1 entgleiste laut Buch kein einziger Shinkansen.',
+    },
+    {
+      id: 'randoseru',
+      type: 'single',
+      category: 'Schräge Importe',
+      page: 155,
+      question:
+        'Morgens in der Bahn seht ihr Grundschüler mit robusten Ranzen. Woher stammt laut Buch das Vorbild dafür?',
+      options: ['Aus den Niederlanden', 'Aus Deutschland', 'Aus Großbritannien', 'Aus Frankreich'],
+      answer: 'Aus den Niederlanden',
+      hint: 'Bei Industrie und Militär war dieses Land laut Buch nicht das Vorbild.',
+      explanation:
+        'ランドセル Randoseru kommt vom niederländischen „ransel“ und sieht seit der Meiji-Zeit fast gleich aus. Damals holte sich Japan überall Vorbilder, aus Deutschland etwa für Medizin und Recht. Reisetipp: In großen Kaufhäusern gibt es ganze Randoseru-Abteilungen, und die Preise lassen staunen.',
+    },
+    {
+      id: 'eislauf-wuerfel',
+      type: 'text',
+      category: 'Schräge Importe',
+      page: 156,
+      question:
+        'Ein Lehrer aus Zerbst gründete laut Buch in Sendai den ersten Eislauf-Club Japans und gilt dort als Erfinder des Eislaufens. Wie hieß er mit Nachnamen?',
+      answer: ['Würfel', 'Wuerfel', 'Georg Würfel'],
+      hint: 'Sein Nachname klingt nach Spieleabend.',
+      explanation:
+        'Georg Würfel ist in Deutschland kaum bekannt, in Japan bekam er sogar einen Orden vom Kaiser. Auf einer kleinen Tafel am Teich Goshikinuma heißt er laut Buch allerdings „Herr Wilhelm“. Reisetipp: In Sendai stehen an der U-Bahn-Station International Center mannshohe Figuren der Eiskunstlauf-Stars Yuzuru Hanyu und Shizuka Arakawa.',
+    },
   ],
 };
