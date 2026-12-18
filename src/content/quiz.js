@@ -640,5 +640,67 @@ export default {
       explanation:
         'Georg Würfel ist in Deutschland kaum bekannt, in Japan bekam er sogar einen Orden vom Kaiser. Auf einer kleinen Tafel am Teich Goshikinuma heißt er laut Buch allerdings „Herr Wilhelm“. Reisetipp: In Sendai stehen an der U-Bahn-Station International Center mannshohe Figuren der Eiskunstlauf-Stars Yuzuru Hanyu und Shizuka Arakawa.',
     },
+    {
+      id: 'adressen-hausnummer',
+      type: 'single',
+      category: 'Schräge Importe',
+      page: 162,
+      question:
+        'Ihr sucht in Ginza einen Laden mit der Adresse 3-5-3. Wonach wird laut Buch die letzte Zahl, die Hausnummer, vergeben?',
+      options: [
+        'Nach dem Baudatum des Hauses',
+        'Nach der Reihenfolge an der Straße',
+        'Nach dem Abstand zum Stadtzentrum',
+        'Nach der Größe des Grundstücks',
+      ],
+      answer: 'Nach dem Baudatum des Hauses',
+      hint: 'Mit der Lage des Hauses hat die Zahl laut Buch nichts zu tun.',
+      explanation:
+        'Straßennamen gibt es in Japan kaum. Eine Adresse nennt Viertel, Block (丁目 Chome) und Hausnummer, und wer zuerst gebaut hat, bekam laut Buch die kleinere Zahl. Kein Wunder, dass so viele im 交番 Koban nach dem Weg fragen. Ausnahme Sapporo: Dort zählen die Blöcke wie auf einem Schachbrett vom Odori-Park aus. Reisetipp: Im Mai blüht dort der Flieder, samt Fest im Park.',
+    },
+    {
+      id: 'jeans-kojima',
+      type: 'single',
+      category: 'Schräge Importe',
+      page: 168,
+      question:
+        'Ein Freund wünscht sich von eurer Reise keinen Kimono, sondern eine Jeans. Aus welcher Gegend kommen laut Buch die besten Jeans der Welt?',
+      options: ['Kojima in Okayama', 'Harajuku in Tokyo', 'Nishijin in Kyoto', 'Kiryu in Gunma'],
+      answer: 'Kojima in Okayama',
+      hint: 'Für die besten Jeans müsst ihr laut Buch raus aus Tokyo und Kyoto.',
+      explanation:
+        'Rund um 児島 Kojima entstehen laut Buch schon seit dem 17. Jahrhundert feine Stoffe, seit 1972 auch ganz japanischer Selvedge-Denim. Gewebt wird auf alten Shuttle-Webstühlen, oft von Toyoda, aus dem später Toyota wurde. Und ein Kimono kostet laut Buch eh so viel wie ein Kleinwagen. Reisetipp: In der Kojima Jeans Street verkaufen die Hersteller direkt.',
+    },
+    {
+      id: 'kei-cars',
+      type: 'number',
+      category: 'Männerkram',
+      page: 173,
+      question:
+        'Auf den Straßen fallen euch kleine, kastenförmige Autos auf, die Kei Cars. Welchen Marktanteil haben sie laut Buch in Japan?',
+      answer: 40,
+      tolerance: 8,
+      unit: 'Prozent',
+      explanation:
+        '軽自動車 Keijidosha heißt „leichtes Automobil“. Die schmalen Kisten passen laut Buch durch enge Wohnstraßen und auf winzige Stellplätze vor dem Haus, darum hat fast jeder Hersteller von Nissan bis Mitsubishi eigene Modelle nur für Japan. Reisetipp: Achtet auf die gelben Nummernschilder, die tragen nur Kei Cars.',
+    },
+    {
+      id: 'shinkansen-taifun',
+      type: 'single',
+      category: 'Männerkram',
+      page: 193,
+      question:
+        'Als 2023 ein Taifun den Bahnverkehr durcheinanderbrachte, standen am Bahnhof Hiroshima Fernsehteams. Was filmten sie laut Buch?',
+      options: [
+        'Die Tafeln mit den Abfahrten',
+        'Die Schlangen vor den Schaltern',
+        'Die Verbeugung des Bahnchefs',
+        'Die Gestrandeten in der Halle',
+      ],
+      answer: 'Die Tafeln mit den Abfahrten',
+      hint: 'Es ging laut Buch nicht um Menschen, die irgendwo warten mussten.',
+      explanation:
+        'Stundenlange Verspätungen auf der Tafel hatte man laut Buch schlicht noch nie gesehen. Ein 新幹線 Shinkansen ist im Schnitt nur Sekunden zu spät, er fährt auf eigenen Gleisen, und schon bei ein paar Minuten entschuldigt sich der Zugführer ausführlich. Reisetipp: Auf dem Bahnsteig ist markiert, wo euer Wagen hält, dort stellt ihr euch ordentlich an.',
+    },
   ],
 };
