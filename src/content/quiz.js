@@ -760,5 +760,101 @@ export default {
       explanation:
         'Sendai gibt es laut Buch erst seit Anfang des 17. Jahrhunderts, die ganze Stadt war Masamunes Projekt, samt Burg und Osaki-Hachimangu-Schrein. Schon als Kleinkind verlor er durch die Pocken sein rechtes Auge, daher sein Spitzname 独眼竜 Dokuganryu, „einäugiger Drache“. Reisetipp: Sein Reiterstandbild steht oben auf dem Burgberg, mit Blick über die ganze Stadt.',
     },
+    {
+      id: 'saigo-takamori',
+      type: 'single',
+      category: 'Unbekannte Japaner',
+      page: 227,
+      question:
+        'Im Ueno-Park steht eine Statue von Saigo Takamori, der 1877 den großen Aufstand der Samurai anführte. Wofür hatte er sich laut Buch vorher selbst eingesetzt?',
+      options: [
+        'Für die allgemeine Wehrpflicht',
+        'Für die Rückkehr des Shoguns',
+        'Für Japans Öffnung zum Westen',
+        'Für mehr Rechte der Samurai',
+      ],
+      answer: 'Für die allgemeine Wehrpflicht',
+      hint: 'Weder dem Shogun noch den Samurai wollte er damit laut Buch etwas Gutes tun.',
+      explanation:
+        'Das ist die Pointe: Saigo half laut Buch selbst, Feudalsystem und Samurai abzuschaffen, und sorgte dafür, dass Edo kampflos übergeben wurde. Später drängten ihn seine Schüler in Satsuma, lauter Ex-Samurai, zum Aufstand. Der Film „Last Samurai“ ist lose von ihm inspiriert. Reisetipp: Im Ueno-Park steht er ganz zivil im Yukata, mit seinem Hund an der Leine.',
+    },
+    {
+      id: 'tenno',
+      type: 'multiple',
+      category: 'Unbekannte Japaner',
+      page: 238,
+      question:
+        'Ihr spaziert am Wassergraben des Kaiserpalasts in Tokyo entlang. Was gilt laut Buch für den Tenno und seine Familie?',
+      options: [
+        'Er stammt von der Sonnengöttin ab',
+        'Erst 1945 hörte das Volk seine Stimme',
+        'Seine Familie sorgt oft für Skandale',
+        'Jahrhundertelang lebte er in Edo',
+      ],
+      answer: ['Er stammt von der Sonnengöttin ab', 'Erst 1945 hörte das Volk seine Stimme'],
+      explanation:
+        'Das Kaiserhaus ist laut Buch die älteste Monarchie der Welt, die es noch gibt. Von 1192 bis 1868 lebte der Tenno ziemlich machtlos in Kyoto, und seine Stimme hörte das Volk erst im Radio, bei der Kapitulation. Skandale hält das strenge Hofamt 宮内庁 Kunaicho klein. Reisetipp: Am 2. Januar und am 23. Februar winkt die Familie vom Palastbalkon.',
+    },
+    {
+      id: 'schulessen',
+      type: 'single',
+      category: 'Kulinarisches',
+      page: 243,
+      question:
+        'Im Daitokuji-Tempel in Tsuruoka steht ein schlichtes Denkmal mit einem schwarzen Kegel. Woran erinnert es laut Buch?',
+      options: [
+        'An das erste Schulessen Japans',
+        'An die Opfer einer Hungersnot',
+        'An ausgediente Nähnadeln',
+        'An den Gründer des Tempels',
+      ],
+      answer: 'An das erste Schulessen Japans',
+      hint: 'Geehrt wird hier laut Buch kein Mensch und kein Unglück.',
+      explanation:
+        'Die Tempelschule war laut Buch eine Armenschule, und mit leerem Magen lernt es sich schlecht. Also sammelten die Mönche Almosen und tischten 1889 das erste 給食 Kyushoku auf: Reisbällchen, Lachs und eingelegtes Gemüse. Heute gibt es Schulessen fast überall, und die Kinder teilen es in weißen Kitteln selbst aus. Reisetipp: Onigiri mit Lachs gibt es in jedem Konbini.',
+    },
+    {
+      id: 'nudel-alter',
+      type: 'number',
+      category: 'Kulinarisches',
+      page: 249,
+      question:
+        'Ramen stammen laut Buch eigentlich aus China. Dort fand man 2002 auch die älteste Nudel der Welt, zum Leidwesen der Italiener. Wie alt ist sie?',
+      answer: 4000,
+      tolerance: 600,
+      unit: 'Jahre',
+      explanation:
+        'Die Nudel lag laut Buch bei Ausgrabungen in Lajia und ähnelt den heutigen Ramen erstaunlich. Der Name ラーメン Ramen geht wohl auf die chinesischen Lamian zurück, „gezogene Nudeln“. Wollt ihr euch im Ramen-Laden unbeliebt machen, betont ihr laut Buch die chinesische Herkunft. Reisetipp: Schlürfen ist ausdrücklich erlaubt, es kühlt und zeigt, dass es schmeckt.',
+    },
+    {
+      id: 'satsuma',
+      type: 'text',
+      category: 'Kulinarisches',
+      page: 257,
+      question:
+        'Mikan heißen in Japan die Mandarinen. Eine kernlose Sorte wurde laut Buch eigens in Japan gezüchtet. Wie heißt sie?',
+      answer: ['Satsuma', 'Unshu Mikan', 'Satsuma-Mandarine'],
+      hint: 'So hieß auch die Heimat von Saigo Takamoris Samurai-Aufstand.',
+      explanation:
+        '薩摩 Satsuma hieß die alte Provinz im Süden Kyushus, das heutige Kagoshima. Angebaut wird die Sorte laut Buch etwa in Wakayama, und unter ihrem Namen liegt sie im Winter auch bei uns im Supermarkt. Japan hat wohl die größte Zitrusvielfalt der Welt. Reisetipp: Yuzu-Pulver gibt es dort in jedem Supermarkt, viel günstiger als bei uns.',
+    },
+    {
+      id: 'senbei',
+      type: 'single',
+      category: 'Kulinarisches',
+      page: 263,
+      question:
+        'Zum Schluss etwas zum Knabbern: Die heutigen Senbei soll laut Buch eine Teehaus-Wirtin in Soka erfunden haben. Was tat sie?',
+      options: [
+        'Sie grillte Reisklöße vom Vortag',
+        'Sie trocknete übrige Neujahrs-Mochi',
+        'Sie röstete Reis vom Topfboden',
+        'Sie frittierte Reste vom Tempurateig',
+      ],
+      answer: 'Sie grillte Reisklöße vom Vortag',
+      hint: 'Laut Buch war Holzkohle im Spiel, aber weder Öl noch Neujahr.',
+      explanation:
+        'Laut Legende bestrich die Wirtin Osa übrig gebliebene Dango mit Sojasoße und grillte sie über Holzkohle, fortan gab es das zum Tee. Die Urform der 煎餅 Senbei kam schon vor rund 2000 Jahren aus China. Reisetipp: Frisch vom Grill schmecken sie am besten, etwa in den Gassen von Asakusa. Und jetzt: いってらっしゃい Itterasshai, gute Reise!',
+    },
   ],
 };
