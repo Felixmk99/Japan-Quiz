@@ -401,5 +401,36 @@ export default {
       explanation:
         'お守り Omamori kommt von 守る mamoru, „beschützen“. Hinten steht laut Buch der Name des Tempels oder Schreins, so ist es Andenken und Glücksbringer in einem. Reisetipp: Nach etwa einem Jahr bringt man es zu einem Schrein oder Tempel zurück, dort wird es feierlich verbrannt.',
     },
+    {
+      id: 'omikuji',
+      type: 'multiple',
+      category: 'Japan und das Glück',
+      page: 89,
+      question:
+        'Ihr habt am Schrein für ein paar Hundert Yen ein Omikuji gezogen und gelesen. Was macht ihr laut Buch damit?',
+      options: [
+        'Gute Lose als Glücksbringer mitnehmen',
+        'Schlechte Lose am Schrein festknoten',
+        'Schlechte Lose im Feuer verbrennen',
+        'Gute Lose zurück in die Box legen',
+      ],
+      answer: ['Gute Lose als Glücksbringer mitnehmen', 'Schlechte Lose am Schrein festknoten'],
+      hint: 'Die tausenden weißen Zettel an den kleinen Zäunen vor jedem Schrein sind laut Buch kein Zufall.',
+      explanation:
+        '御神籤 Omikuji reichen von 大吉 Dai-kichi, großes Glück, bis 大凶 Dai-kyo, großes Pech. Wer Pech zieht, knotet es fest und lässt es beim Schrein zurück. Und ja, nach diesen Losen ist euer Omikuji-Joker benannt. Reisetipp: Am Senso-ji in Tokyo schüttelt ihr selbst ein Stäbchen aus der Box, und dort heißt fast jedes dritte Los Pech.',
+    },
+    {
+      id: 'mikami-friseur',
+      type: 'single',
+      category: 'Japan und das Glück',
+      page: 92,
+      question:
+        'Ihr bummelt durch Arashiyama bei Kyoto und stoßt auf den Mikami-jinja. Für welchen Beruf ist sein Kami laut Buch so etwas wie der Schutzpatron?',
+      options: ['Friseur', 'Schneider', 'Koch', 'Schmied'],
+      answer: 'Friseur',
+      hint: 'Im Schrein kommt laut Buch eine ganz spezielle Schere zum Einsatz.',
+      explanation:
+        'Der Kami ist laut Buch Fujiwara Uemenosuke Masayuki, Japans erster Friseur. Passend: 髪 kami heißt auch „Haar“. Wer ganz sichergehen will, lässt sich vom Priester eine Haarsträhne abschneiden, die im Schrein bleibt. Reisetipp: Für Liebesglück geht ihr im Jishu-jinja am Kiyomizu-dera mit geschlossenen Augen von einem Liebesstein zum anderen.',
+    },
   ],
 };
