@@ -104,5 +104,88 @@ export default {
       explanation:
         '九州 Kyushu heißt wörtlich „neun Provinzen“, so viele alte Provinzen lagen dort einmal. Nagasaki war über 200 Jahre lang Japans einziges Tor nach Europa. Reisetipp: Von Osaka seid ihr mit dem Shinkansen in rund zweieinhalb Stunden in Fukuoka.',
     },
+    {
+      id: 'bahnhof-melodie',
+      type: 'single',
+      category: 'In die Vollen – nur in Japan',
+      page: 11,
+      question:
+        'Volle U-Bahn in Tokyo: Alle starren aufs Handy und springen trotzdem genau an ihrer Station auf. Woran merken sie laut Buch, wo sie sind?',
+      options: [
+        'An der eigenen Melodie jeder Station',
+        'An der Farbe des Lichts im Waggon',
+        'Am Vibrationsalarm einer Bahn-App',
+        'Am Duft, den jede Station verströmt',
+      ],
+      answer: 'An der eigenen Melodie jeder Station',
+      hint: 'Laut Buch wachen davon sogar Schlafende genau an ihrer Station auf.',
+      explanation:
+        'Die 発車メロディー Hassha-Merodi heißt wörtlich „Abfahrtsmelodie“. Jede Station hat ihren eigenen kurzen Jingle, große wie Shinjuku je nach Gleis sogar mehrere. Reisetipp: Am Bahnhof Takadanobaba an der Yamanote-Linie erklingt die Titelmelodie von Astro Boy.',
+    },
+    {
+      id: 'kumamon',
+      type: 'text',
+      category: 'In die Vollen – nur in Japan',
+      page: 14,
+      question:
+        'Bei einer Pressekonferenz meldete der Gouverneur von Kumamoto sein Bären-Maskottchen als vermisst, es hatte keine Lust mehr auf Flyer-Verteilen. Wie heißt der Bär?',
+      answer: ['Kumamon'],
+      explanation:
+        'Natürlich tauchte くまモン Kumamon schnell wieder auf und ist seitdem ein Star: frech, manchmal faul, ein bisschen zu dick, aber immer lieb. Schon im Stadtnamen 熊本 Kumamoto steckt das Zeichen 熊 kuma, Bär. Reisetipp: Im Kumamon Square in Kumamoto tritt er regelmäßig auf.',
+    },
+    {
+      id: 'kawaii',
+      type: 'text',
+      category: 'In die Vollen – nur in Japan',
+      page: 15,
+      question:
+        'Ob Maskottchen, Kleidung oder Werbung: In Japan muss vieles niedlich sein. Wie heißt das japanische Wort für „süß“ oder „goldig“?',
+      answer: ['Kawaii', 'Kawai'],
+      explanation:
+        'かわいい Kawaii heißt wörtlich ungefähr „kann man liebhaben“ und ist laut Buch ein ganzes Lebensgefühl. Rund 3000 goldige Maskottchen gibt es im Land, sogar der Online-Auftritt des Finanzamts hat eins. Reisetipp: Die Takeshita-Straße in Harajuku ist Kawaii pur.',
+    },
+    {
+      id: 'kirschbaum-alter',
+      type: 'number',
+      category: 'In die Vollen – nur in Japan',
+      page: 17,
+      question:
+        'Am Jissoji-Tempel in Yamanashi blüht jedes Frühjahr der Kirschbaum Jindai Zakura. Wie alt ist er laut Buch?',
+      answer: 2000,
+      tolerance: 20,
+      unit: 'Jahre',
+      hint: 'Er soll schon geblüht haben, als in Rom die ersten Kaiser herrschten.',
+      explanation:
+        'Der 神代桜 Jindai Zakura, „Kirschbaum aus dem Zeitalter der Götter“, ist wohl der älteste der Welt. Die Blüte selbst hält nur sieben bis zehn Tage, und genau das ist ihr Zauber: 物の哀れ Mono no aware, die Schönheit des Vergänglichen. Reisetipp: Mitte Mai ist die Kirschblüte meist vorbei, dafür blühen dann die Azaleen.',
+    },
+    {
+      id: 'tokyo-geraeusche',
+      type: 'multiple',
+      category: 'In die Vollen – nur in Japan',
+      page: 21,
+      question: 'Tokyo ist laut Buch laut und erstaunlich leise zugleich. Welche dieser Geräusche hört ihr dort?',
+      options: ['Zwitschernde Ampeln', 'Ratternde S-Bahnen', 'Laute Telefonate in der U-Bahn', 'Knatternde Auspuffe'],
+      answer: ['Zwitschernde Ampeln', 'Ratternde S-Bahnen'],
+      explanation:
+        'Den Krach machen Verkehr und Technik, die Menschen sind leise: Laut telefonieren oder herumgrölen gilt als rücksichtslos. Das Zwitschern der Ampeln hilft übrigens Blinden über die Straße. Reisetipp: Stellt das Handy in der Bahn auf „Manner Mode“ (マナーモード), so heißt dort der Lautlos-Modus.',
+    },
+    {
+      id: 'pachinko-gewinn',
+      type: 'single',
+      category: 'In die Vollen – nur in Japan',
+      page: 25,
+      question:
+        'Pachinko-Salons dürfen per Gesetz kein Bargeld auszahlen. Wie kommen Gewinner laut Buch trotzdem an Geld?',
+      options: [
+        'Ein Laden nebenan kauft die Preise an',
+        'Ein Kaufhaus löst Gutscheine dafür ein',
+        'Ein Händler kauft die Kugeln online an',
+        'Eine Lotterie zahlt den Gewinn aus',
+      ],
+      answer: 'Ein Laden nebenan kauft die Preise an',
+      hint: 'Erst tauscht man an der Theke gegen Süßigkeiten, Plüschtiere oder Elektrogeräte.',
+      explanation:
+        'Offiziell gibt es nur Sachpreise. Die kauft ein Häuschen um die Ecke gegen Bares an, und das gehört laut Buch ganz zufällig dem Besitzer des Salons. Der Name パチンコ Pachinko ahmt das Klackern der Kugeln nach. Reisetipp: Die größte Halle Japans in Kabukicho erkennt ihr am Godzilla auf dem Dach.',
+    },
   ],
 };

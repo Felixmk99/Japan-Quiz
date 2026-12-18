@@ -43,17 +43,19 @@ ungefähr nach Länge der Kapitel:
 1. Erst alle Fotos des Stapels gründlich lesen, dann pro Seite die ein, zwei besten Fakten
    auswählen (siehe „Was sich lohnt“). Nur fragen, was wirklich auf der Seite steht. Ist etwas
    unscharf oder abgeschnitten, nachfragen statt raten.
-2. Pro Foto ein bis zwei Fragen in `src/content/quiz.js` eintragen, mit `page` (Seitenzahl)
-   und `category` (das Kapitel aus der Tabelle oben, genau so geschrieben). Den Fragetyp
-   passend zum Fakt wählen und dabei auf die Fragen davor achten, auch die aus früheren
-   Stapeln (Abwechslung, Joker).
+2. Pro Foto eine Frage, wo es sich lohnt zwei, wo nichts taugt auch keine. Sie kommen in
+   `src/content/quiz.js`, mit `page` (Seitenzahl) und `category` (das Kapitel aus der Tabelle
+   oben, genau so geschrieben). Den Fragetyp passend zum Fakt wählen und dabei auf die Fragen
+   davor achten, auch die aus früheren Stapeln (Abwechslung, Joker).
 3. Neue Fragen nach Seite einsortieren, nicht einfach hinten anhängen (falls Fotos mal nicht
    der Reihe nach kommen).
 4. Neue Kanji oder Kana in Fragen oder Erklärungen: `python3 scripts/subset-fonts.py`
    (lädt die Original-Schriften selbst; der Test `fonts.test.js` meldet fehlende Zeichen).
-5. `npm test`, Commit (z. B. „Fragen zu Seite 40 bis 71“), pushen. `npm test` prüft auch die
-   Regeln unten, soweit sie sich prüfen lassen (`scripts/check-questions.mjs`). Meldet es
-   etwas, die Frage verbessern, nie die Prüfung lockern.
+5. Prüfen, Commit (z. B. „Fragen zu Seite 40 bis 71“), pushen. Pro Stapel reichen die schnellen
+   Prüfungen: `npm run check:fragen` und `npm run test:unit` (Sekunden). Sie prüfen die Regeln
+   unten, soweit sie sich prüfen lassen, und die Schriften. Die Browser-Tests laufen nach dem
+   Push auf GitHub mit; deren Ergebnis beim nächsten Stapel ansehen, lokal `npm test` erst zum
+   Schluss. Meldet eine Prüfung etwas, die Frage verbessern, nie die Prüfung lockern.
 6. Kurz zurückmelden: jede neue Frage mit richtiger Antwort und Seite, dazu der Stand
    (Anzahl, Mischung der Typen, Kapitel; `npm run check:fragen` zeigt die Übersicht samt
    Hinweisen). Unsichere Stellen und Abweichungen vom allgemeinen Wissen ausdrücklich nennen.
