@@ -3,7 +3,7 @@ import {
   MAX_THINKING_MS, answerCredit, compareProgress, currentQuestion, finalSummary, jokerState, markFor, maxScore,
   newProgress, nextQuestion, optionOrder, stamp, startQuiz, submitAnswer, summarize, useJoker,
 } from '../../src/core/game.js';
-import { hintFor, katanaCuts, looksLikeYear, numberHintRange } from '../../src/core/jokers.js';
+import { dativePlural, hintFor, katanaCuts, looksLikeYear, numberHintRange } from '../../src/core/jokers.js';
 import { makeQuiz } from './fixtures.js';
 
 const quiz = makeQuiz();
@@ -189,6 +189,13 @@ describe('Joker', () => {
     expect(hintFor({ ...quiz.questions[3], answer: 'Mount Fuji' }))
       .toBe('Die Antwort beginnt mit „M“ und hat 9 Buchstaben in 2 Wörtern.');
     expect(hintFor(quiz.questions[2])).toMatch(/^Die Antwort liegt zwischen [\d.]+ und [\d.]+ m\.$/);
+  });
+
+  it('Omikuji setzt die Einheit nach „zwischen“ richtig in den Dativ', () => {
+    expect(['Jahre', 'Japaner', 'Tempel', 'Meter'].map(dativePlural)).toEqual(['Jahren', 'Japanern', 'Tempeln', 'Metern']);
+    expect(['Prozent', 'm', 'Mio. Kami', 'Mrd. Masken', 'Quellen', 'Menschen'].map(dativePlural))
+      .toEqual(['Prozent', 'm', 'Mio. Kami', 'Mrd. Masken', 'Quellen', 'Menschen']);
+    expect(hintFor({ id: 'nudel', type: 'number', answer: 4000, tolerance: 600, unit: 'Jahre' })).toMatch(/ Jahren\.$/);
   });
 
   it('Omikuji nennt bei single nie eine schon weggeschnittene Antwort', () => {

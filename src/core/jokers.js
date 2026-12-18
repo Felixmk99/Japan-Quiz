@@ -78,6 +78,14 @@ export function numberHintRange(question, seed, thisYear = new Date().getFullYea
 }
 
 /**
+ * Die Einheit so, wie sie nach „zwischen … und …“ steht: Jahre → Jahren,
+ * Japaner → Japanern, Tempel → Tempeln. Prozent, m oder Mio. Kami bleiben.
+ */
+export function dativePlural(unit) {
+  return unit.replace(/(\p{L}+(?:e|el|er))$/u, '$1n');
+}
+
+/**
  * Der Tipp für den Omikuji-Joker oder null, wenn es keinen gibt.
  * Ohne eigenen hint erzeugt das Quiz selbst einen; bei "single" nennt das Orakel
  * eine (noch nicht weggeschnittene) falsche Antwort.
@@ -87,7 +95,7 @@ export function hintFor(question, seed = question.id, eliminated = []) {
   switch (question.type) {
     case 'number': {
       const [low, high] = numberHintRange(question, seed);
-      const unit = question.unit ? ` ${question.unit}` : '';
+      const unit = question.unit ? ` ${dativePlural(question.unit)}` : '';
       return `Die Antwort liegt zwischen ${formatNumber(low)} und ${formatNumber(high)}${unit}.`;
     }
     case 'text': {
