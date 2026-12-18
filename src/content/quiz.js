@@ -702,5 +702,63 @@ export default {
       explanation:
         'Stundenlange Verspätungen auf der Tafel hatte man laut Buch schlicht noch nie gesehen. Ein 新幹線 Shinkansen ist im Schnitt nur Sekunden zu spät, er fährt auf eigenen Gleisen, und schon bei ein paar Minuten entschuldigt sich der Zugführer ausführlich. Reisetipp: Auf dem Bahnsteig ist markiert, wo euer Wagen hält, dort stellt ihr euch ordentlich an.',
     },
+    {
+      id: 'englisch-osaka',
+      type: 'multiple',
+      category: 'Für Sprachen-Nerds',
+      page: 198,
+      question: 'Ihr fragt auf Englisch nach dem Weg. Womit könnt ihr laut Buch rechnen?',
+      options: [
+        'In Osaka hilft euch schnell jemand',
+        'Ältere Männer üben gern ihr Englisch',
+        'In Tokyo spricht fast jeder Englisch',
+        'Auf dem Land klappt es am besten',
+      ],
+      answer: ['In Osaka hilft euch schnell jemand', 'Ältere Männer üben gern ihr Englisch'],
+      explanation:
+        'Nur rund 15 Prozent der Japaner sprechen laut Buch passabel Englisch, und selbst in Tokyo erschrecken manche, wenn ein Ausländer sie anspricht. In Osaka oder Kobe steht ihr dagegen kaum zwei Minuten ratlos herum. Gern helfen auch ältere Herren, die im Ruhestand Sprachkurse belegen, manche sogar auf Deutsch. Reisetipp: Ein freundliches すみません Sumimasen öffnet fast jede Tür.',
+    },
+    {
+      id: 'peko-peko',
+      type: 'single',
+      category: 'Für Sprachen-Nerds',
+      page: 204,
+      question:
+        'Nach dem Tempelbesuch seid ihr richtig hungrig. Mit welchem Lautwort sagt man das laut Buch auf Japanisch?',
+      options: ['Peko-peko', 'Goro-goro', 'Paku-paku', 'Zaku-zaku'],
+      answer: 'Peko-peko',
+      hint: 'Mit Donner oder knusprigen Keksen hat es nichts zu tun.',
+      explanation:
+        'お腹がペコペコ Onaka ga peko-peko heißt so viel wie „Ich hab einen Bärenhunger“. Japanisch hat laut Buch wohl mehr Lautwörter als jede andere Sprache, sogar für Stimmungen. Der Hund bellt wanwan, Kekse knabbert man zaku-zaku, und goro-goro grollt der Donner. Reisetipp: Sagt im Izakaya „peko-peko“, dann habt ihr die Lacher auf eurer Seite.',
+    },
+    {
+      id: 'kanji-orakel',
+      type: 'single',
+      category: 'Für Sprachen-Nerds',
+      page: 214,
+      question:
+        'Die Vorläufer der Kanji ritzte man laut Buch vor über 3000 Jahren in China in Knochen und Schildkrötenpanzer. Wie lasen die Wahrsager daraus die Antwort der Götter?',
+      options: [
+        'Sie hielten sie ins Feuer',
+        'Sie warfen sie wie Würfel',
+        'Sie legten sie ins Wasser',
+        'Sie vergruben sie über Nacht',
+      ],
+      answer: 'Sie hielten sie ins Feuer',
+      hint: 'Geworfen oder versteckt wurde dabei laut Buch nichts.',
+      explanation:
+        'Die Risse, die in der Hitze entstanden, galten laut Buch als Antwort der Götter, und viele der eingeritzten Bildchen stecken bis heute in der Schrift. Später setzte man sie zusammen: Drei Bäume 木 ergeben den Wald 森, Regen 雨 über einem Paket 包 den Hagel 雹. Der Name 漢字 Kanji heißt übrigens „Zeichen der Han“, also aus China.',
+    },
+    {
+      id: 'date-masamune',
+      type: 'text',
+      category: 'Unbekannte Japaner',
+      page: 223,
+      question:
+        'Hoch zu Ross, mit riesiger Mondsichel am Helm, blickt Date Masamune bis heute über seine Stadt. Welche hat er laut Buch gegründet?',
+      answer: ['Sendai'],
+      explanation:
+        'Sendai gibt es laut Buch erst seit Anfang des 17. Jahrhunderts, die ganze Stadt war Masamunes Projekt, samt Burg und Osaki-Hachimangu-Schrein. Schon als Kleinkind verlor er durch die Pocken sein rechtes Auge, daher sein Spitzname 独眼竜 Dokuganryu, „einäugiger Drache“. Reisetipp: Sein Reiterstandbild steht oben auf dem Burgberg, mit Blick über die ganze Stadt.',
+    },
   ],
 };
