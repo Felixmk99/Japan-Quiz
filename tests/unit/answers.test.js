@@ -41,12 +41,21 @@ describe('parseNumber', () => {
     expect(parseNumber(input)).toBe(expected);
   });
 
-  it('rechnet nicht um, wenn die Frage schon in Millionen fragt', () => {
+  it('rechnet in die Einheit um, wenn die Frage in Millionen fragt', () => {
     expect(parseNumber('14 Mio.', 'Mio.')).toBe(14);
     expect(parseNumber('14 Millionen', 'Mio. Einwohner')).toBe(14);
     expect(parseNumber('14', 'Mio.')).toBe(14);
-    expect(parseNumber('2 Mrd.', 'Mio.')).toBe(2_000_000_000);
+    expect(parseNumber('2 Mrd.', 'Mio.')).toBe(2_000);
     expect(parseNumber('14 Millionen', 'Einwohner')).toBe(14_000_000);
+  });
+
+  it('versteht ausgeschriebene Zahlen auch bei Fragen in Millionen', () => {
+    expect(parseNumber('8.000.000', 'Mio. Kami')).toBe(8);
+    expect(parseNumber('8000000', 'Mio. Kami')).toBe(8);
+    expect(parseNumber('3.000.000.000', 'Mrd. Masken')).toBe(3);
+    expect(parseNumber('3000 Mio.', 'Mrd. Masken')).toBe(3);
+    expect(parseNumber('1,5', 'Mrd. Masken')).toBe(1.5);
+    expect(parseNumber('800', 'Mio. Kami')).toBe(800);
   });
 
   it('wertet Zahlwörter bei Zahlenfragen richtig', () => {
@@ -58,6 +67,8 @@ describe('parseNumber', () => {
     const inMillions = { ...tokyo, answer: 14, tolerance: 1, unit: 'Mio.' };
     expect(isCorrect(inMillions, '14 Millionen')).toBe(true);
     expect(describeResponse(inMillions, '14 Mio.')).toBe('14 Mio.');
+    expect(isCorrect(inMillions, '14.000.000')).toBe(true);
+    expect(describeResponse(inMillions, '14.000.000')).toBe('14 Mio.');
   });
 
   it.each(['', 'abc', 'zwölf', '3 oder 4', '1,2,3', '1e3'])('lehnt "%s" ab', (input) => {

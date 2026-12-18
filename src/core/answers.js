@@ -33,7 +33,8 @@ function multiplierOf(text) {
  * "3776", "3.776", "3 776", "1,5" und auch "1.5" funktionieren,
  * genauso "ca. 3.700 m", "47 Präfekturen" oder "14 Millionen".
  * unit: die Einheit der Frage. Ist sie selbst ein Zahlwort (z. B. "Mio."),
- * zählt die Antwort schon in dieser Einheit und "14 Mio." bleibt 14.
+ * wird alles in diese Einheit umgerechnet: "14", "14 Mio." und "14.000.000"
+ * ergeben 14, "2 Mrd." ergibt 2000.
  * Gibt NaN zurück, wenn die Eingabe keine Zahl ist.
  */
 export function parseNumber(input, unit = null) {
@@ -58,10 +59,15 @@ export function parseNumber(input, unit = null) {
     number = number.replace(/\./g, '');
   }
   if (!/^-?\d+(\.\d+)?$/.test(number)) return NaN;
-  const multiplier = multiplierOf(rest);
-  if (!multiplier || (unit && multiplierOf(unit) === multiplier)) return Number(number);
+  const typed = multiplierOf(rest);
+  const inUnit = unit ? multiplierOf(unit) : null;
   // toPrecision gegen Rundungsreste wie 1.4 × 1e6 = 1399999.9999999998
-  return Number((Number(number) * multiplier.factor).toPrecision(12));
+  const exact = (value) => Number(value.toPrecision(12));
+  const value = typed ? exact(Number(number) * typed.factor) : Number(number);
+  if (!inUnit) return value;
+  // Die Frage zählt in Mio. oder Mrd.: Eine nackte Zahl gilt schon in dieser Einheit,
+  // außer sie ist offensichtlich ausgeschrieben (8.000.000 bei „Mio.“).
+  return typed || value >= inUnit.factor ? exact(value / inUnit.factor) : value;
 }
 
 /** Positionen der richtigen Antwortmöglichkeiten (bei Auswahlfragen). */
