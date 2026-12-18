@@ -329,5 +329,77 @@ export default {
       explanation:
         '地蔵 Jizo könnte längst ins Nirwana, bleibt aber, um Verirrten den Weg zu zeigen. Die roten Mützchen und Lätzchen sind oft Gaben trauernder Eltern, manchmal auch ein Dank, weil ein Kind wieder gesund wurde. Reisetipp: Im Hasedera in Kamakura stehen die „tausend Jizo“.',
     },
+    {
+      id: 'kami-zahl',
+      type: 'number',
+      category: 'Diesseits und Jenseits',
+      page: 65,
+      question:
+        'Kami wohnen laut Shinto in Felsen, Bäumen, Gras und Wasser. Wie viele gibt es laut Buch, zumindest symbolisch?',
+      answer: 8,
+      tolerance: 1,
+      unit: 'Mio. Kami',
+      explanation:
+        '八百万の神 Yaoyorozu no Kami heißt wörtlich „acht Millionen Götter“, gemeint ist einfach: unzählig viele. Laut Buch kann sogar jeder Verstorbene zum Kami werden. Reisetipp: Im Fushimi-Inari-Schrein in Kyoto wachen steinerne Füchse, die Boten des Reisgottes Inari, unter tausenden roten Torii.',
+    },
+    {
+      id: 'tempel-oder-schrein',
+      type: 'multiple',
+      category: 'Diesseits und Jenseits',
+      page: 68,
+      question:
+        'Am Namen erkennt ihr laut Buch, ob ihr vor einem Tempel oder einem Schrein steht. Welche dieser Orte sind buddhistische Tempel?',
+      options: ['Senso-ji', 'Kiyomizu-dera', 'Meiji-jingu', 'Yasaka-jinja', 'Kasuga-taisha'],
+      answer: ['Senso-ji', 'Kiyomizu-dera'],
+      explanation:
+        '寺 ji oder dera heißt Tempel, 神社 jinja, 神宮 jingu und 大社 taisha stehen für Schreine. Auch das Tor verrät es: Vor dem Schrein steht ein Torii, vor dem Tempel oft ein buntes Tor mit grimmigen Wächtern (仁王 Nio). Reisetipp: In Kyoto lauft ihr vom Yasaka-jinja in rund 20 Minuten hoch zum Kiyomizu-dera, perfekt zum Vergleichen.',
+    },
+    {
+      id: 'schrein-gebet',
+      type: 'single',
+      category: 'Diesseits und Jenseits',
+      page: 70,
+      question: 'Ihr habt am Shinto-Schrein eure Münze in die Opferbox geworfen. Wie geht es laut Buch richtig weiter?',
+      options: [
+        'Zweimal verbeugen, zweimal klatschen, einmal verbeugen',
+        'Dreimal verbeugen, dreimal klatschen, einmal verbeugen',
+        'Einmal verbeugen, zweimal klatschen, zweimal verbeugen',
+        'Einmal verbeugen, Hände falten, gar nicht klatschen',
+      ],
+      answer: 'Zweimal verbeugen, zweimal klatschen, einmal verbeugen',
+      hint: 'Bevor ihr still betet, verbeugt ihr euch genauso oft, wie ihr klatscht.',
+      explanation:
+        '二礼二拍手一礼 Nirei nihakushu ichirei heißt die Formel: zwei Verbeugungen, zweimal Klatschen, eine Verbeugung. Geklatscht wird nur im Schrein, im buddhistischen Tempel bleibt es still. Reisetipp: Hängt vor der Halle ein dickes Seil mit Glocke, läutet ihr vorher einmal.',
+    },
+    {
+      id: 'sumo-shimenawa',
+      type: 'single',
+      category: 'Diesseits und Jenseits',
+      page: 72,
+      question:
+        'Ein dickes Seil mit gezackten Papierstreifen zeigt: Hier wohnt ein Kami. Wer trägt laut Buch so ein Seil um die Hüfte?',
+      options: [
+        'Die ranghöchsten Sumo-Ringer',
+        'Bräute bei der Shinto-Hochzeit',
+        'Shinto-Priester an Neujahr',
+        'Mönche auf dem Koyasan',
+      ],
+      answer: 'Die ranghöchsten Sumo-Ringer',
+      hint: 'Gesucht ist niemand, der in einem Schrein oder Tempel arbeitet.',
+      explanation:
+        'Solche Seile heißen 注連縄 Shimenawa, und der 横綱 Yokozuna, der Großmeister im Sumo, ist sogar nach seinem benannt: Yokozuna heißt „Querseil“. Damit gilt er laut Buch selbst als Wohnort eines Kami. Reisetipp: Im Mai läuft in Tokyo das große Sumo-Turnier im Ryogoku Kokugikan.',
+    },
+    {
+      id: 'omamori',
+      type: 'text',
+      category: 'Japan und das Glück',
+      page: 85,
+      question:
+        'Am Senso-ji in Tokyo gibt es bunte Stoffbeutelchen mit einem Gebet darin, etwa für Prüfungen oder sichere Fahrt. Wie heißen sie?',
+      answer: ['Omamori', 'Glücksbeutel', 'Glücksbeutelchen', 'Amulett'],
+      hint: 'Fängt an wie Omikuji, und öffnen darf man es laut Buch nie.',
+      explanation:
+        'お守り Omamori kommt von 守る mamoru, „beschützen“. Hinten steht laut Buch der Name des Tempels oder Schreins, so ist es Andenken und Glücksbringer in einem. Reisetipp: Nach etwa einem Jahr bringt man es zu einem Schrein oder Tempel zurück, dort wird es feierlich verbrannt.',
+    },
   ],
 };
