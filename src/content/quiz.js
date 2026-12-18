@@ -264,6 +264,23 @@ export default {
         '自動販売機 Jido hanbaiki stehen überall, weil sie praktisch sind und laut Buch kaum jemand sie aufbricht. Es gibt dort auch Suppe, warme Nudeln und sogar Angelköder. Reisetipp: Blaues Preisschild heißt kalt, rotes heiß, und ein rotes Lämpchen heißt ausverkauft.',
     },
     {
+      id: 'rolltreppen-steher',
+      type: 'multiple',
+      category: 'In die Vollen – nur in Japan',
+      page: 42,
+      question:
+        'Nagoya hat 2025 einen neuen Job erfunden: Teams, die auf Rolltreppen einfach stehen bleiben. Was gehört laut Buch dazu?',
+      options: [
+        'Sechs Stunden pro Schicht stehen',
+        'Eilige Läufer freundlich ansprechen',
+        'Strafzettel an Läufer verteilen',
+        'Jeden Tag im Einsatz sein',
+      ],
+      answer: ['Sechs Stunden pro Schicht stehen', 'Eilige Läufer freundlich ansprechen'],
+      explanation:
+        'Die 立ち止まり隊 Tachidomari-tai sind nur vier- bis fünfmal im Monat unterwegs, als gutes Vorbild statt mit Strafzetteln. Auf ihren Jacken steht „Nagoyaka ni STOP shite ne“, frei „Schön gemütlich stehen bleiben“, ein Wortspiel mit Nagoya. Reisetipp: In Tokyo steht man auf der Rolltreppe links, in Osaka rechts.',
+    },
+    {
       id: 'kukai-koyasan',
       type: 'single',
       category: 'Diesseits und Jenseits',
