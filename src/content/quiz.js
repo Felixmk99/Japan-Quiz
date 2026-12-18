@@ -500,5 +500,78 @@ export default {
       explanation:
         '阿蘇 Aso ist so riesig, dass man im Zug gar nicht merkt, dass man schon im Vulkan sitzt. Die Bauern haben den sauren Ascheboden mit Rindermist und Heu fruchtbar gemacht, heute wachsen dort Reis, Tomaten und Aso-Takana. Reisetipp: Am Krater Nakadake gilt wegen giftiger Gase oft eine Sperre, also vorher die Lage prüfen.',
     },
+    {
+      id: 'nagoro-puppen',
+      type: 'single',
+      category: 'Das Beste draus machen!',
+      page: 115,
+      question:
+        'Im Bergdorf Nagoro auf Shikoku warten Leute auf den Bus, und in der Schule läuft eine Aufführung. Wer sind diese Dorfbewohner laut Buch?',
+      options: ['Lebensgroße Puppen', 'Bezahlte Schauspieler', 'Menschenähnliche Roboter', 'Lauter Hundertjährige'],
+      answer: 'Lebensgroße Puppen',
+      hint: 'Bezahlt wird hier niemand, und Strom brauchen sie auch nicht.',
+      explanation:
+        'Seit 2007 baut Tsukimi Ayano laut Buch für jeden gestorbenen oder weggezogenen Nachbarn eine Puppe, mit dessen Gesicht und Kleidung. Daher der Name かかしの里 Kakashi no Sato, „Dorf der Vogelscheuchen“. Die Schule ist seit 2012 zu, heute sitzen dort Puppen. Reisetipp: Im selben Iya-Tal hängen alte Brücken aus Bergranken über dem Fluss.',
+    },
+    {
+      id: 'reisfeld-kunst',
+      type: 'single',
+      category: 'Das Beste draus machen!',
+      page: 120,
+      question:
+        'In Inakadate seht ihr auf den Reisfeldern riesige Bilder, sogar Hokusais „Große Welle“. Wie kommen sie laut Buch dahin?',
+      options: [
+        'Mit bunten Reissorten gepflanzt',
+        'Mit Farbe auf die Halme gesprüht',
+        'Mit Lichtern auf das Feld projiziert',
+        'Mit farbigem Kies ausgelegt',
+      ],
+      answer: 'Mit bunten Reissorten gepflanzt',
+      hint: 'Am Ende wird laut Buch alles geerntet und gegessen.',
+      explanation:
+        '田んぼアート Tambo Art gibt es seit 1993: Alte Reissorten wachsen in anderen Farben, und das halbe Dorf pflanzt mit Pflöcken und Seilen wie beim Malen nach Zahlen. Heute machen es laut Buch über hundert Orte nach. Reisetipp: Die Bilder seht ihr etwa von Juni bis September, im Mai sind die Felder gerade erst bepflanzt.',
+    },
+    {
+      id: 'reis-autos',
+      type: 'multiple',
+      category: 'Das Beste draus machen!',
+      page: 122,
+      question:
+        'Ihr holt am Flughafen einen Mietwagen ab. Welche dieser Automarken tragen laut Buch ein Reisfeld im Namen?',
+      options: ['Honda', 'Toyota', 'Nissan', 'Suzuki'],
+      answer: ['Honda', 'Toyota'],
+      explanation:
+        '本田 Honda heißt laut Buch „Hauptreisfeld“, 豊田 Toyota „reiches Reisfeld“, beides Familiennamen der Gründer. Das Zeichen 田 sieht aus wie ein Feld mit Wegen dazwischen. Reisetipp: Achtet mal drauf, es steckt auch in Narita 成田 und Haneda 羽田, den Flughäfen von Tokyo.',
+    },
+    {
+      id: 'sicherheit-geschichten',
+      type: 'multiple',
+      category: '(Un-)Gefährliches Japan',
+      page: 128,
+      question:
+        'Über Japans Sicherheit hört man viele wundersame Geschichten. Welche davon sind laut Buch wahr?',
+      options: [
+        'Taxifahrer sind absolut ehrlich',
+        'Verlorenes landet meist im Fundbüro',
+        'Polizisten sprechen fließend Englisch',
+        'Schlangen sind seltener als Überfälle',
+      ],
+      answer: ['Taxifahrer sind absolut ehrlich', 'Verlorenes landet meist im Fundbüro'],
+      explanation:
+        'Laut Buch stimmen die Geschichten wirklich, nur mit dem Englisch hapert es manchmal. Die Mordrate liegt bei 0,23 pro 100.000 Menschen, in Deutschland bei 0,9. Gefährlicher ist eher die Schlange im hohen Gras. Reisetipp: Habt ihr etwas verloren, fragt im nächsten 交番 Koban, dem kleinen Polizeihäuschen an der Ecke.',
+    },
+    {
+      id: 'baeren-doerfer',
+      type: 'single',
+      category: '(Un-)Gefährliches Japan',
+      page: 132,
+      question:
+        'Bären tauchen laut Buch immer öfter in Siedlungen auf, sogar in der Millionenstadt Sendai. Warum verlieren sie ihre Scheu?',
+      options: ['Viele Dörfer stehen leer', 'Ihre Wälder werden gerodet', 'Touristen füttern sie an', 'Wanderer scheuchen sie auf'],
+      answer: 'Viele Dörfer stehen leer',
+      hint: 'Mit Touristen oder Wanderern hat es nichts zu tun.',
+      explanation:
+        'Laut Buch ist es genau andersherum, als man denkt: Weil Dörfer durch Überalterung und Landflucht veröden, wagen sich die Bären näher heran. Auf Honshu leben rund 10.000 月の輪熊 Tsukinowaguma, Kragenbären mit hellem Halbmond auf der Brust. Reisetipp: Beim Wandern ein Bärenglöckchen tragen und gesperrte Wege meiden.',
+    },
   ],
 };
