@@ -5,7 +5,7 @@ import { countdown, parseLocalDate } from '../../src/core/countdown.js';
 import { enabledJokers, maxScore, questionPoints } from '../../src/core/game.js';
 import { katanaCuts } from '../../src/core/jokers.js';
 import {
-  answer, enterResponse, mama, papa, playQuiz, quiz, resultCode, reveal, rightResponse, startQuiz, wrongResponse,
+  answer, enterResponse, mama, needsQuestions, papa, playQuiz, quiz, resultCode, reveal, rightResponse, startQuiz, wrongResponse,
 } from './helpers.js';
 
 test.beforeEach(async ({ page }) => {
@@ -216,6 +216,7 @@ async function openLink(page, code) {
 }
 
 test('Siegerehrung: erst verdeckt, dann mit Trommelwirbel enthüllt, mit Statistik und Urkunde', async ({ page }) => {
+  needsQuestions(3); // sonst wissen Mama und Papa dasselbe: Gleichstand
   // Beide Ergebnisse kommen per Link, wie von zwei Handys. Mama weiß alles, was Papa weiß, und mehr.
   const papaKnows = (index) => index % 3 === 0;
   const mamaKnows = (index) => papaKnows(index) || index % 2 === 0;
@@ -319,6 +320,7 @@ test('bei Zahlenfragen erklärt ein Hinweis, warum der Knopf nicht geht', async 
 });
 
 test('Punkte und Fortschritt bleiben nach dem Neuladen erhalten', async ({ page }) => {
+  needsQuestions(2);
   await startQuiz(page, mama);
   await answer(page, quiz.questions[0], true);
   await page.reload();

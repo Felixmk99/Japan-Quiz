@@ -9,6 +9,15 @@ export { quiz };
 
 export const [mama, papa] = quiz.players;
 
+/**
+ * Für Tests, die mehrere Fragen brauchen (z. B. „weiter bei Frage 3“). Solange der
+ * Katalog beim Eintragen der Fragen noch kleiner ist, wird der Test übersprungen.
+ */
+export function needsQuestions(count) {
+  const have = quiz.questions.length;
+  test.skip(have < count, `Braucht mindestens ${count} Fragen im Katalog (gerade ${have})`);
+}
+
 export function optionLabel(page, text) {
   return page.locator('label.option').filter({ has: page.getByText(text, { exact: true }) });
 }

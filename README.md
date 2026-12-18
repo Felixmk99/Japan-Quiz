@@ -149,9 +149,8 @@ in zwei Tabs offen ist: Jeder Tab übernimmt den neuesten Spielstand, sobald man
 ## Fragen eintragen
 
 Alle Inhalte stehen in **[`src/content/quiz.js`](src/content/quiz.js)**: Einstellungen
-(Spielernamen, Wappen, Widmung, Punkte) und die Fragen. Dort sind zehn Beispielfragen drin,
-die alle Fragetypen zeigen. Sie werden durch die Fragen zum Buch ersetzt (gedacht sind etwa 25,
-höchstens 50).
+(Spielernamen, Wappen, Widmung, Punkte) und die Fragen zum Buch, in der Reihenfolge des Buchs.
+Ziel sind 50 Fragen.
 
 **Countdown:** `departureDate: '2027-05-12'` ist der Abflug (gern auch mit Uhrzeit:
 `'2027-05-12T10:30'`), `giftDate` die Bescherung, ab der die Lesezeit läuft, `book.pages`
@@ -189,7 +188,7 @@ Tests auf GitHub schlagen fehl.
 > keine Fragen mehr hinzufügen oder löschen. Darüber werden die Antworten gespeichert, und die
 > Ergebnisse von Mama und Papa müssen zu denselben Fragen gehören. Ändert sich die Liste der
 > Fragen trotzdem, fangen alle Spielstände von vorne an. Das ist Absicht: So bleibt kein
-> Ergebnis zu den Beispielfragen hängen. Texte, Tipps und Erklärungen dürfen jederzeit
+> Ergebnis zu alten Fragen hängen. Texte, Tipps und Erklärungen dürfen jederzeit
 > korrigiert werden.
 
 Werden in den Fragen neue japanische Schriftzeichen verwendet, zeigt der Browser sie mit der
@@ -251,8 +250,8 @@ npm run test:e2e     # Durchspielen im echten Browser, Desktop + Handy (Playwrig
 
 Beim ersten Mal braucht Playwright einen Browser: `npx playwright install chromium`.
 
-Die E2E-Tests lesen den echten Fragenkatalog und spielen ihn durch. Sie funktionieren also
-auch, nachdem die Beispielfragen ersetzt wurden. Bei jedem Push laufen alle Tests automatisch
+Die E2E-Tests lesen den echten Fragenkatalog und spielen ihn durch. Ein paar davon brauchen
+mindestens zwei oder drei Fragen und werden übersprungen, solange es weniger gibt. Bei jedem Push laufen alle Tests automatisch
 auf GitHub (siehe `.github/workflows/ci.yml`).
 
 ## Veröffentlichen mit GitHub Pages

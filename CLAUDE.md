@@ -19,8 +19,24 @@ der [README](README.md).
 ## Fragen aus Fotos von Buchseiten
 
 Die echten Fragen entstehen aus Fotos der Buchseiten, meist drei bis fünf Fotos pro Nachricht.
-Ziel: etwa 25, höchstens 50 Fragen. Sie stehen in `src/content/quiz.js` (Format oben in der
-Datei erklärt).
+Ziel: 50 Fragen. Sie stehen in `src/content/quiz.js` (Format oben in der Datei erklärt).
+
+Die Kapitel laut Inhaltsverzeichnis. `category` genau so schreiben; die Anzahl ist ein Richtwert,
+ungefähr nach Länge der Kapitel:
+
+| `category` | Seiten | Fragen |
+|---|---|---|
+| (K)Ein Vorwort (mit der Karte auf S. 6) | 6–8 | 1 |
+| In die Vollen – nur in Japan | 9–44 | 7 |
+| Diesseits und Jenseits | 45–82 | 7 |
+| Japan und das Glück | 83–100 | 3 |
+| Das Beste draus machen! | 101–126 | 5 |
+| (Un-)Gefährliches Japan | 127–152 | 5 |
+| Schräge Importe | 153–170 | 3 |
+| Männerkram | 171–196 | 5 |
+| Für Sprachen-Nerds | 197–220 | 5 |
+| Unbekannte Japaner | 221–240 | 4 |
+| Kulinarisches | 241–267 | 5 |
 
 ### Ablauf pro Stapel
 
@@ -28,12 +44,11 @@ Datei erklärt).
    auswählen (siehe „Was sich lohnt“). Nur fragen, was wirklich auf der Seite steht. Ist etwas
    unscharf oder abgeschnitten, nachfragen statt raten.
 2. Pro Foto ein bis zwei Fragen in `src/content/quiz.js` eintragen, mit `page` (Seitenzahl)
-   und `category` (das Kapitel des Buchs, gleich geschrieben wie bei den anderen Fragen dieses
-   Kapitels). Kam das Inhaltsverzeichnis mit, die Kapitelnamen von dort nehmen. Den Fragetyp
+   und `category` (das Kapitel aus der Tabelle oben, genau so geschrieben). Den Fragetyp
    passend zum Fakt wählen und dabei auf die Fragen davor achten, auch die aus früheren
    Stapeln (Abwechslung, Joker).
-3. Beim ersten Stapel die zehn Beispielfragen löschen und den Kommentar
-   „BEISPIELFRAGEN – bitte … ersetzen“ anpassen.
+3. Neue Fragen nach Seite einsortieren, nicht einfach hinten anhängen (falls Fotos mal nicht
+   der Reihe nach kommen).
 4. Neue Kanji oder Kana in Fragen oder Erklärungen: `python3 scripts/subset-fonts.py`
    (lädt die Original-Schriften selbst; der Test `fonts.test.js` meldet fehlende Zeichen).
 5. `npm test`, Commit (z. B. „Fragen zu Seite 40 bis 71“), pushen. `npm test` prüft auch die
@@ -62,7 +77,8 @@ nicht, soll ernsthaft ins Grübeln kommen. Und jede Frage hinterlässt ein klein
 - Gegenprobe: Errät jemand ohne das Buch die Antwort sicher, ist die Frage zu leicht oder die
   falschen Antworten sind zu schwach.
 - Nichts, was schnell veraltet (Preise, Einwohnerzahlen, Rekorde), höchstens mit „laut Buch“.
-- Über alle Kapitel verteilt, ungefähr im Verhältnis zu ihrer Länge.
+- Über alle Kapitel verteilt, ungefähr im Verhältnis zu ihrer Länge (Richtwerte in der Tabelle
+  oben).
 
 **Der Fragetext**
 
@@ -186,7 +202,7 @@ mit. Die Punkte 1 bis 6 bleiben Handarbeit.
 ### Zum Schluss
 
 - Übersicht aller Fragen zeigen (`npm run check:fragen`: Typen, Kapitel, Seiten) und gemeinsam
-  auf 25 bis 50 kürzen.
+  durchgehen: Mischung der Kapitel und Typen, leichte erste Frage, schöne letzte Frage.
 - Sobald Mama oder Papa angefangen haben, keine Fragen mehr hinzufügen, löschen oder ids
   ändern (sonst starten alle Spielstände neu). Texte, Tipps und Erklärungen korrigieren geht
   jederzeit.

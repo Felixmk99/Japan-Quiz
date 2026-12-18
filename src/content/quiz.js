@@ -89,107 +89,20 @@ export default {
     { id: 'papa', name: 'Papa', crest: 'samurai' },
   ],
 
-  // ─── BEISPIELFRAGEN – bitte durch Fragen zum Buch ersetzen ─────────────
+  // ─── FRAGEN ZUM BUCH – Reihenfolge wie im Buch ───────────────────────
   questions: [
     {
-      id: 'torii',
+      id: 'karte-kyushu',
       type: 'single',
-      category: 'Religion & Tradition',
-      question: 'Wie heißt das Tor am Eingang eines Shinto-Schreins?',
-      options: ['Torii', 'Pagode', 'Tatami', 'Shoji'],
-      answer: 'Torii',
-      hint: 'Der Name klingt fast wie das deutsche Wort dafür.',
+      category: '(K)Ein Vorwort',
+      page: 6,
+      question:
+        'Erster Blick auf die Karte vorn im Buch: Auf welcher Insel liegen Nagasaki, Kumamoto und Kagoshima?',
+      options: ['Kyushu', 'Shikoku', 'Honshu', 'Okinawa'],
+      answer: 'Kyushu',
+      hint: 'Es ist eine der vier großen Hauptinseln, und laut Karte steht dort auch der Vulkan Aso.',
       explanation:
-        'Ein Torii markiert den Übergang von der Alltagswelt in den heiligen Bereich. Berühmt sind die Tausenden roten Torii am Fushimi-Inari-Schrein in Kyoto.',
-    },
-    {
-      id: 'alte-hauptstaedte',
-      type: 'multiple',
-      category: 'Geschichte',
-      question: 'Welche dieser Städte waren früher einmal Kaiserstadt und Hauptstadt Japans?',
-      options: ['Kyoto', 'Nara', 'Sapporo', 'Hiroshima'],
-      answer: ['Kyoto', 'Nara'],
-      explanation:
-        'Ab 710 war Nara die Hauptstadt, ab 794 dann über tausend Jahre lang Kyoto. Erst 1869 zog der Kaiser nach Tokio.',
-    },
-    {
-      id: 'fuji-hoehe',
-      type: 'number',
-      category: 'Natur',
-      question: 'Wie hoch ist der Fuji?',
-      answer: 3776,
-      tolerance: 50,
-      unit: 'm',
-      explanation:
-        'Der Fuji ist mit 3.776 Metern der höchste Berg Japans. Er ist ein Vulkan und zuletzt 1707 ausgebrochen.',
-    },
-    {
-      id: 'itadakimasu',
-      type: 'single',
-      category: 'Essen & Etikette',
-      question: 'Was sagt man in Japan, bevor man mit dem Essen beginnt?',
-      options: ['Itadakimasu', 'Kanpai', 'Sayonara', 'Sumimasen'],
-      answer: 'Itadakimasu',
-      hint: 'Es ist das längste der vier Wörter.',
-      explanation:
-        '„Itadakimasu“ heißt ungefähr „Ich empfange dankbar“. Nach dem Essen sagt man „Gochisosama deshita“, und „Kanpai“ heißt „Prost!“.',
-    },
-    {
-      id: 'shinkansen',
-      type: 'text',
-      category: 'Unterwegs',
-      question: 'Wie heißt der berühmte japanische Hochgeschwindigkeitszug?',
-      answer: ['Shinkansen', 'Bullet Train'],
-      explanation:
-        'Der Shinkansen fährt seit 1964 und ist für seine Pünktlichkeit berühmt: Verspätungen werden dort in Sekunden gemessen.',
-    },
-    {
-      id: 'praefekturen',
-      type: 'number',
-      category: 'Land & Leute',
-      question: 'In wie viele Präfekturen ist Japan eingeteilt?',
-      answer: 47,
-      explanation: 'Japan hat 47 Präfekturen, von Hokkaido im Norden bis Okinawa im Süden.',
-    },
-    {
-      id: 'grosse-welle',
-      type: 'single',
-      category: 'Kunst',
-      question: 'Wer schuf den berühmten Holzschnitt „Die große Welle vor Kanagawa“, der diese Seite schmückt?',
-      options: ['Katsushika Hokusai', 'Utagawa Hiroshige', 'Kitagawa Utamaro', 'Toshusai Sharaku'],
-      answer: 'Katsushika Hokusai',
-      hint: 'Der Künstler nannte sich im Alter „der vom Malen besessene alte Mann“.',
-      explanation:
-        'Hokusai schuf die Welle um 1831 für seine Serie „36 Ansichten des Berges Fuji“. Schaut genau hin: Der Fuji ist ganz klein im Hintergrund zu sehen.',
-    },
-    {
-      id: 'reisgerichte',
-      type: 'multiple',
-      category: 'Essen & Etikette',
-      question: 'Welche dieser Speisen bestehen hauptsächlich aus Reis?',
-      options: ['Sushi', 'Onigiri', 'Mochi', 'Udon', 'Tempura'],
-      answer: ['Sushi', 'Onigiri', 'Mochi'],
-      explanation:
-        'Onigiri sind Reisbällchen, Mochi wird aus Klebreis gestampft und Sushi ist ohne Reis kein Sushi. Udon sind Weizennudeln, Tempura ist Frittiertes im Teigmantel.',
-    },
-    {
-      id: 'trinkgeld',
-      type: 'single',
-      category: 'Essen & Etikette',
-      question: 'Wie hält man es in Japan mit dem Trinkgeld im Restaurant?',
-      options: ['Man gibt keins', 'Man rundet auf', '10 % sind üblich', 'Man lässt eine Münze auf dem Teller'],
-      answer: 'Man gibt keins',
-      hint: 'Guter Service gilt in Japan als selbstverständlich.',
-      explanation:
-        'Trinkgeld ist in Japan unüblich und kann sogar für Verwirrung sorgen. Oft läuft man euch dann mit dem Geld hinterher.',
-    },
-    {
-      id: 'waehrung',
-      type: 'text',
-      category: 'Unterwegs',
-      question: 'Wie heißt die japanische Währung?',
-      answer: ['Yen', 'Japanischer Yen', 'En'],
-      explanation: 'Bezahlt wird in Japan mit Yen, und Bargeld ist dort immer noch sehr beliebt.',
+        '九州 Kyushu heißt wörtlich „neun Provinzen“, so viele alte Provinzen lagen dort einmal. Nagasaki war über 200 Jahre lang Japans einziges Tor nach Europa. Reisetipp: Von Osaka seid ihr mit dem Shinkansen in rund zweieinhalb Stunden in Fukuoka.',
     },
   ],
 };

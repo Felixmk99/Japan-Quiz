@@ -5,7 +5,7 @@ import { expect, test } from './fixtures.js';
 import { maxScore, questionPoints } from '../../src/core/game.js';
 import { decodeProgress, decodeReset } from '../../src/core/share.js';
 import {
-  answer, mama, ownCode, papa, playQuiz, quiz, resultCode, reveal, startQuiz,
+  answer, mama, needsQuestions, ownCode, papa, playQuiz, quiz, resultCode, reveal, startQuiz,
 } from './helpers.js';
 
 test.skip(({ isMobile }) => isMobile, 'Der Abgleich ist unabhängig vom Gerät – einmal am Computer reicht.');
@@ -99,6 +99,7 @@ async function secondDevice(page, browser, firebase) {
 }
 
 test('Pause machen und auf einem anderen Gerät weiterspielen', async ({ page, browser, firebase }) => {
+  needsQuestions(3);
   test.info().setTimeout(test.info().timeout + quiz.questions.length * 2_000);
   // Gerät 1: Mama beantwortet zwei Fragen richtig und macht Pause.
   await startQuiz(page, mama);
@@ -156,6 +157,7 @@ test('auf einem anderen Gerät fertig gespielt: Wer zur offenen Frage zurückkeh
 });
 
 test('Zurücksetzen auf einem Gerät gilt auch für die anderen, statt dass sie ihren Stand wieder hochladen', async ({ page, browser, firebase }) => {
+  needsQuestions(2);
   await startQuiz(page, mama);
   await answer(page, quiz.questions[0], true);
   await page.getByTestId('next').click();
@@ -180,6 +182,7 @@ test('Zurücksetzen auf einem Gerät gilt auch für die anderen, statt dass sie 
 });
 
 test('ein älteres Ergebnis online beendet das laufende Spiel nicht, es wird ersetzt', async ({ page, firebase }) => {
+  needsQuestions(2);
   await startQuiz(page, mama);
   await answer(page, quiz.questions[0], true);
   await page.getByTestId('next').click();
