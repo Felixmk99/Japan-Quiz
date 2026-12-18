@@ -432,5 +432,73 @@ export default {
       explanation:
         'Der Kami ist laut Buch Fujiwara Uemenosuke Masayuki, Japans erster Friseur. Passend: 髪 kami heißt auch „Haar“. Wer ganz sichergehen will, lässt sich vom Priester eine Haarsträhne abschneiden, die im Schrein bleibt. Reisetipp: Für Liebesglück geht ihr im Jishu-jinja am Kiyomizu-dera mit geschlossenen Augen von einem Liebesstein zum anderen.',
     },
+    {
+      id: 'geldwaesche',
+      type: 'single',
+      category: 'Japan und das Glück',
+      page: 98,
+      question:
+        'In einer Höhle am Zeniarai-Benzaiten-Schrein in Kamakura wascht ihr laut Buch etwas in heiligem Quellwasser. Was?',
+      options: ['Euer Geld', 'Eure Haare', 'Eure Omamori', 'Eure Schuhe'],
+      answer: 'Euer Geld',
+      hint: 'Der Gott dort kann laut Buch etwas vermehren, sobald es nass geworden ist.',
+      explanation:
+        '銭洗 Zeniarai heißt wörtlich „Geld waschen“: Scheine und Münzen kommen in ein Bambuskörbchen, dann gießt ihr mit der Kelle Quellwasser darüber. Das gewaschene Geld bringt Glück, also laut Buch mit Bedacht ausgeben. Reisetipp: Vom Bahnhof Kamakura sind es eine halbe Stunde zu Fuß, zum Schluss geht es durch einen kleinen Tunnel.',
+    },
+    {
+      id: 'onsen-quellen',
+      type: 'number',
+      category: 'Das Beste draus machen!',
+      page: 103,
+      question:
+        'Ihr wollt in Japan unbedingt mal in eine heiße Quelle steigen. Wie viele Onsen-Quellen gibt es laut Buch ungefähr im Land?',
+      answer: 30000,
+      tolerance: 5000,
+      unit: 'Quellen',
+      explanation:
+        '温泉 Onsen gibt es so viele, weil unter Japan vier Erdplatten aufeinandertreffen. Dieselbe Unruhe im Boden, die das Wasser heizt, bringt laut Buch auch die Erdbeben. Reisetipp: Vor dem Bad gründlich im Sitzen duschen, und das kleine Handtuch kommt nicht ins Wasser, sondern auf den Kopf.',
+    },
+    {
+      id: 'kansai-koffer',
+      type: 'single',
+      category: 'Das Beste draus machen!',
+      page: 106,
+      question:
+        'Der Flughafen Kansai bei Osaka hält laut Buch seit seiner Eröffnung 1994 einen seltenen Spitzenwert. Welchen?',
+      options: [
+        'Noch nie ging ein Koffer verloren',
+        'Noch nie startete ein Flug zu spät',
+        'Noch nie musste er schließen',
+        'Noch nie gab es Schlangen am Zoll',
+      ],
+      answer: 'Noch nie ging ein Koffer verloren',
+      hint: 'Mit Pünktlichkeit hat es nichts zu tun, und nasse Füße hatte die Insel laut Buch auch schon.',
+      explanation:
+        'Rund 10 Millionen Koffer im Jahr, und laut Buch ist seit 1994 keiner verschwunden. Die Kehrseite: 関西国際空港 Kansai steht auf einer künstlichen Insel, die schon über 11 Meter abgesunken ist und spätestens 2056 auf Meereshöhe liegen könnte. Reisetipp: Im Sky Museum am Flughafen seht ihr, wie die Insel gebaut wurde.',
+    },
+    {
+      id: 'sakurajima',
+      type: 'text',
+      category: 'Das Beste draus machen!',
+      page: 109,
+      question:
+        'Die Großstadt Kagoshima mit rund 600.000 Einwohnern blickt auf einen aktiven Vulkan, der direkt in der Bucht vor der Stadt liegt. Wie heißt er?',
+      answer: ['Sakurajima', 'Sakura-jima', 'Kirschblüteninsel'],
+      explanation:
+        '桜島 Sakurajima heißt „Kirschblüteninsel“ und ist 1117 Meter hoch. Laut Buch tuckert alle halbe Stunde eine Fähre hinüber, und einmal rundherum führt eine Straße, auch für Radler. Reisetipp: Im Yogan Nagisa Park am Sakurajima wartet ein langes, kostenloses Fußbad mit Vulkanblick.',
+    },
+    {
+      id: 'aso-caldera',
+      type: 'number',
+      category: 'Das Beste draus machen!',
+      page: 113,
+      question:
+        'Die Caldera des Aso auf Kyushu ist laut Buch die größte intakte der Welt, und mittendrin raucht es. Wie viele Menschen leben dort trotzdem dauerhaft?',
+      answer: 45000,
+      tolerance: 7000,
+      unit: 'Menschen',
+      explanation:
+        '阿蘇 Aso ist so riesig, dass man im Zug gar nicht merkt, dass man schon im Vulkan sitzt. Die Bauern haben den sauren Ascheboden mit Rindermist und Heu fruchtbar gemacht, heute wachsen dort Reis, Tomaten und Aso-Takana. Reisetipp: Am Krater Nakadake gilt wegen giftiger Gase oft eine Sperre, also vorher die Lage prüfen.',
+    },
   ],
 };
