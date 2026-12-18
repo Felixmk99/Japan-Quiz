@@ -94,8 +94,9 @@ describe('duelStats', () => {
       { name: 'Geschichte', total: 2, correct: [0, 2] },
       { name: 'Natur', total: 1, correct: [1, 0] },
     ]);
-    // Natur: 100 % Vorsprung (1 von 1) schlägt Essen (50 %)
-    expect(stats.specialty).toEqual(['Natur', 'Geschichte']);
+    // Natur hätte 100 % Vorsprung, hat aber nur eine Frage: Das wäre Glück, kein Spezialgebiet.
+    // Also bleibt für Mama Essen (50 % Vorsprung).
+    expect(stats.specialty).toEqual(['Essen', 'Geschichte']);
   });
 
   it('kein Spezialgebiet ohne Vorsprung oder mit nur einem Thema', () => {

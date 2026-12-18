@@ -1806,6 +1806,19 @@ fieldset:disabled .option:not(.is-correct, .is-wrong, .is-missed) {
   border-color: var(--shu-dark);
 }
 
+/* Kapitel geschafft: ruhig und grün wie ein Teehaus-Garten */
+.notice--pause {
+  background: var(--matcha-light);
+  border-color: var(--matcha);
+}
+
+.notice--pause .seal {
+  flex: none;
+  min-width: 2.6rem;
+  font-size: 1.35rem;
+  transform: rotate(-3deg);
+}
+
 @keyframes rise {
   from { opacity: 0; transform: translateY(6px); }
 }

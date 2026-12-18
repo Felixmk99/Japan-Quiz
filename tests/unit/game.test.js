@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  MAX_THINKING_MS, answerCredit, compareProgress, currentQuestion, finalSummary, jokerState, markFor, maxScore,
-  newProgress, nextQuestion, optionOrder, stamp, startQuiz, submitAnswer, summarize, useJoker,
+  MAX_THINKING_MS, answerCredit, chapterBreak, compareProgress, currentQuestion, estimatedMinutes, finalSummary, jokerState,
+  markFor, maxScore, newProgress, resumeIndex, nextQuestion, optionOrder, stamp, startQuiz, submitAnswer, summarize, useJoker,
 } from '../../src/core/game.js';
 import { dativePlural, hintFor, katanaCuts, looksLikeYear, numberHintRange } from '../../src/core/jokers.js';
 import { makeQuiz } from './fixtures.js';
+import realQuiz from '../../src/content/quiz.js';
 
 const quiz = makeQuiz();
 const T0 = 1_000_000;
@@ -132,6 +133,46 @@ describe('Pausen und mehrere Geräte', () => {
       expect(compareProgress(order[index - 1], order[index])).toBe(-1);
     }
     expect(compareProgress(next, { ...next, updatedAt: 5 })).toBe(0);
+  });
+
+  it('schlägt nach jedem Kapitel eine Pause vor, nur nicht nach Ein-Fragen-Kapiteln und am Schluss', () => {
+    const small = {
+      questions: [{ category: 'Vorwort' }, { category: 'A' }, { category: 'A' }, { category: 'B' }, { category: 'B' }],
+    };
+    expect(small.questions.map((_, index) => chapterBreak(small, index))).toEqual([
+      null, null, { done: 'A', next: 'B' }, null, null,
+    ]);
+    expect(chapterBreak({ questions: [{}, {}] }, 0)).toBeNull();
+    expect(chapterBreak(small, 99)).toBeNull();
+  });
+
+  it('pausiert im echten Katalog zwischen allen Kapiteln (außer nach dem Vorwort)', () => {
+    const { questions } = realQuiz;
+    const breaks = questions.map((_, index) => chapterBreak(realQuiz, index)).filter(Boolean);
+    const chapters = [...new Set(questions.map((question) => question.category))];
+    // Kapitel stehen am Stück, sonst käme mitten im Kapitel eine Pause.
+    expect(chapters.length).toBe(questions.filter((question, index) => question.category !== questions[index - 1]?.category).length);
+    expect(breaks.map((pause) => pause.done)).toEqual(chapters.slice(1, -1));
+    expect(breaks.map((pause) => pause.next)).toEqual(chapters.slice(2));
+    expect(chapterBreak(realQuiz, 0)).toBeNull();
+    expect(chapterBreak(realQuiz, questions.length - 1)).toBeNull();
+  });
+
+  it('weiß, bei welcher Frage es nach der Pause weitergeht', () => {
+    const started = startQuiz(newProgress(), quiz, T0);
+    expect(resumeIndex(started, quiz)).toBe(0);
+    // Schon beantwortet (Pause nach dem Kapitel): weiter mit der nächsten Frage
+    const answered = submitAnswer(started, quiz, 0).progress;
+    expect(resumeIndex(answered, quiz)).toBe(1);
+    expect(resumeIndex(nextQuestion(answered, quiz), quiz)).toBe(1);
+    // Die letzte Frage beantwortet: Es bleibt bei ihr, danach kommt das Ergebnis.
+    const last = { ...answered, index: quiz.questions.length - 1 };
+    expect(resumeIndex(last, quiz)).toBe(quiz.questions.length - 1);
+  });
+
+  it('schätzt die Spieldauer grob ab', () => {
+    expect(estimatedMinutes(realQuiz)).toBe(Math.round((realQuiz.questions.length * 1.5) / 10) * 10);
+    expect(estimatedMinutes({ questions: [{}, {}] })).toBe(10);
   });
 });
 

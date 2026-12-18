@@ -1,11 +1,12 @@
 import { CHEERS, NEARLY, PROVERBS } from '../../content/culture.js';
 import {
-  answerPoints, correctOptionSet, currentQuestion, enabledJokers, jokerState, markFor, optionOrder, questionPoints, summarize,
+  answerPoints, chapterBreak, correctOptionSet, currentQuestion, enabledJokers, jokerState, markFor, optionOrder, questionPoints,
+  summarize,
 } from '../../core/game.js';
 import { describeCorrectAnswer, describeResponse } from '../../core/answers.js';
 import { JOKERS } from '../../core/jokers.js';
 import { hashString } from '../../core/random.js';
-import { brushMark, jokerIcon } from '../art.js';
+import { brushMark, jokerIcon, seal } from '../art.js';
 import { html, raw } from '../html.js';
 import { kanjiNumber, layout, playerCrest, points } from './common.js';
 
@@ -75,8 +76,8 @@ function answerInput(ctx, question, answer) {
   return html`
     <div class="answer-input ${answer ? (answer.correct ? 'is-correct' : 'is-wrong') : ''}">
       <label class="visually-hidden" for="answer-input">Deine Antwort</label>
-      <input id="answer-input" name="answer" type="text" value="${value}" autocomplete="off" autocapitalize="off"
-        spellcheck="false" ${raw(isNumber ? 'inputmode="decimal"' : '')} placeholder="${isNumber ? 'Zahl eingeben' : 'Antwort eingeben'}"
+      <input id="answer-input" name="answer" type="text" value="${value}" autocomplete="off" autocorrect="off"
+        autocapitalize="off" spellcheck="false" ${raw(isNumber ? 'inputmode="decimal"' : '')} placeholder="${isNumber ? 'Zahl eingeben' : 'Antwort eingeben'}"
         ${raw(answer ? 'disabled' : '')}>
       ${question.unit ? html`<span class="answer-input__unit">${question.unit}</span>` : ''}
     </div>
@@ -151,6 +152,18 @@ function feedback(ctx, player, question, answer) {
     </section>`;
 }
 
+// 一休み Hitoyasumi: eine kleine Pause. Kommt nach jedem Kapitel, denn 53 Fragen am Stück sind viel.
+function chapterBox(quiz, index) {
+  const pause = chapterBreak(quiz, index);
+  if (!pause) return '';
+  return html`
+    <aside class="notice notice--pause" data-testid="chapter-break">
+      ${seal('休')}
+      <p><strong><span lang="ja">一休み</span> Hitoyasumi!</strong> Das Kapitel „${pause.done}“ ist geschafft, alles ist gespeichert.
+      Gute Stelle für eine Pause, danach geht’s weiter mit „${pause.next}“.</p>
+    </aside>`;
+}
+
 function jokerBar(ctx, record) {
   const jokers = enabledJokers(ctx.quiz);
   if (!jokers.length) return '';
@@ -221,6 +234,7 @@ export function quizView(ctx, player) {
         ${hintBox(turn)}
         ${darumaBox(question, turn, answer)}
         ${answer ? feedback(ctx, player, question, answer) : ''}
+        ${answer ? chapterBox(quiz, record.index) : ''}
       </form>
 
       <div class="quiz__side">

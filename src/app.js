@@ -4,7 +4,8 @@ import { FACTS, FORTUNES, PHRASES } from './content/culture.js';
 import { isResponseComplete, normalizeText } from './core/answers.js';
 import { countdown } from './core/countdown.js';
 import {
-  compareProgress, currentQuestion, finalSummary, newProgress, nextQuestion, stamp, startQuiz, submitAnswer, useJoker,
+  compareProgress, currentQuestion, finalSummary, newProgress, nextQuestion, resumeIndex, stamp, startQuiz, submitAnswer,
+  useJoker,
 } from './core/game.js';
 import {
   decodeProgress, decodeReset, decodeResult, encodeProgress, encodeReset, encodeResult, quizFingerprint, shareUrl,
@@ -268,7 +269,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     commit(next);
     if (cleared.length) showToast(`Der Spielstand von ${cleared.join(' und ')} wurde auf einem anderen Gerät zurückgesetzt.`);
     if (resumed && resumed === route.param) {
-      showToast(`Dein Spielstand vom anderen Gerät ist da. Weiter geht’s mit Frage ${next.players[resumed].index + 1}!`);
+      showToast(`Dein Spielstand vom anderen Gerät ist da. Weiter geht’s mit Frage ${resumeIndex(next.players[resumed], quiz) + 1}!`);
     }
     if (busy || !arrived.length) {
       if (!busy) render();
@@ -636,6 +637,25 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
       win.location.hash = `#/quiz/${id}`;
     },
     next: (target) => next(target.dataset.player),
+    // Weiterspielen nach einer Pause. War die Frage schon beantwortet (Pause nach dem Kapitel),
+    // geht es gleich mit der nächsten los, sonst führt der Link einfach zurück zur Frage.
+    'continue-quiz': (target, event) => {
+      const id = target.dataset.player;
+      const record = state.players[id];
+      if (record?.status !== 'playing' || !record.turn?.answered) return;
+      event.preventDefault();
+      playingSince[id] = now().getTime(); // Die Pause zählt nicht als Spielzeit.
+      const progress = nextQuestion(record, quiz);
+      commitPlayer(id, progress);
+      if (progress.status === 'done') {
+        ownResult = id;
+        syncNow(id);
+        win.location.hash = `#/ergebnis/${id}`;
+      } else {
+        ui.focus = '.question__text';
+        win.location.hash = `#/quiz/${id}`;
+      }
+    },
     // Der Link führt zur Startseite, der Spielstand ist längst gespeichert (auch online).
     pause: () => showToast(sync
       ? 'Pause! Alles ist gespeichert. Weiter geht’s später hier oder auf einem anderen Gerät.'

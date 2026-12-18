@@ -1,4 +1,4 @@
-import { finalSummary, maxScore } from '../../core/game.js';
+import { finalSummary, maxScore, resumeIndex } from '../../core/game.js';
 import { revealKey } from '../../core/ranking.js';
 import { FAREWELL } from '../../content/culture.js';
 import { crest, seal } from '../art.js';
@@ -74,7 +74,7 @@ export function playerStatus(quiz, record, { secret = false } = {}) {
     return { key: 'done', text, cta: 'Ergebnis ansehen', summary };
   }
   if (record?.status === 'playing') {
-    const current = Math.min(record.index + 1, quiz.questions.length);
+    const current = resumeIndex(record, quiz) + 1;
     return { key: 'playing', text: `Pausiert bei Frage ${current} von ${quiz.questions.length}`, cta: 'Weiterspielen' };
   }
   return { key: 'ready', text: 'Noch nicht gespielt', cta: 'Quiz starten' };

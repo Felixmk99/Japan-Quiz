@@ -1,14 +1,15 @@
 import { RANK_LORE } from '../../content/culture.js';
-import { enabledJokers, finalSummary, summarize } from '../../core/game.js';
+import { chapterBreak, enabledJokers, estimatedMinutes, finalSummary, resumeIndex } from '../../core/game.js';
 import { JOKERS } from '../../core/jokers.js';
 import { rankFor } from '../../core/ranking.js';
 import { jokerIcon, seal } from '../art.js';
 import { html, raw } from '../html.js';
 import {
-  formatDuration, layout, maxPoints, otherPlayer, playerCrest, points, scoresSecret,
+  formatDuration, layout, maxPoints, otherPlayer, playerCrest, scoresSecret,
 } from './common.js';
 
-const THREE_HOURS = 3 * 60 * 60 * 1000;
+// Spielzeit zählt ohne Pausen. Mehr als das stammt aus sehr alten Spielständen ohne Pausenzählung.
+const SIX_HOURS = 6 * 60 * 60 * 1000;
 
 export function introView(ctx, player) {
   const { quiz, state, ui } = ctx;
@@ -17,6 +18,11 @@ export function introView(ctx, player) {
   // Online wird gerade nachgeschaut, ob schon auf einem anderen Gerät gespielt wurde.
   const lookingUp = ui.lookingUp === player.id;
   const jokers = enabledJokers(quiz);
+  const upcoming = playing ? resumeIndex(record, quiz) : 0;
+  const chapter = playing ? quiz.questions[upcoming]?.category : null;
+  const pauses = quiz.questions.some((_, index) => chapterBreak(quiz, index));
+  const duration = `Für alle ${quiz.questions.length} Fragen brauchst du etwa ${estimatedMinutes(quiz)} Minuten.${pauses
+    ? ' Teil sie dir ruhig auf mehrere Abende auf, nach jedem Kapitel sagt dir das Quiz Bescheid.' : ''}`;
   return layout(html`
     <section class="card intro" aria-labelledby="intro-title">
       <div class="intro__crest">${playerCrest(player, 'crest--large')}</div>
@@ -24,7 +30,7 @@ export function introView(ctx, player) {
       <h1 id="intro-title" class="display" tabindex="-1">Hallo ${player.name}!</h1>
       <p class="lead" role="status" data-testid="intro-lead">
         ${playing
-          ? `Okaeri! Schön, dass du wieder da bist. Du warst bei Frage ${record.index + 1} und hast schon ${points(summarize(record, quiz).score)}.`
+          ? `Okaeri! Schön, dass du wieder da bist. Weiter geht’s mit Frage ${upcoming + 1} von ${quiz.questions.length}${chapter ? `, im Kapitel „${chapter}“` : ''}.`
           : lookingUp
             ? 'Moment, ich schau kurz nach, ob du schon auf einem anderen Gerät angefangen hast …'
             : 'Du hast das Buch gelesen? Dann zeig, was hängen geblieben ist!'}
@@ -57,7 +63,7 @@ export function introView(ctx, player) {
             <li>Jede Frage kannst du nur einmal beantworten. Also lieber kurz überlegen, bevor du deine Antwort einloggst.</li>
             <li>Bei manchen Fragen sind mehrere Antworten richtig. Dann gibt es auch Teilpunkte, aber falsche Kreuze kosten etwas. Bei anderen tippst du eine Zahl oder ein Wort ein, kleine Tippfehler sind egal.</li>
             <li>Das Buch bleibt zu, Google auch. Und wer nicht dran ist, schaut nicht zu!</li>
-            <li>${ctx.online
+            <li>${duration} ${ctx.online
               ? `Du kannst jederzeit Pause machen, dein Fortschritt wird gespeichert. Weiterspielen geht auch auf einem anderen Gerät: Seite öffnen, „${player.name}“ antippen, weiter geht’s.`
               : 'Du kannst jederzeit Pause machen. Dein Fortschritt bleibt auf diesem Gerät gespeichert.'}</li>
           </ol>
@@ -73,7 +79,8 @@ export function introView(ctx, player) {
 
       <div class="intro__actions">
         ${playing
-          ? html`<a class="button button--primary button--large" href="#/quiz/${player.id}" data-testid="continue">Weiter mit Frage ${record.index + 1}</a>`
+          ? html`<a class="button button--primary button--large" href="#/quiz/${player.id}" data-action="continue-quiz" data-player="${player.id}"
+              data-testid="continue">Weiter mit Frage ${upcoming + 1}</a>`
           : html`<button class="button button--primary button--large" type="button" data-action="start" data-player="${player.id}" data-testid="start"
               ${raw(ui.pledge && !lookingUp ? '' : 'disabled')}>
               Quiz starten <span lang="ja" class="button__ja">はじめ!</span>
@@ -177,7 +184,7 @@ export function resultView(ctx, player) {
   if (scoresSecret(quiz, state) && ctx.ownResult !== player.id) return secretResultView(ctx, player, other, otherDone);
   const summary = finalSummary(record, quiz);
   const rank = rankFor(summary.score, summary.maxScore);
-  const duration = summary.durationMs < THREE_HOURS ? formatDuration(summary.durationMs) : null;
+  const duration = summary.durationMs < SIX_HOURS ? formatDuration(summary.durationMs) : null;
   return layout(html`
     <section class="result" aria-labelledby="result-title">
       <div class="card result__card">

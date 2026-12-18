@@ -18,8 +18,9 @@ GitHub Pages.
   Dazu kommt ein **Namahage**, der Dämon aus Oga, der nach Faulpelzen sucht. Er hat für jede
   Phase einen eigenen Spruch, auch für Heiligabend, Silvester, Neujahr, den Abflugtag und die
   Rückkehr. Anklicken lohnt sich, er grummelt zurück.
-- **Japan zum Aufwärmen:** täglich wechselndes „Bohnenwissen“ (Mame-chishiki), ein Reise-Orakel
-  (Omikuji) zum Ziehen und nützliche Sätze für die Reise.
+- **Japan zum Aufwärmen:** täglich wechselndes „Bohnenwissen“ (Mame-chishiki) mit zehn Häppchen
+  passend zur Reiseroute (Tokyo, Hakone und Fuji, Kanazawa, Osaka, Koyasan, Kawayu Onsen, Kyoto),
+  ein Reise-Orakel (Omikuji) zum Ziehen und nützliche Sätze für die Reise.
 - **Spielerwahl:** Mama (Geisha) oder Papa (Samurai). Jede:r spielt das Quiz einmal, nach einem
   Ehrenwort: Buch und Internet bleiben zu.
 - **Vier Fragetypen:** eine richtige Antwort, mehrere richtige Antworten (mit Teilpunkten),
@@ -34,8 +35,10 @@ GitHub Pages.
     bessere der beiden Versuche.
 - **Pausieren jederzeit, auch mit Gerätewechsel:** Der Fortschritt wird nach jedem Schritt
   gespeichert, im Browser und (mit Firebase) online. Wer später auf einem anderen Gerät die Seite
-  öffnet und sich auswählt, macht genau dort weiter, inklusive Punkten und Jokern. Bei 50 Fragen
-  kann man also gut zwei, drei Abende daraus machen. Die Spielzeit auf dem Ergebnis zählt nur
+  öffnet und sich auswählt, macht genau dort weiter, inklusive Punkten und Jokern. Bei 53 Fragen
+  (etwa 80 Minuten) kann man also gut zwei, drei Abende daraus machen. Nach jedem Kapitel schlägt
+  das Quiz eine Pause vor (一休み Hitoyasumi), und wer zurückkommt, sieht, bei welcher Frage und
+  in welchem Kapitel es weitergeht, aber keine Punkte. Die Spielzeit auf dem Ergebnis zählt nur
   die Zeit am Quiz, Pausen nicht.
 - **Titel nach Punkten:** vom „Tourist mit Selfie-Stick“ bis zum „Großmeister“, jeweils mit
   kleiner Geschichte dazu (Shogune, die 47 Ronin, …).
@@ -56,14 +59,14 @@ GitHub Pages.
   gewonnen hat.
 - **Wer wusste was?** Nach der Siegerehrung: Welche Fragen wussten beide, welche nur Mama, nur
   Papa oder keiner? Dazu Balken nach Themen (`category`) und für jeden das Spezialgebiet, in dem
-  der Vorsprung am größten war.
+  der Vorsprung am größten war. Kapitel mit nur einer Frage (das Vorwort) zählen dafür nicht.
 - **Urkunde (表彰状):** eine Ehrenurkunde zum Ausdrucken mit Name, Titel, Punkten, Preis, Datum
   und dem Stempel des Namahage. Bei Gleichstand gibt es eine gemeinsame. Sie liegt unter
   `#/urkunde` und lässt sich erst nach der Enthüllung öffnen.
 - **Auflösung:** Erst wenn beide fertig sind (und die Siegerehrung enthüllt ist), wird
   angezeigt, wer welche Frage richtig hatte.
 - **Für Handy und Computer:** große Tippflächen, die Aktionsleiste ist immer erreichbar, am
-  Computer geht auch die Tastatur (1–4 bzw. A–D wählen, Enter bestätigt). Auch mit 50 Fragen
+  Computer geht auch die Tastatur (1–4 bzw. A–D wählen, Enter bestätigt). Auch mit 53 Fragen
   passt die Fortschrittsleiste noch aufs kleinste iPhone. Auf breiten Bildschirmen (ab 1024
   Pixel) stehen Joker und Knopf in einer Seitenleiste neben der Frage, kurze Antworten im
   2 × 2-Raster. So passt eine Frage am Laptop ohne Scrollen auf den Schirm.
@@ -150,7 +153,7 @@ in zwei Tabs offen ist: Jeder Tab übernimmt den neuesten Spielstand, sobald man
 
 Alle Inhalte stehen in **[`src/content/quiz.js`](src/content/quiz.js)**: Einstellungen
 (Spielernamen, Wappen, Widmung, Punkte) und die Fragen zum Buch, in der Reihenfolge des Buchs.
-Ziel sind 50 Fragen.
+Es sind 53 Fragen.
 
 **Countdown:** `departureDate: '2027-05-12'` ist der Abflug (gern auch mit Uhrzeit:
 `'2027-05-12T10:30'`), `giftDate` die Bescherung, ab der die Lesezeit läuft, `book.pages`
@@ -158,7 +161,9 @@ die Seitenzahl für „X Seiten am Tag“. `book.cover` ist das kleine Buchbild 
 (`assets/book-cover.jpg`, weglassen geht auch).
 
 Häppchen, Orakel, Reisesätze, Sprichwörter und die Sprüche des Namahage stehen in
-**[`src/content/culture.js`](src/content/culture.js)**. Dort darf man nach Herzenslust ergänzen.
+**[`src/content/culture.js`](src/content/culture.js)**. Dort darf man nach Herzenslust ergänzen,
+nur verraten darf nichts davon eine Quizfrage: Häppchen und Orakel stehen schon vor dem Quiz auf
+der Startseite.
 
 ```js
 {

@@ -2,7 +2,7 @@ import { expect, test } from './fixtures.js';
 import { NAMAHAGE } from '../../src/content/culture.js';
 import { describeCorrectAnswer } from '../../src/core/answers.js';
 import { countdown, parseLocalDate } from '../../src/core/countdown.js';
-import { enabledJokers, maxScore, questionPoints } from '../../src/core/game.js';
+import { chapterBreak, enabledJokers, maxScore, questionPoints } from '../../src/core/game.js';
 import { katanaCuts } from '../../src/core/jokers.js';
 import {
   answer, enterResponse, mama, needsQuestions, papa, playQuiz, quiz, resultCode, reveal, rightResponse, startQuiz, wrongResponse,
@@ -333,6 +333,34 @@ test('Punkte und Fortschritt bleiben nach dem Neuladen erhalten', async ({ page 
   await page.getByTestId(`player-${mama.id}`).click();
   await page.getByTestId('continue').click();
   await expect(page.getByTestId('question')).toHaveText(quiz.questions[1].question);
+});
+
+test('nach jedem Kapitel kommt ein Pausenhinweis, und die Startansicht verrät keine Punkte', async ({ page }) => {
+  const first = quiz.questions.findIndex((_, index) => chapterBreak(quiz, index));
+  test.skip(first < 0, 'Katalog ohne Kapitelwechsel');
+  await startQuiz(page, mama);
+  for (let index = 0; index < first; index += 1) {
+    await answer(page, quiz.questions[index], true);
+    await expect(page.getByTestId('chapter-break')).toHaveCount(0);
+    await page.getByTestId('next').click();
+  }
+  await answer(page, quiz.questions[first], true);
+  const pause = page.getByTestId('chapter-break');
+  await expect(pause).toContainText(`„${quiz.questions[first].category}“ ist geschafft`);
+  await expect(pause).toContainText(quiz.questions[first + 1].category);
+
+  // Pause machen und wiederkommen: Es geht mit dem neuen Kapitel weiter, Punkte stehen nirgends.
+  await page.getByTestId('pause').click();
+  await expect(page.getByTestId(`player-${mama.id}`)).toContainText(`Pausiert bei Frage ${first + 2} von`);
+  await page.getByTestId(`player-${mama.id}`).click();
+  const lead = page.getByTestId('intro-lead');
+  await expect(lead).toContainText(`Frage ${first + 2} von ${quiz.questions.length}`);
+  await expect(lead).toContainText(quiz.questions[first + 1].category);
+  await expect(lead).not.toContainText('Punkt');
+  await expect(page.locator('.rules')).toContainText('nach jedem Kapitel sagt dir das Quiz Bescheid');
+  await page.getByTestId('continue').click();
+  await expect(page.getByTestId('question')).toHaveText(quiz.questions[first + 1].question);
+  await expect(page.getByTestId('feedback')).toHaveCount(0);
 });
 
 test('jede Frage lässt sich nur einmal beantworten', async ({ page }) => {

@@ -139,7 +139,8 @@ export function duelStats(quiz, entries) {
   const specialty = [0, 1].map((player) => {
     if (list.length < 2) return null;
     let best = null;
-    for (const category of list) {
+    // Ein Kapitel mit nur einer Frage (das Vorwort) ist kein Spezialgebiet, das wäre Glück.
+    for (const category of list.filter((entry) => entry.total >= 2)) {
       const lead = (category.correct[player] - category.correct[1 - player]) / category.total;
       if (lead > 0 && (!best || lead > best.lead || (lead === best.lead && category.total > best.total))) {
         best = { name: category.name, lead, total: category.total };

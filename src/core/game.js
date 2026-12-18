@@ -187,6 +187,33 @@ export function nextQuestion(progress, quiz, now = Date.now()) {
   return { ...progress, index, turn: newTurn(quiz.questions[index]) };
 }
 
+/**
+ * Endet mit der Frage `index` ein Kapitel? Dann { done, next } mit den Kapitelnamen,
+ * sonst null. Nach der letzten Frage und nach Kapiteln mit nur einer Frage (Vorwort)
+ * gibt es keine Pause, da hat man ja gerade erst angefangen.
+ */
+export function chapterBreak(quiz, index) {
+  const { questions } = quiz;
+  const done = questions[index]?.category;
+  const next = questions[index + 1]?.category;
+  if (!done || !next || done === next) return null;
+  if (questions[index - 1]?.category !== done) return null;
+  return { done, next };
+}
+
+/**
+ * Bei welcher Frage (Index) es nach einer Pause weitergeht. Ist die aktuelle schon beantwortet
+ * (Pause nach dem Kapitel), ist es die nächste: Die Erklärung kennt man ja schon.
+ */
+export function resumeIndex(progress, quiz) {
+  return Math.min(progress.index + (progress.turn?.answered ? 1 : 0), quiz.questions.length - 1);
+}
+
+/** Grobe Spieldauer in Minuten, auf zehn gerundet (etwa anderthalb Minuten pro Frage). */
+export function estimatedMinutes(quiz) {
+  return Math.max(10, Math.round((quiz.questions.length * 1.5) / 10) * 10);
+}
+
 /** Punkte und Statistik eines (lokal gespielten) Fortschritts. */
 export function summarize(progress, quiz) {
   const perQuestion = quiz.questions.map((question) => markFor(progress.answers[question.id]));
