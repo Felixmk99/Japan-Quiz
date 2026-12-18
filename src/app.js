@@ -63,7 +63,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
 
   function freshUi() {
     return {
-      selection: null, text: '', canSubmit: false, pendingJoker: null, justAnswered: null,
+      selection: null, text: '', canSubmit: false, pendingJoker: null, justAnswered: null, walking: false,
       confirmReset: null, pledge: false, toast: null, focus: null,
       drumming: false, justRevealed: false, lookingUp: null,
     };
@@ -396,7 +396,7 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
     const routeKey = `${route.name}/${route.param}/${state.players[route.param]?.index ?? ''}`;
     const isNewScreen = routeKey !== lastRouteKey;
     if (isNewScreen && lastRouteKey !== null) {
-      ui = { ...freshUi(), toast: ui.toast, focus: ui.focus, drumming: ui.drumming };
+      ui = { ...freshUi(), toast: ui.toast, focus: ui.focus, drumming: ui.drumming, walking: ui.walking };
     }
     lastRouteKey = routeKey;
     if (route.name !== 'ergebnis' || route.param !== ownResult) ownResult = null;
@@ -540,7 +540,10 @@ export function createApp({ root, quiz, store, win = window, testMode = false, n
       syncNow(playerId);
     } else {
       ui.focus = '.question__text';
+      // Das Wappen wandert eine Station weiter, aber nur jetzt, nicht bei jedem neuen Zeichnen.
+      ui.walking = true;
       render();
+      ui.walking = false;
     }
   }
 

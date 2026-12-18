@@ -1,4 +1,5 @@
 import { RANK_LORE } from '../../content/culture.js';
+import { GOAL, START, STATIONS } from '../../content/tokaido.js';
 import { chapterBreak, enabledJokers, estimatedMinutes, finalSummary, resumeIndex } from '../../core/game.js';
 import { JOKERS } from '../../core/jokers.js';
 import { rankFor } from '../../core/ranking.js';
@@ -35,6 +36,10 @@ export function introView(ctx, player) {
             ? 'Moment, ich schau kurz nach, ob du schon auf einem anderen Gerät angefangen hast …'
             : 'Du hast das Buch gelesen? Dann zeig, was hängen geblieben ist!'}
       </p>
+
+      <p class="intro__road" data-testid="intro-road"><strong>Dein Weg:</strong> die ${STATIONS.length} Stationen des
+        <span lang="ja">東海道</span> Tokaido, der alten Straße von ${START.name} nach ${GOAL.name}, die Hiroshige berühmt gemacht hat.
+        ${quiz.questions.length === STATIONS.length ? 'Jede Frage bringt dich eine Station weiter.' : 'Mit jeder Frage kommst du ein Stück weiter.'}</p>
 
       <ul class="facts">
         <li><strong>${quiz.questions.length}</strong> Fragen</li>
@@ -153,12 +158,20 @@ function resultActions(ctx, other, otherDone) {
  * geworden ist, sieht es sofort. Später, etwa über die Karte auf der Startseite, erst auf Knopfdruck,
  * damit der andere nicht zufällig mitliest.
  */
+/** Am Ende des Tokaido: angekommen in Kyoto. */
+function arrival() {
+  return html`
+    <p class="arrival" data-testid="arrival">${seal(GOAL.ja.slice(0, 1))}
+      <span><strong>Angekommen in ${GOAL.name}!</strong> Alle ${STATIONS.length} Stationen des Tokaido sind geschafft.</span></p>`;
+}
+
 function secretResultView(ctx, player, other, otherDone) {
   return layout(html`
     <section class="result" aria-labelledby="result-title">
       <div class="card result__card" data-testid="secret-result">
         <p class="eyebrow"><span lang="ja">秘密</span> · Himitsu, pssst!</p>
         <h1 id="result-title" class="display" tabindex="-1">${player.name} ist fertig!</h1>
+        ${arrival()}
         <div class="score-stamp score-stamp--secret" data-testid="final-score">
           <span class="score-stamp__value">?</span>
           <span class="score-stamp__label">Punkte</span>
@@ -190,6 +203,7 @@ export function resultView(ctx, player) {
       <div class="card result__card">
         <p class="eyebrow"><span lang="ja">お疲れ様</span> · Otsukaresama!</p>
         <h1 id="result-title" class="display" tabindex="-1">${record.imported ? `Das Ergebnis von ${player.name}` : `Geschafft, ${player.name}!`}</h1>
+        ${arrival()}
         <div class="score-stamp" data-testid="final-score">
           <span class="score-stamp__value">${summary.score}</span>
           <span class="score-stamp__label">von ${summary.maxScore} Punkten</span>

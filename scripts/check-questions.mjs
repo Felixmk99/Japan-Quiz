@@ -17,7 +17,8 @@ const MAX_QUESTION = 200;
 const MAX_OPTION = 80;
 const MAX_EXPLANATION = 400;
 const MAX_TEXT_LETTERS = 12;
-const MAX_QUESTIONS = 50;
+// So viele Stationen hat der Tokaido (src/content/tokaido.js): eine Frage pro Station.
+const MAX_QUESTIONS = 53;
 
 const letters = (text) => text.match(/\p{L}|\p{N}/gu)?.length ?? 0;
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

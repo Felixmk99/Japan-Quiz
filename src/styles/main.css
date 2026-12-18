@@ -1240,6 +1240,14 @@ p {
   color: var(--ai-700);
 }
 
+/* Ein Satz zur Tokaido-Wanderung */
+.intro__road {
+  margin: 1rem 0 0;
+  padding: 0.55rem 0 0.55rem 0.85rem;
+  border-left: 3px solid var(--shu);
+  color: var(--ink-soft);
+}
+
 .facts {
   display: flex;
   flex-wrap: wrap;
@@ -1408,10 +1416,6 @@ p {
   font-size: 1.1rem;
 }
 
-.quiz-bar__player .crest {
-  color: var(--shu);
-}
-
 .quiz-bar__score {
   padding: 0.25rem 0.75rem;
   border: 1.5px solid var(--ink);
@@ -1425,47 +1429,161 @@ p {
   font-family: var(--font-display);
 }
 
-.progress {
-  display: flex;
-  gap: 4px;
-  margin: 0 0 1.25rem;
-  padding: 0;
-  list-style: none;
+/* ─── Tokaido-Wanderung: der Weg von Edo nach Kyoto über der Frage ─── */
+
+.road {
+  margin: 0.1rem 0 0.9rem;
 }
 
-.progress__dot {
-  flex: 1;
-  min-width: 0;
-  height: 0.6rem;
-  border: 1.5px solid var(--ink);
+.road__track {
+  position: relative;
+  height: 1.95rem;
+}
+
+.road__fuji {
+  position: absolute;
+  /* zwischen Hakone und Yoshiwara, wo der Fuji am Weg aufragt */
+  left: calc(2.1rem + (100% - 4.2rem) * 0.235);
+  bottom: 0.62rem;
+  width: min(24%, 6rem);
+  height: 1.75rem;
+  opacity: 0.2;
+  transform: translateX(-50%);
+}
+
+.road__line {
+  position: absolute;
+  top: 1.3rem;
+  left: 2.1rem;
+  right: 2.1rem;
+  border-top: 2px dotted rgb(29 26 23 / 0.35);
+}
+
+.road__step {
+  position: absolute;
+  top: calc(1.3rem - 2px);
+  height: 4px;
   border-radius: 2px;
-  background: var(--washi-light);
+  background: var(--ink-faint);
+  transform-origin: left center;
 }
 
-/* Viele Fragen (ab 30): schmalere Lücken und Ränder, damit die Leiste auch auf kleinen Handys passt */
-.progress--dense {
-  gap: 2px;
-}
-
-.progress--dense .progress__dot {
-  border-width: 1px;
-  border-radius: 1px;
-}
-
-.progress__dot.is-correct {
+.road__step.is-correct {
   background: var(--matcha);
 }
 
-.progress__dot.is-wrong {
+.road__step.is-wrong {
   background: var(--shu);
 }
 
-.progress__dot.is-partial {
-  background: linear-gradient(90deg, var(--matcha) 50%, var(--kin) 50%);
+.road__step.is-partial {
+  background: var(--kin);
 }
 
-.progress__dot.is-current {
-  background: repeating-linear-gradient(45deg, var(--kin), var(--kin) 3px, var(--kin-light) 3px, var(--kin-light) 6px);
+/* Gasthaus am Ende eines Kapitels */
+.road__inn {
+  position: absolute;
+  top: 1.3rem;
+  width: 6px;
+  height: 6px;
+  margin: -2px 0 0 -3px;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 1px;
+  background: var(--washi);
+  transform: rotate(45deg);
+}
+
+.road__walker {
+  position: absolute;
+  top: 0.02rem;
+  transform: translateX(-50%);
+}
+
+.road__walker .crest {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--washi);
+  color: var(--shu);
+}
+
+.road__end {
+  position: absolute;
+  top: 0.82rem;
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.road__end--start {
+  left: 0;
+}
+
+.road__end--goal {
+  right: 0;
+  color: var(--shu-dark);
+}
+
+.road__labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0.1rem 0 0;
+  color: var(--ink-faint);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+}
+
+.road__station {
+  text-align: center;
+}
+
+.road__labels strong {
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+/* Ein Gruß an Stationen, die auch auf der echten Reise liegen */
+.road__note {
+  display: block;
+  color: var(--shu-dark);
+  font-style: italic;
+}
+
+/* Direkt nach „Nächste Frage“: das Wappen hüpft eine Station weiter */
+.road.is-walking .road__walker {
+  animation: road-walk 0.7s ease-in-out;
+}
+
+.road.is-walking .road__walker .crest {
+  animation: road-hop 0.35s ease-in-out 2;
+}
+
+.road.is-walking .road__step.is-new {
+  animation: road-step 0.7s ease-in-out;
+}
+
+@keyframes road-walk {
+  from {
+    left: var(--walk-from);
+  }
+}
+
+@keyframes road-hop {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes road-step {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 .question {
@@ -2131,7 +2249,7 @@ fieldset:disabled .option:not(.is-correct, .is-wrong, .is-missed) {
     grid-template-columns: minmax(0, 1fr) 17rem;
     grid-template-areas:
       'bar bar'
-      'progress progress'
+      'road road'
       'question side';
     column-gap: 2rem;
     align-items: start;
@@ -2141,8 +2259,8 @@ fieldset:disabled .option:not(.is-correct, .is-wrong, .is-missed) {
     grid-area: bar;
   }
 
-  .progress {
-    grid-area: progress;
+  .road {
+    grid-area: road;
   }
 
   .question {
@@ -2333,6 +2451,26 @@ fieldset:disabled .option:not(.is-correct, .is-wrong, .is-missed) {
 /* Ergebnis, solange die Punkte geheim sind: ein Stempel mit Fragezeichen */
 .score-stamp--secret {
   border-style: dashed;
+}
+
+/* Am Ende des Tokaido: angekommen in Kyoto */
+.arrival {
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  max-width: 30rem;
+  margin: 0.6rem auto 0;
+  color: var(--ink-soft);
+  text-align: left;
+}
+
+.arrival .seal {
+  flex: none;
+  min-width: 2.3rem;
+  font-size: 1.2rem;
+  transform: rotate(-3deg);
 }
 
 .result__secret {

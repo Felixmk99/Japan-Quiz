@@ -19,7 +19,8 @@ der [README](README.md).
 ## Fragen aus Fotos von Buchseiten
 
 Die echten Fragen entstehen aus Fotos der Buchseiten, meist drei bis fünf Fotos pro Nachricht.
-Ziel: 50 Fragen. Sie stehen in `src/content/quiz.js` (Format oben in der Datei erklärt).
+Ziel: 53 Fragen, eine pro Station des Tokaido (die Wanderung im Quiz, siehe README). Sie
+stehen in `src/content/quiz.js` (Format oben in der Datei erklärt).
 
 Die Kapitel laut Inhaltsverzeichnis. `category` genau so schreiben; die Anzahl ist ein Richtwert,
 ungefähr nach Länge der Kapitel:

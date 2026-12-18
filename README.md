@@ -40,6 +40,14 @@ GitHub Pages.
   das Quiz eine Pause vor (一休み Hitoyasumi), und wer zurückkommt, sieht, bei welcher Frage und
   in welchem Kapitel es weitergeht, aber keine Punkte. Die Spielzeit auf dem Ergebnis zählt nur
   die Zeit am Quiz, Pausen nicht.
+- **Tokaido-Wanderung:** Über jeder Frage liegt der alte 東海道 Tokaido von 江戸 Edo nach 京都
+  Kyoto, die Straße mit den 53 Stationen, die Hiroshige in Holzschnitten verewigt hat. Das Quiz hat
+  genau 53 Fragen, also wandert das eigene Wappen mit jeder Frage eine Station weiter. Gelaufene
+  Abschnitte zeigen grün, rot oder gold, wie es lief, im Hintergrund steht blass der Fuji. Kleine
+  Rauten sind die Gasthäuser am Ende jedes Kapitels: Dort schlägt das Quiz die Pause vor
+  („Rast im Gasthaus von Hara“). In Hakone erinnert ein Gruß an die echte Reise, und am Ende
+  heißt es „Angekommen in Kyoto!“. Die Stationen stehen in `src/content/tokaido.js`. Bei einer
+  anderen Zahl an Fragen verteilen sie sich gleichmäßig über den Weg.
 - **Titel nach Punkten:** vom „Tourist mit Selfie-Stick“ bis zum „Großmeister“, jeweils mit
   kleiner Geschichte dazu (Shogune, die 47 Ronin, …).
 - **Japanische Reaktionen:** „すごい！ Sugoi!“ bei richtigen Antworten, „惜しい！ Oshii!“ bei
@@ -67,7 +75,7 @@ GitHub Pages.
   angezeigt, wer welche Frage richtig hatte.
 - **Für Handy und Computer:** große Tippflächen, die Aktionsleiste ist immer erreichbar, am
   Computer geht auch die Tastatur (1–4 bzw. A–D wählen, Enter bestätigt). Auch mit 53 Fragen
-  passt die Fortschrittsleiste noch aufs kleinste iPhone. Auf breiten Bildschirmen (ab 1024
+  passt der Weg noch aufs kleinste iPhone. Auf breiten Bildschirmen (ab 1024
   Pixel) stehen Joker und Knopf in einer Seitenleiste neben der Frage, kurze Antworten im
   2 × 2-Raster. So passt eine Frage am Laptop ohne Scrollen auf den Schirm.
 - **Vorschau in WhatsApp:** Wird der Link verschickt, erscheint ein Bild mit der Welle und dem
@@ -153,7 +161,7 @@ in zwei Tabs offen ist: Jeder Tab übernimmt den neuesten Spielstand, sobald man
 
 Alle Inhalte stehen in **[`src/content/quiz.js`](src/content/quiz.js)**: Einstellungen
 (Spielernamen, Wappen, Widmung, Punkte) und die Fragen zum Buch, in der Reihenfolge des Buchs.
-Es sind 53 Fragen.
+Es sind 53 Fragen, eine pro Station des Tokaido.
 
 **Countdown:** `departureDate: '2027-05-13'` ist der Abflug (gern auch mit Uhrzeit:
 `'2027-05-13T10:30'`), `returnDate: '2027-05-30'` die Rückkehr (bis dahin wünscht die Seite

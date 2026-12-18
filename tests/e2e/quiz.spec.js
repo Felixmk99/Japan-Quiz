@@ -4,6 +4,7 @@ import { describeCorrectAnswer } from '../../src/core/answers.js';
 import { countdown, parseLocalDate } from '../../src/core/countdown.js';
 import { chapterBreak, enabledJokers, maxScore, questionPoints } from '../../src/core/game.js';
 import { katanaCuts } from '../../src/core/jokers.js';
+import { NOTES, stationFor } from '../../src/content/tokaido.js';
 import {
   answer, enterResponse, mama, needsQuestions, papa, playQuiz, quiz, resultCode, reveal, rightResponse, startQuiz, wrongResponse,
 } from './helpers.js';
@@ -177,8 +178,9 @@ test('kompletter Durchlauf: Mama alles richtig, Papa alles falsch – Mama gewin
 test('Punkte bleiben geheim, bis beide fertig sind: Jeder sieht nur seine eigenen', async ({ page }) => {
   const mamaPoints = String(maxScore(quiz));
   await playQuiz(page, mama, () => true);
-  // Gleich nach dem Spiel sieht Mama ihre Punkte …
+  // Gleich nach dem Spiel sieht Mama ihre Punkte (und ist in Kyoto angekommen) …
   await expect(page.getByTestId('final-score')).toContainText(mamaPoints);
+  await expect(page.getByTestId('arrival')).toContainText('Angekommen in Kyoto!');
 
   // … danach verrät nichts mehr ihre Punkte: Startseite, Duell, Ergebnis über die Karte.
   await page.goto('#/');
@@ -188,6 +190,7 @@ test('Punkte bleiben geheim, bis beide fertig sind: Jeder sieht nur seine eigene
   await page.getByTestId(`player-${mama.id}`).click();
   await expect(page).toHaveURL(new RegExp(`#/ergebnis/${mama.id}$`));
   await expect(page.getByTestId('secret-result')).toBeVisible();
+  await expect(page.getByTestId('arrival')).toBeVisible();
   await expect(page.getByTestId('final-score')).not.toContainText(mamaPoints);
   await expect(page.getByTestId('share-url')).toHaveCount(0);
   await page.getByTestId('show-result').click();
@@ -348,6 +351,7 @@ test('nach jedem Kapitel kommt ein Pausenhinweis, und die Startansicht verrät k
   const pause = page.getByTestId('chapter-break');
   await expect(pause).toContainText(`„${quiz.questions[first].category}“ ist geschafft`);
   await expect(pause).toContainText(quiz.questions[first + 1].category);
+  await expect(pause).toContainText(`Rast im Gasthaus von ${stationFor(quiz, first).name}`);
 
   // Pause machen und wiederkommen: Es geht mit dem neuen Kapitel weiter, Punkte stehen nirgends.
   await page.getByTestId('pause').click();
@@ -361,6 +365,37 @@ test('nach jedem Kapitel kommt ein Pausenhinweis, und die Startansicht verrät k
   await page.getByTestId('continue').click();
   await expect(page.getByTestId('question')).toHaveText(quiz.questions[first + 1].question);
   await expect(page.getByTestId('feedback')).toHaveCount(0);
+});
+
+test('auf dem Tokaido wandert das Wappen mit jeder Frage eine Station weiter, bis nach Kyoto', async ({ page }) => {
+  await page.goto(`#/spieler/${mama.id}`);
+  await expect(page.getByTestId('intro-road')).toContainText('Stationen des');
+  await startQuiz(page, mama);
+  const road = page.getByTestId('road');
+  await expect(road.locator('.road__walker .crest')).toBeVisible();
+  await expect(page.locator('.quiz-bar__player .crest')).toHaveCount(0);
+  await expect(page.getByTestId('station')).toContainText(`Station 1 von 53 · ${stationFor(quiz, 0).name}`);
+  await expect(road).not.toHaveClass(/is-walking/);
+
+  // Nach „Nächste Frage“ geht es eine Station weiter, mit grünem Abschnitt für die richtige Antwort.
+  await answer(page, quiz.questions[0], true);
+  await page.getByTestId('next').click();
+  await expect(page.getByTestId('station')).toContainText(stationFor(quiz, 1).name);
+  await expect(road).toHaveClass(/is-walking/);
+  await expect(road.locator('.road__step.is-correct')).toHaveCount(1);
+
+  // Wer zu einer Station mit Gruß kommt (Hakone), liest ihn unter dem Weg.
+  const greeted = quiz.questions.findIndex((_, index) => stationFor(quiz, index).note);
+  if (greeted > 0) {
+    for (let index = 1; index < greeted; index += 1) {
+      await answer(page, quiz.questions[index], index % 2 === 0);
+      await page.getByTestId('next').click();
+    }
+    const station = stationFor(quiz, greeted);
+    await expect(page.getByTestId('station')).toContainText(`${station.name} ${NOTES[station.name]}`);
+    await expect(road.locator('.road__step')).toHaveCount(greeted);
+    await expect(road.locator('.road__step.is-wrong')).toHaveCount(Math.floor((greeted - 1) / 2));
+  }
 });
 
 test('jede Frage lässt sich nur einmal beantworten', async ({ page }) => {

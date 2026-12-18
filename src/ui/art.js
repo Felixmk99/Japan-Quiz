@@ -682,3 +682,11 @@ export function torii(className = '') {
     <path d="M 9.6 11 H 13.4 L 14 38 H 9 Z M 26.6 11 H 30.4 L 31 38 H 26 Z" fill="currentColor"/>
   </svg>`);
 }
+
+/** Ein blasser Fuji mit Schneekappe (Hintergrund der Tokaido-Wanderung). */
+export function fujiSilhouette(className = '') {
+  return raw(`<svg class="fuji ${className}" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M0 40 L38 6 Q42 2 46 4 L50 7 L54 3 Q58 2 62 6 L100 40 Z" fill="${C.ai500}"/>
+    <path d="M30 13.5 L38 6 Q42 2 46 4 L50 7 L54 3 Q58 2 62 6 L70 13.5 L64 12 L58 15 L52 11.5 L46 15 L40 12 Z" fill="${C.foam}"/>
+  </svg>`);
+}

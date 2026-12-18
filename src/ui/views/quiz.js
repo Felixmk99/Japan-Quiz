@@ -1,4 +1,5 @@
 import { CHEERS, NEARLY, PROVERBS } from '../../content/culture.js';
+import { GOAL, START, STATIONS, stationFor } from '../../content/tokaido.js';
 import {
   answerPoints, chapterBreak, correctOptionSet, currentQuestion, enabledJokers, jokerState, markFor, optionOrder, questionPoints,
   summarize,
@@ -6,13 +7,13 @@ import {
 import { describeCorrectAnswer, describeResponse } from '../../core/answers.js';
 import { JOKERS } from '../../core/jokers.js';
 import { hashString } from '../../core/random.js';
-import { brushMark, jokerIcon, seal } from '../art.js';
+import { brushMark, fujiSilhouette, jokerIcon, seal } from '../art.js';
 import { html, raw } from '../html.js';
 import { kanjiNumber, layout, playerCrest, points } from './common.js';
 
 const LETTERS = 'ABCDEFGHIJ';
-/** Ab so vielen Fragen wird die Fortschrittsleiste enger. */
-const DENSE_PROGRESS = 30;
+/** Abstand der ersten und letzten Station vom Rand (Platz für 江戸 und 京都). */
+const ROAD_INSET = 2.1;
 // Bis zu so vielen Zeichen gilt eine Antwort als kurz (fürs 2 × 2-Raster am Computer).
 const SHORT_OPTION = 30;
 
@@ -24,21 +25,44 @@ const HELP = {
 };
 
 const COMFORT = ['Leider daneben.', 'Schade, das war nicht richtig.', 'Knapp vorbei ist auch daneben.', 'Leider falsch.'];
-const MARK_LABEL = { correct: 'richtig', partial: 'teilweise richtig', wrong: 'falsch' };
 const VERDICT = { correct: '◯ Richtig', partial: '△ Teilweise', wrong: '✕ Falsch' };
 
 const pick = (list, seed) => list[hashString(seed) % list.length];
 
-function progressDots(quiz, record) {
+// 東海道 Tokaido: Jede Frage ist eine Station auf dem Weg von Edo nach Kyoto. Gelaufene Abschnitte
+// zeigen grün, rot oder gold, wie es lief; Rauten sind die Gasthäuser am Ende jedes Kapitels.
+function tokaidoRoad(quiz, record, player, walking) {
+  const total = quiz.questions.length;
+  const index = Math.min(record.index, total - 1);
+  const span = `(100% - ${2 * ROAD_INSET}rem)`;
+  const at = (stop) => `calc(${ROAD_INSET}rem + ${span} * ${total > 1 ? +(stop / (total - 1)).toFixed(4) : 0})`;
+  const marks = quiz.questions.slice(0, index).map((question) => markFor(record.answers[question.id]));
+  const station = stationFor(quiz, index);
+  const count = (mark) => marks.filter((each) => each === mark).length;
+  const summary = [
+    `Frage ${index + 1} von ${total}, auf dem Tokaido bei Station ${station.number}, ${station.name}.`,
+    marks.length ? `Bisher ${count('correct')} richtig, ${count('partial')} teilweise, ${count('wrong')} falsch.` : '',
+  ].join(' ').trim();
   return html`
-    <ol class="progress ${quiz.questions.length >= DENSE_PROGRESS ? 'progress--dense' : ''}" aria-label="Fortschritt: Frage ${Math.min(record.index + 1, quiz.questions.length)} von ${quiz.questions.length}">
-      ${quiz.questions.map((question, index) => {
-        const mark = markFor(record.answers[question.id]);
-        const state = mark ? `is-${mark}` : index === record.index ? 'is-current' : '';
-        const label = mark ? MARK_LABEL[mark] : index === record.index ? 'aktuell' : 'offen';
-        return html`<li class="progress__dot ${state}"><span class="visually-hidden">Frage ${index + 1}: ${label}</span></li>`;
-      })}
-    </ol>`;
+    <div class="road ${walking && index > 0 ? 'is-walking' : ''}" role="img" aria-label="${summary}" data-testid="road">
+      <div class="road__track">
+        ${fujiSilhouette('road__fuji')}
+        <span class="road__line"></span>
+        ${marks.map((mark, stop) => html`
+          <span class="road__step ${mark ? `is-${mark}` : ''} ${stop === index - 1 ? 'is-new' : ''}"
+            style="left: calc(${at(stop)} + 1px); width: calc(${span} / ${Math.max(total - 1, 1)} - 2px)"></span>`)}
+        ${quiz.questions.map((_, stop) => (chapterBreak(quiz, stop) ? html`<span class="road__inn" style="left: ${at(stop)}"></span>` : ''))}
+        <span class="road__end road__end--start" lang="ja">${START.ja}</span>
+        <span class="road__end road__end--goal" lang="ja">${GOAL.ja}</span>
+        <span class="road__walker" style="left: ${at(index)}; --walk-from: ${at(Math.max(index - 1, 0))}">${playerCrest(player)}</span>
+      </div>
+      <p class="road__labels">
+        <span>${START.name}</span>
+        <span class="road__station" data-testid="station">Station ${station.number} von ${STATIONS.length} · <strong>${station.name}</strong>
+          ${station.note ? html`<span class="road__note">${station.note}</span>` : ''}</span>
+        <span>${GOAL.name}</span>
+      </p>
+    </div>`;
 }
 
 function optionList(ctx, player, question, turn, answer) {
@@ -152,15 +176,16 @@ function feedback(ctx, player, question, answer) {
     </section>`;
 }
 
-// 一休み Hitoyasumi: eine kleine Pause. Kommt nach jedem Kapitel, denn 53 Fragen am Stück sind viel.
+// 一休み Hitoyasumi: eine kleine Pause im Gasthaus. Kommt nach jedem Kapitel, denn 53 Fragen am Stück sind viel.
 function chapterBox(quiz, index) {
   const pause = chapterBreak(quiz, index);
   if (!pause) return '';
   return html`
     <aside class="notice notice--pause" data-testid="chapter-break">
       ${seal('休')}
-      <p><strong><span lang="ja">一休み</span> Hitoyasumi!</strong> Das Kapitel „${pause.done}“ ist geschafft, alles ist gespeichert.
-      Gute Stelle für eine Pause, danach geht’s weiter mit „${pause.next}“.</p>
+      <p><strong><span lang="ja">一休み</span> Hitoyasumi!</strong> Rast im Gasthaus von ${stationFor(quiz, index).name}.
+      Das Kapitel „${pause.done}“ ist geschafft, alles ist gespeichert. Gute Stelle für eine Pause,
+      danach geht’s weiter mit „${pause.next}“.</p>
     </aside>`;
 }
 
@@ -214,10 +239,10 @@ export function quizView(ctx, player) {
         <a class="quiz-bar__pause" href="#/" data-action="pause" data-testid="pause">
           <span aria-hidden="true">‹</span> Pause
         </a>
-        <span class="quiz-bar__player">${playerCrest(player, 'crest--small')} ${player.name}</span>
+        <span class="quiz-bar__player">${player.name}</span>
         <span class="quiz-bar__score" data-testid="score"><strong>${score}</strong> ${score === 1 ? 'Punkt' : 'Punkte'}</span>
       </div>
-      ${progressDots(quiz, record)}
+      ${tokaidoRoad(quiz, record, player, ui.walking)}
 
       <form id="answer-form" class="card question ${answer ? 'is-answered' : ''}" data-form="answer" novalidate>
         ${answer ? html`<div class="question__mark ${ui.justAnswered === question.id ? 'animate' : ''}">${brushMark(markFor(answer))}</div>` : ''}
