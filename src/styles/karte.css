@@ -68,8 +68,7 @@
 }
 
 .karte__druck {
-  /* etwas schmaler als die Karte, damit unten genug Platz zum Unterschreiben bleibt */
-  width: 94%;
+  width: 100%;
   border: 0.4mm solid var(--ink);
   transform: rotate(-1deg);
   box-shadow: 0.8mm 0.8mm 0 rgb(29 26 23 / 0.2);
@@ -225,14 +224,13 @@
 }
 
 .karte__fuss {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
-  gap: 4mm;
   width: 100%;
   padding-top: 2.2mm;
   border-top: 0.3mm solid var(--ink-faint);
-  font-size: 8.6pt;
+  font-size: 8.2pt;
+  text-align: center;
+  /* Der Weihnachtsgruß bleibt eine einzige Zeile */
+  white-space: nowrap;
 }
 
 .karte__fuss p {
@@ -242,16 +240,6 @@
 .karte__fuss [lang='ja'] {
   color: var(--shu);
   font-weight: 700;
-}
-
-/* Platz zum Unterschreiben */
-.karte__unterschrift {
-  min-width: 34mm;
-  padding-bottom: 0.4mm;
-  border-bottom: 0.3mm solid var(--ink);
-  color: var(--ink-faint);
-  font-family: var(--font-display);
-  font-size: 9pt;
 }
 
 /* Auf dem Handy passt eine A5-Karte nicht in die Breite: verkleinert anzeigen */
